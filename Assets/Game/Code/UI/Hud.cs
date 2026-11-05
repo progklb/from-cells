@@ -23,7 +23,7 @@ namespace LongMemory
         readonly List<(Image fill, Image border, Text label)> _tabs = new List<(Image, Image, Text)>();
 
         RectTransform _root, _vigorFill, _awakeFill, _strainFill;
-        GameObject _summary, _readouts, _logPanel, _tabStrip;
+        GameObject _summary, _readouts, _logPanel, _tabStrip, _hintBack;
         Text _stageIndex, _title, _subtitle, _description, _biomass, _instinct, _mood, _shifts, _logText, _hint, _vigorValue, _awakeValue;
         CameraRig _rig;
         GameSession _session;
@@ -41,8 +41,11 @@ namespace LongMemory
             BuildLog();
             BuildTabs();
 
-            _hint = Ui.Label(_root, "", 17, Palette.Dim, TextAnchor.MiddleCenter);
-            _hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(1100f, 26f));
+            var hintBack = Ui.Image(_root, new Color(Palette.Void.r, Palette.Void.g, Palette.Void.b, 0.72f), Ui.Rounded, "HintBack");
+            hintBack.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(780f, 30f));
+            _hint = Ui.Label(_root, "", 17, new Color(0.72f, 0.77f, 0.83f), TextAnchor.MiddleCenter);
+            _hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(1100f, 26f));
+            _hintBack = hintBack.gameObject;
             ShowVitals(false);
         }
 
@@ -124,6 +127,7 @@ namespace LongMemory
             _readouts.SetActive(show);
             _logPanel.SetActive(show);
             _tabStrip.SetActive(show);
+            _hintBack.SetActive(show);
         }
 
         public void ResetForStage()

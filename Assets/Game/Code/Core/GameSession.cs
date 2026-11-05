@@ -12,6 +12,9 @@ namespace LongMemory
         public readonly PlanetClimate Climate;
         public Genome Player = GenomeFactory.CreatePlayerStart();
         public int Biomass;
+        /// <summary>The surface seed and landing site; the tribal stage returns to the same place.</summary>
+        public int WorldSeed;
+        public Vector3 Homeland;
 
         public GameSession(int seed)
         {

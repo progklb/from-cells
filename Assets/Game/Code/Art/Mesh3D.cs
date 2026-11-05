@@ -134,7 +134,7 @@ namespace LongMemory
             for (int i = 0; i < 4; i++) { _normals.Add(normal); _colors.Add(c); }
             // Winding is irrelevant to look but must face outward for culling.
             Vector3 cross = Vector3.Cross(b - a, Vector3.down);
-            if (Vector3.Dot(cross, normal) > 0f)
+            if (Vector3.Dot(cross, normal) < 0f)
             {
                 _tris.Add(s); _tris.Add(s + 2); _tris.Add(s + 1);
                 _tris.Add(s); _tris.Add(s + 3); _tris.Add(s + 2);

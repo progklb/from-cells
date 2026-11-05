@@ -152,3 +152,66 @@ namespace LongMemory.Tests
         }
     }
 }
+
+namespace LongMemory.Tests
+{
+    public class LabTests
+    {
+        [NUnit.Framework.Test]
+        public void AddingSpendsAndRemovingRefundsHalf()
+        {
+            var s = new GameSession(1) { Biomass = 30 };
+            var lab = new EvolutionLab(s);
+            NUnit.Framework.Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            NUnit.Framework.Assert.AreEqual(10, s.Biomass);
+            lab.RemoveAt(s.Player.Parts.Count - 1);
+            NUnit.Framework.Assert.AreEqual(20, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void CannotOverspendOrExceedGeneCap()
+        {
+            var s = new GameSession(1) { Biomass = 5 };
+            var lab = new EvolutionLab(s);
+            NUnit.Framework.Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            s.Biomass = 9999;
+            while (lab.TryAdd(new PartGene(PartKind.Spike, 0.5f))) { }
+            NUnit.Framework.Assert.AreEqual(Genome.MaxParts, s.Player.Parts.Count);
+        }
+
+        [NUnit.Framework.Test]
+        public void TurnOfTheAgeRecordsFormAndAlwaysLeavesAMouth()
+        {
+            var s = new GameSession(1);
+            s.Player.Parts.Clear();
+            s.TurnOfTheAge();
+            NUnit.Framework.Assert.AreEqual(1, s.Lineage.Forms.Count);
+            NUnit.Framework.Assert.IsTrue(s.Player.Has(PartKind.Filter) || s.Player.Has(PartKind.Jaw));
+        }
+    }
+
+    public class SignalTests
+    {
+        [NUnit.Framework.Test]
+        public void GrudgesLengthenTheCallAndCharmShortensIt()
+        {
+            NUnit.Framework.Assert.Greater(SignalExchange.CallLength(Attitude.Vendetta, 0f), SignalExchange.CallLength(Attitude.Friendly, 0f));
+            NUnit.Framework.Assert.Less(SignalExchange.CallLength(Attitude.Grudge, 1f), SignalExchange.CallLength(Attitude.Grudge, 0f));
+            NUnit.Framework.Assert.GreaterOrEqual(SignalExchange.CallLength(Attitude.Wary, 10f), 3);
+        }
+    }
+
+    public class WorldFieldTests
+    {
+        [NUnit.Framework.Test]
+        public void ThereIsAlwaysALandingShore()
+        {
+            for (int seed = 0; seed < 25; seed++)
+            {
+                var f = new WorldField(seed * 7919);
+                var shore = f.FindShore();
+                NUnit.Framework.Assert.IsFalse(f.IsWater(shore.x, shore.z), $"seed {seed}");
+            }
+        }
+    }
+}
