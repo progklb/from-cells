@@ -57,6 +57,13 @@ namespace LongMemory
                     : $"{s.Name}: grudge recorded.");
         }
 
+        /// <summary>A small continuous kindness, such as a serenade. Doesn't count as a separate act.</summary>
+        public void RecordKindnessQuietly(Species s, float amount)
+        {
+            s.FriendlyActs--;
+            RecordKindness(s, amount);
+        }
+
         public void RecordKindness(Species s, float amount)
         {
             Attitude before = s.Attitude;

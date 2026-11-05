@@ -25,6 +25,7 @@ namespace LongMemory
         RectTransform _root, _vigorFill, _awakeFill, _strainFill;
         GameObject _summary, _readouts, _logPanel, _tabStrip, _hintBack;
         Text _stageIndex, _title, _subtitle, _description, _biomass, _instinct, _mood, _shifts, _logText, _hint, _vigorValue, _awakeValue;
+        Text _vigorName, _awakeName;
         CameraRig _rig;
         GameSession _session;
         Spring _biomassPop;
@@ -60,9 +61,9 @@ namespace LongMemory
             _subtitle = c.Heading("", 19, Palette.Accent);
             _description = c.Body("", 4);
             c.Section("Vitals");
-            _vigorValue = c.Row("Vigor");
+            _vigorValue = c.Row("Vigor", out _vigorName);
             _vigorFill = c.Gauge(Palette.Mint);
-            _awakeValue = c.Row("Awakening");
+            _awakeValue = c.Row("Awakening", out _awakeName);
             _awakeFill = c.Gauge(Palette.Amber);
             _biomass = c.Row("Biomass", "0", Palette.Mint, 20);
         }
@@ -161,6 +162,12 @@ namespace LongMemory
         {
             Ui.SetBar(_awakeFill, value);
             _awakeValue.text = $"{Mathf.RoundToInt(Mathf.Clamp01(value) * 100f)}%";
+        }
+
+        public void SetVitalNames(string vigor, string awakening)
+        {
+            _vigorName.text = vigor;
+            _awakeName.text = awakening;
         }
 
         public void SetHint(string hint) => _hint.text = hint;

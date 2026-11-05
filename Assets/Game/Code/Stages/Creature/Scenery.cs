@@ -25,7 +25,7 @@ namespace LongMemory
                 {
                     if (forest > 0.5f && rng.NextDouble() < (forest - 0.5f) * 3f) AddTree(batch, rng, new Vector3(x, h, z));
                 }
-                else if (h >= 7f && rng.NextDouble() < 0.12)
+                else if (h >= WorldField.GrassLine && rng.NextDouble() < 0.12)
                 {
                     AddRock(batch, rng, new Vector3(x, h, z));
                 }

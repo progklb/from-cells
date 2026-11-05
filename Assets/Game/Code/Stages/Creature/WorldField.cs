@@ -27,6 +27,9 @@ namespace LongMemory
         public const float Half = Cells * CellSize * 0.5f;
         public const float Terrace = 0.7f;
         const float SkirtDepth = 10f;
+        const float SandLine = 1.2f;
+        public const float GrassLine = 11f;
+        const float PeakLine = 15f;
 
         readonly float[,] _heights = new float[Cells, Cells];
         readonly Vector2 _offset;
@@ -100,9 +103,9 @@ namespace LongMemory
         {
             float h = Height(x, z);
             if (h < WaterLevel) return Biome.Bed;
-            if (h < 1.2f) return Biome.Sand;
-            if (h < 7f) return Biome.Grass;
-            return h < 11f ? Biome.Stone : Biome.Peak;
+            if (h < SandLine) return Biome.Sand;
+            if (h < GrassLine) return Biome.Grass;
+            return h < PeakLine ? Biome.Stone : Biome.Peak;
         }
 
         Color ColorAt(int x, int z)
@@ -113,9 +116,9 @@ namespace LongMemory
             float jitter = (Noise(wx, wz, 0.9f) - 0.5f) * 0.05f;
             Color c;
             if (h < WaterLevel) c = Color.Lerp(Palette.Sand, Palette.Lake, 0.45f);
-            else if (h < 1.2f) c = Palette.Sand;
-            else if (h < 7f) c = Color.Lerp(Palette.Sage, Palette.Forest, Mathf.Clamp01((patch - 0.5f) * 1.6f));
-            else if (h < 11f) c = Palette.Stone;
+            else if (h < SandLine) c = Palette.Sand;
+            else if (h < GrassLine) c = Color.Lerp(Palette.Sage, Palette.Forest, Mathf.Clamp01((patch - 0.5f) * 1.6f));
+            else if (h < PeakLine) c = Palette.Stone;
             else c = Palette.PaleStone;
             return new Color(c.r + jitter, c.g + jitter, c.b + jitter);
         }

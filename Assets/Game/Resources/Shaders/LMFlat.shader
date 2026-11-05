@@ -74,7 +74,7 @@ Shader "LongMemory/Flat"
 
                 float3 parched = albedo * float3(1.0, 0.74, 0.5) + float3(0.07, 0.03, 0.0);
                 albedo = lerp(albedo, parched, _WorldScorch * 0.85);
-                albedo = lerp(albedo, float3(0.86, 0.9, 0.95), _WorldSnow * smoothstep(0.5, 0.72, n.y));
+                albedo = lerp(albedo, float3(0.6, 0.65, 0.72), _WorldSnow * smoothstep(0.5, 0.72, n.y));
 
                 float ndl = saturate(dot(n, sun.direction)) * sun.shadowAttenuation;
                 float3 ambient = lerp(_WorldGround.rgb, _WorldSky.rgb, n.y * 0.5 + 0.5);
