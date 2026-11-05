@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>
     /// The moment one life becomes the next. How you lived physically reshapes the genome,
@@ -17,17 +17,17 @@ namespace Gloop
                     AddIfMissing(g, new PartGene(PartKind.Jaw, 0f));
                     g.Length = Mathf.Min(g.Length * 1.2f, 2.2f);
                     Reshape(g, 0.9f);
-                    return "Generations of the chase have stretched you long and lean, with jaws to match.";
+                    return "Generations of pursuit have left the line long, lean and heavy-jawed.";
                 case Instinct.Grazer:
                     Scale(g, PartKind.Filter, 1.2f);
                     AddIfMissing(g, new PartGene(PartKind.Shell, 0.5f, 0.8f));
                     Reshape(g, 1.2f);
-                    return "All that grazing has left you broad, armoured and deeply content.";
+                    return "Generations of grazing have left the line broad and armoured.";
                 case Instinct.Diplomat:
                     AddIfMissing(g, new PartGene(PartKind.Lure, 0.15f, 1f));
-                    return "All that friendliness has sprouted a glowing crest. Everybody loves it.";
+                    return "Generations of signalling have produced a display crest.";
                 default:
-                    return "Nothing has quite stuck yet. Your line stays nicely flexible.";
+                    return "No behaviour has hardened into instinct. The line remains unspecialised.";
             }
         }
 

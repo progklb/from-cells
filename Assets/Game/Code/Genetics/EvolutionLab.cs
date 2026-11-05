@@ -1,10 +1,10 @@
 using System;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>
     /// Rules of the genome editor, independent of how it's displayed. Both the pool's
-    /// 2D editor and the land's 3D editor spend gloop through this one class.
+    /// 2D editor and the land's 3D editor spend biomass through this one class.
     /// </summary>
     public sealed class EvolutionLab
     {
@@ -17,18 +17,18 @@ namespace Gloop
         public EvolutionLab(GameSession session) => _session = session;
 
         public Genome Genome => _session.Player;
-        public int Gloop => _session.Gloop;
+        public int Biomass => _session.Biomass;
 
         /// <summary>Raised after any change to the genome so that views can rebuild.</summary>
         public event Action Changed;
 
-        public bool CanAfford(PartKind kind) => Gloop >= PartCatalog.Info(kind).Cost;
+        public bool CanAfford(PartKind kind) => Biomass >= PartCatalog.Info(kind).Cost;
         public bool IsFull => Genome.Parts.Count >= Genome.MaxParts;
 
         public bool TryAdd(PartGene gene)
         {
             if (IsFull || !CanAfford(gene.Kind)) return false;
-            _session.Gloop -= PartCatalog.Info(gene.Kind).Cost;
+            _session.Biomass -= PartCatalog.Info(gene.Kind).Cost;
             Genome.Parts.Add(gene);
             Changed?.Invoke();
             return true;
@@ -38,7 +38,7 @@ namespace Gloop
         public void RemoveAt(int index)
         {
             if (index < 0 || index >= Genome.Parts.Count) return;
-            _session.Gloop += PartCatalog.Info(Genome.Parts[index].Kind).Cost / 2;
+            _session.Biomass += PartCatalog.Info(Genome.Parts[index].Kind).Cost / 2;
             Genome.Parts.RemoveAt(index);
             Changed?.Invoke();
         }
@@ -46,8 +46,8 @@ namespace Gloop
         public bool Stretch(float delta)
         {
             float next = UnityEngine.Mathf.Clamp(Genome.Length + delta, MinLength, MaxLength);
-            if (UnityEngine.Mathf.Approximately(next, Genome.Length) || Gloop < ReshapeCost) return false;
-            _session.Gloop -= ReshapeCost;
+            if (UnityEngine.Mathf.Approximately(next, Genome.Length) || Biomass < ReshapeCost) return false;
+            _session.Biomass -= ReshapeCost;
             Genome.Length = next;
             Changed?.Invoke();
             return true;
@@ -55,8 +55,8 @@ namespace Gloop
 
         public bool Fatten(float delta)
         {
-            if (Gloop < ReshapeCost) return false;
-            _session.Gloop -= ReshapeCost;
+            if (Biomass < ReshapeCost) return false;
+            _session.Biomass -= ReshapeCost;
             for (int i = 0; i < Genome.Girth.Length; i++) Genome.Girth[i] = Clamped(Genome.Girth[i] + delta);
             Changed?.Invoke();
             return true;

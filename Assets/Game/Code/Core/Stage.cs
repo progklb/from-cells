@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>A self-contained chapter of the game. Owns everything beneath its own transform.</summary>
     public abstract class Stage : MonoBehaviour

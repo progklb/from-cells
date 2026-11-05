@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>History of the world as Old Mumu tells it. Read back to the player at the end.</summary>
     public sealed class Chronicle

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>What a brain wants to do this frame.</summary>
     public struct CellIntent

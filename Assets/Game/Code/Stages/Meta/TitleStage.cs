@@ -1,18 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>The front door. Old Mumu's face, huge, and letters that won't sit still.</summary>
+    /// <summary>The front door: a dark field, a few drifting organisms, and the title.</summary>
     public sealed class TitleStage : Stage
     {
-        const string TitleText = "GRUDGE & GLOOP";
-
-        RectTransform[] _letters;
         RectTransform _ui;
         PoolBackdrop _backdrop;
-        float _time;
+        Transform[] _drifters;
         bool _leaving;
 
         protected override void OnBegin()
@@ -23,31 +19,37 @@ namespace Gloop
 
             _ui = Ui.Rect("TitleUi", Ctx.UiRoot).Stretch();
             _ui.SetAsFirstSibling();
-            BuildTitle();
 
-            var tag = Ui.Label(_ui, "A game about evolution, and about a planet that keeps receipts.", 32);
-            tag.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(1400f, 60f));
-            tag.rectTransform.pivot = Vector2.one * 0.5f;
+            var title = Ui.Label(_ui, "LONG  MEMORY", 112, Palette.Text, TextAnchor.MiddleCenter);
+            title.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, 110f), new Vector2(1500f, 150f));
+            var rule = Ui.Image(_ui, Palette.Accent, null, "Rule");
+            rule.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, 20f), new Vector2(720f, 2f));
+            var tag = Ui.Label(_ui, "Evolution, as remembered by everything you did it to.", 28, Palette.Accent, TextAnchor.MiddleCenter);
+            tag.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, -28f), new Vector2(1400f, 50f));
 
-            var start = Ui.Button(_ui, "CRAWL OUT OF THE SOUP", new Color(0.3f, 0.75f, 0.42f), Leave, 34);
-            ((RectTransform)start.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -180f), new Vector2(560f, 100f));
-            ((RectTransform)start.transform).pivot = Vector2.one * 0.5f;
+            var start = Ui.Button(_ui, "Begin", Leave, 26, Palette.Accent);
+            ((RectTransform)start.transform).Place(Vector2.one * 0.5f, new Vector2(0f, -120f), new Vector2(300f, 60f));
 
-            Ctx.Hud.Mumu.Say("Oh! Hello. I'm Old Mumu. I'm the planet. Do try not to upset me.");
+            var hint = Ui.Label(_ui, "Enter to begin", 17, Palette.Dim, TextAnchor.MiddleCenter);
+            hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(600f, 28f));
+
+            SpawnDrifters();
         }
 
-        void BuildTitle()
+        void SpawnDrifters()
         {
-            _letters = new RectTransform[TitleText.Length];
-            const float spacing = 88f;
-            float x = -(TitleText.Length - 1) * spacing * 0.5f;
-            for (int i = 0; i < TitleText.Length; i++)
+            var species = Session.Species.All;
+            _drifters = new Transform[species.Count];
+            for (int i = 0; i < species.Count; i++)
             {
-                var l = Ui.Label(_ui, TitleText[i].ToString(), 124, Color.HSVToRGB(0.3f + i * 0.045f, 0.55f, 1f));
-                l.fontStyle = FontStyle.Bold;
-                l.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(x + i * spacing, 170f), new Vector2(120f, 180f));
-                l.rectTransform.pivot = Vector2.one * 0.5f;
-                _letters[i] = l.rectTransform;
+                var host = new GameObject("Drifter").transform;
+                host.SetParent(transform, false);
+                float side = i % 2 == 0 ? -1f : 1f;
+                host.position = new Vector3(side * Random.Range(8f, 15f), Random.Range(-7.5f, 7.5f), i * -0.1f);
+                host.localScale = Vector3.one * Random.Range(0.8f, 1.5f);
+                host.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+                CellBody.Create(host, species[i].Genome, false);
+                _drifters[i] = host;
             }
         }
 
@@ -60,16 +62,13 @@ namespace Gloop
 
         void Update()
         {
-            _time += Time.unscaledDeltaTime;
-            for (int i = 0; i < _letters.Length; i++)
-            {
-                float t = _time * 2.2f + i * 0.5f;
-                _letters[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t) * 5f);
-                _letters[i].localScale = new Vector3(1f + Mathf.Sin(t * 1.3f) * 0.07f, 1f - Mathf.Sin(t * 1.3f) * 0.07f, 1f);
-                _letters[i].anchoredPosition = new Vector2(_letters[i].anchoredPosition.x, 170f + Mathf.Sin(t) * 12f);
-            }
             _backdrop.Tick(Ctx.Rig.Camera);
-
+            foreach (var d in _drifters)
+            {
+                d.Rotate(0f, 0f, Time.deltaTime * 8f);
+                d.position += d.right * Time.deltaTime * 0.35f;
+                d.GetComponentInChildren<CellBody>().Animate(Time.deltaTime, 0.3f, d.right);
+            }
             if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) Leave();
         }
 

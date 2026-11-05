@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>
     /// The pool's editor surface: a big wobbling preview of your cell.
@@ -41,11 +41,11 @@ namespace Gloop
             _lab.Changed += OnChanged;
 
             _ctx.Hud.ShowVitals(false);
-            _screen = LabScreen.Create(_ctx.UiRoot, _lab, "EVOLVE", "Pick a part, click the membrane to attach it. Right-click a part to remove it.", i => i.CellName);
+            _screen = LabScreen.Create(_ctx.UiRoot, _lab, "The Pool", "Select a gene, click the membrane to attach it  ·  right-click a part to remove it", i => i.CellName);
             _screen.transform.SetAsFirstSibling();
             _screen.Done += Close;
 
-            var (ghost, paint) = Sculpt.Make("Ghost", transform, Mesh2D.GlowCircle(), Materials.Blob, new Color(1f, 0.9f, 0.4f, 0.8f));
+            var (ghost, paint) = Sculpt.Make("Ghost", transform, Mesh2D.Glow(), Materials.Cell, new Color(1f, 0.9f, 0.4f, 0.8f));
             paint.Wobble(0f);
             _ghost = ghost.transform;
             _ghost.localScale = Vector3.one * 0.25f;
@@ -96,7 +96,7 @@ namespace Gloop
             if (_lab.TryAdd(gene))
             {
                 Sfx.Play(Sound.Place);
-                _bursts.Emit(transform.TransformPoint(rim), 12, Palette.Gloop, 6f, 0.3f, 0.5f);
+                _bursts.Emit(transform.TransformPoint(rim), 12, Palette.Mint, 6f, 0.3f, 0.5f);
                 _ctx.Rig.Shake(0.12f);
                 if (!_lab.CanAfford(kind)) _screen.ClearSelection();
             }

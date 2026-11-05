@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Gloop
+namespace LongMemory
 {
     public interface ICellBrain
     {

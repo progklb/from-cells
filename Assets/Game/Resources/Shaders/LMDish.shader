@@ -1,11 +1,11 @@
-// The primordial soup: animated caustics and drifting murk, mapped in world space.
-Shader "Gloop/Pool"
+// The pool: a dark instrument field with a fine world-space grid and very faint moving light.
+Shader "LongMemory/Dish"
 {
     Properties
     {
-        _Deep ("Deep", Color) = (0.04,0.16,0.22,1)
-        _Shallow ("Shallow", Color) = (0.08,0.36,0.38,1)
-        _Caustic ("Caustic", Color) = (0.4,0.95,0.85,1)
+        _Deep ("Deep", Color) = (0.03,0.05,0.09,1)
+        _Shallow ("Grid", Color) = (0.12,0.2,0.3,1)
+        _Caustic ("Caustic", Color) = (0.3,0.8,0.85,1)
     }
     SubShader
     {
@@ -23,33 +23,39 @@ Shader "Gloop/Pool"
                 float4 _Deep, _Shallow, _Caustic;
             CBUFFER_END
 
-            struct Attributes { float3 pos : POSITION; };
             struct Varyings { float4 pos : SV_POSITION; float2 world : TEXCOORD0; };
 
-            Varyings vert(Attributes v)
+            Varyings vert(float3 pos : POSITION)
             {
                 Varyings o;
-                float3 w = TransformObjectToWorld(v.pos);
+                float3 w = TransformObjectToWorld(pos);
                 o.pos = TransformWorldToHClip(w);
                 o.world = w.xy;
                 return o;
             }
 
-            // Domain-warped sine lattice: lines appear where the product crosses zero. Seamless everywhere.
+            float gridLine(float2 w, float spacing)
+            {
+                float2 g = abs(frac(w / spacing - 0.5) - 0.5) * spacing;
+                float2 aa = fwidth(w) * 1.2;
+                float2 l = 1.0 - smoothstep(0.0, aa, g);
+                return max(l.x, l.y);
+            }
+
             float causticLayer(float2 w, float t)
             {
                 float2 q = w + sin(w.yx * 1.3 + t) * 0.7;
                 float a = sin(q.x + t * 0.7) * sin(q.y - t * 0.6);
-                return pow(1.0 - saturate(abs(a)), 7.0);
+                return pow(1.0 - saturate(abs(a)), 9.0);
             }
 
             float4 frag(Varyings i) : SV_Target
             {
-                float t = _Time.y * 0.55;
-                float murk = 0.5 + 0.25 * sin(i.world.x * 0.07 + t) + 0.25 * sin(i.world.y * 0.09 - t * 0.7 + i.world.x * 0.03);
-                float3 col = lerp(_Deep.rgb, _Shallow.rgb, murk);
-                float c = causticLayer(i.world * 0.42, t) + causticLayer(i.world.yx * 0.27 + 7.0, -t * 0.8) * 0.7;
-                col += _Caustic.rgb * c * 0.22;
+                float t = _Time.y * 0.3;
+                float3 col = _Deep.rgb;
+                col += _Shallow.rgb * gridLine(i.world, 2.0) * 0.28;
+                col += _Shallow.rgb * gridLine(i.world, 10.0) * 0.55;
+                col += _Caustic.rgb * causticLayer(i.world * 0.3, t) * 0.018;
                 return float4(col, 1);
             }
             ENDHLSL

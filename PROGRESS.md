@@ -1,4 +1,4 @@
-# Grudge & Gloop: progress notes
+# Long Memory: progress notes
 
 Running notes from the build: decisions, side thoughts, and what I'd flag if we were pairing.
 
@@ -34,3 +34,30 @@ editor) and gets its own identity from three ideas:
   for game feel than anything else here.
 - Hiccup: bash heredocs tripped over apostrophes in the C# comments, so I switched to writing bundles
   and splitting them with a small script. Not interesting, but it did change how I work.
+
+### Change of direction: Long Memory
+
+You steered me away from the bubbly first pass towards something cleaner and more mature, with your
+reference shots of a dark technical visualisation. I think it was the right call, and not only on
+looks. "Grudge & Gloop" was fun, but the cartoon tone was working against its own best idea, because a
+species holding a generational grudge is more interesting when it isn't played for laughs.
+
+- **Title:** now *Long Memory*. It says the actual premise. Easy to change if it doesn't land for you.
+- **Old Mumu:** the googly planet face became a planet readout and a timestamped event log. I liked her,
+  and I'd be lying if I said deleting her was painless, but the log is a better vehicle for this
+  tone. "EXTINCTION. Thalix: last individual consumed by your line." is colder and I prefer it.
+- **Facets:** 2D cells give each fan triangle its own flat tone, as though lit from one side. The 3D
+  shader gets facet normals from screen derivatives, so even a deforming body reads as cut planes
+  without needing unshared vertices.
+- **Kept the juice, turned it down:** springs, hit-stop and shake all survive at lower amplitudes, and
+  particles became small hard diamonds instead of soft puffs.
+
+Committing the bubbly version first was deliberate, so that the before and after are both in history.
+
+### Something to check when you play
+
+The Editor is unfocused while I drive it from the terminal, and that blocks two things from being
+tested for real: the uGUI event system ignores pointers, and one-frame `wasPressedThisFrame` key presses
+expire before my code sees them. Held keys work. I've been verifying those paths by calling the handlers
+directly and raycasting the UI, so **real mouse clicks and key presses are the least-tested thing here**.
+Tell me if anything feels dead.

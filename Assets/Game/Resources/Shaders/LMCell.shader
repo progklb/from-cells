@@ -1,13 +1,13 @@
-// 2D soft-body shader: vertex colours, membrane wobble, and a travelling wave for tails.
-Shader "Gloop/Blob"
+// 2D organisms: faceted vertex colours, a slight membrane drift, and a travelling wave for tails.
+Shader "LongMemory/Cell"
 {
     Properties
     {
         _Tint ("Tint", Color) = (1,1,1,1)
-        _Glow ("Glow", Color) = (0,0,0,0)
-        _WobbleAmp ("Wobble Amp", Float) = 0.03
+        [HDR] _Glow ("Glow", Color) = (0,0,0,0)
+        _WobbleAmp ("Wobble Amp", Float) = 0.012
         _WobbleFreq ("Wobble Freq", Float) = 3
-        _WobbleSpeed ("Wobble Speed", Float) = 2.5
+        _WobbleSpeed ("Wobble Speed", Float) = 1.6
         _WaveAmp ("Wave Amp", Float) = 0
         _WaveFreq ("Wave Freq", Float) = 5
         _WaveSpeed ("Wave Speed", Float) = 9
@@ -39,7 +39,7 @@ Shader "Gloop/Blob"
                 Varyings o;
                 float t = _Time.y;
                 float3 p = v.pos;
-                // uv.x is a per-vertex softness weight, so centres stay put while rims jiggle.
+                // uv.x is a per-vertex softness weight, so centres stay put while rims drift.
                 float2 dir = normalize(p.xy + 1e-4);
                 float w = sin(p.x * _WobbleFreq + t * _WobbleSpeed + _Phase) + cos(p.y * _WobbleFreq * 1.3 - t * _WobbleSpeed * 0.8 + _Phase * 1.7);
                 p.xy += dir * w * _WobbleAmp * v.uv.x;

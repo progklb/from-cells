@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>The behaviour you keep repeating hardens into who your descendants are.</summary>
     public enum Instinct { Undecided, Hunter, Grazer, Diplomat }
@@ -41,10 +41,10 @@ namespace Gloop
         {
             switch (i)
             {
-                case Instinct.Hunter: return "HUNTER: harder bites, quicker feet, and a reputation.";
-                case Instinct.Grazer: return "GRAZER: tough hide, weather-proof, utterly unbothered.";
-                case Instinct.Diplomat: return "DIPLOMAT: everyone wants to hear you sing.";
-                default: return "UNDECIDED: your lineage hasn't made up its mind.";
+                case Instinct.Hunter: return "Hunter. Harder bites, quicker movement, a long list of enemies.";
+                case Instinct.Grazer: return "Grazer. Tough hide, broad climate tolerance.";
+                case Instinct.Diplomat: return "Diplomat. Other species listen when you call.";
+                default: return "Undecided. No behaviour has hardened into instinct.";
             }
         }
     }

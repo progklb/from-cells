@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     public enum Mood { Mild, Bloom, Frost, Scorch }
 

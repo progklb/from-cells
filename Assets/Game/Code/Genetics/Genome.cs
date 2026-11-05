@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>One gene: where on the body a part sits. Stage views interpret these coordinates.</summary>
     [Serializable]

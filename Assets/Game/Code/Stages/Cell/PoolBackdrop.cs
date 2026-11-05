@@ -1,11 +1,11 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>The soup itself, plus parallax motes so that movement always reads clearly.</summary>
+    /// <summary>The pool's field, plus sparse parallax particulate so that movement reads clearly.</summary>
     public sealed class PoolBackdrop : MonoBehaviour
     {
-        const int MoteCount = 46;
+        const int MoteCount = 36;
         static readonly int Deep = Shader.PropertyToID("_Deep");
         static readonly int Shallow = Shader.PropertyToID("_Shallow");
         static readonly int Caustic = Shader.PropertyToID("_Caustic");
@@ -29,20 +29,20 @@ namespace Gloop
 
         void Build()
         {
-            _material = Materials.New("Gloop/Pool");
+            _material = Materials.New("LongMemory/Dish");
             var quad = new Mesh { name = "BackdropQuad" };
             quad.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(0.5f, -0.5f), new Vector3(0.5f, 0.5f), new Vector3(-0.5f, 0.5f) };
             quad.triangles = new[] { 0, 2, 1, 0, 3, 2 };
             quad.RecalculateBounds();
-            var (go, _) = Sculpt.Make("Soup", transform, quad, _material, Color.white);
+            var (go, _) = Sculpt.Make("Field", transform, quad, _material, Color.white);
             _quad = go.transform;
 
             _motes = new Mote[MoteCount];
             for (int i = 0; i < MoteCount; i++)
             {
-                var (m, paint) = Sculpt.Make("Mote", transform, Mesh2D.GlowCircle(), Materials.Blob, new Color(0.7f, 1f, 0.95f, Random.Range(0.08f, 0.22f)));
+                var (m, paint) = Sculpt.Make("Mote", transform, Mesh2D.Gem(4), Materials.Cell, new Color(0.6f, 0.8f, 0.85f, Random.Range(0.1f, 0.3f)));
                 paint.Wobble(0f);
-                m.transform.localScale = Vector3.one * Random.Range(0.08f, 0.5f);
+                m.transform.localScale = Vector3.one * Random.Range(0.03f, 0.1f);
                 _motes[i] = new Mote { T = m.transform, Pos = Random.insideUnitCircle * 30f, Depth = Random.Range(0.3f, 0.8f) };
             }
         }
@@ -66,7 +66,7 @@ namespace Gloop
             {
                 ref var m = ref _motes[i];
                 // Parallax: deeper motes move less with the camera, wrapped inside the view.
-                Vector2 view = m.Pos - (Vector2)c * m.Depth + new Vector2(Mathf.Sin(time * 0.3f + i), Mathf.Cos(time * 0.23f + i * 2f)) * 0.6f;
+                Vector2 view = m.Pos - (Vector2)c * m.Depth + new Vector2(Mathf.Sin(time * 0.2f + i), Mathf.Cos(time * 0.15f + i * 2f)) * 0.5f;
                 view.x = Mathf.Repeat(view.x + extent.x, extent.x * 2f) - extent.x;
                 view.y = Mathf.Repeat(view.y + extent.y, extent.y * 2f) - extent.y;
                 m.T.position = new Vector3(c.x + view.x, c.y + view.y, 20f);

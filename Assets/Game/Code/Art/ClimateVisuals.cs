@@ -1,18 +1,18 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>Pushes the planet's mood into the global shader uniforms, so that the whole world reacts at once.</summary>
     public sealed class ClimateVisuals
     {
-        static readonly int Sky = Shader.PropertyToID("_GloopSky");
-        static readonly int Ground = Shader.PropertyToID("_GloopGround");
-        static readonly int Fog = Shader.PropertyToID("_GloopFog");
-        static readonly int Snow = Shader.PropertyToID("_GloopSnow");
-        static readonly int Scorch = Shader.PropertyToID("_GloopScorch");
-        static readonly int Wind = Shader.PropertyToID("_GloopWind");
-        static readonly int FogStart = Shader.PropertyToID("_GloopFogStart");
-        static readonly int FogEnd = Shader.PropertyToID("_GloopFogEnd");
+        static readonly int Sky = Shader.PropertyToID("_WorldSky");
+        static readonly int Ground = Shader.PropertyToID("_WorldGround");
+        static readonly int Fog = Shader.PropertyToID("_WorldFog");
+        static readonly int Snow = Shader.PropertyToID("_WorldSnow");
+        static readonly int Scorch = Shader.PropertyToID("_WorldScorch");
+        static readonly int Wind = Shader.PropertyToID("_WorldWind");
+        static readonly int FogStart = Shader.PropertyToID("_WorldFogStart");
+        static readonly int FogEnd = Shader.PropertyToID("_WorldFogEnd");
 
         readonly PlanetClimate _climate;
         Light _sun;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>One shared particle system, used for every puff, splat and sparkle in a stage.</summary>
     public sealed class Bursts : MonoBehaviour
@@ -49,7 +49,7 @@ namespace Gloop
             limit.limit = 0f;
 
             var r = GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = Materials.Particle;
+            r.sharedMaterial = Materials.Shard;
             r.renderMode = ParticleSystemRenderMode.Billboard;
             r.sortingFudge = -20f;
             _ps.Play();

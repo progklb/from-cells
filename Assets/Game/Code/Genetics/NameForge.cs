@@ -1,12 +1,12 @@
 using System;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>Generates silly, memorable species names; you'll be hearing them for three stages.</summary>
+    /// <summary>Generates plausible taxon names; you'll be seeing them for three stages.</summary>
     public static class NameForge
     {
-        static readonly string[] Heads = { "Snor", "Blip", "Gloo", "Wob", "Murk", "Ziz", "Pud", "Fen", "Quil", "Ooz", "Thrum", "Nib", "Skrim", "Dol", "Bulb", "Vex", "Mop", "Kel" };
-        static readonly string[] Tails = { "lings", "ps", "oids", "umps", "ites", "oozles", "ers", "kins", "ibbles", "angs", "ogs", "ules" };
+        static readonly string[] Heads = { "Thal", "Mor", "Oss", "Vel", "Kry", "Nem", "Sar", "Ith", "Bal", "Quor", "Tes", "Ael", "Dra", "Hel", "Cor", "Lys", "Pyr", "Ner" };
+        static readonly string[] Tails = { "ix", "ane", "uri", "ith", "ora", "eth", "ids", "on", "ae", "ans", "ites", "ula" };
 
         public static string Next(Random rng) => Heads[rng.Next(Heads.Length)] + Tails[rng.Next(Tails.Length)];
     }

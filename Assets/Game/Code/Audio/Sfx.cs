@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     public enum Sound { Pop, Chomp, Slurp, Hurt, Thud, Dash, Pulse, Levelup, Death, Hatch, Place, Remove, UiClick, Step, Whoosh, Note, Fail, Sparkle, Shift, Horn }
 

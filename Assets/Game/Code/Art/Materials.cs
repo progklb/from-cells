@@ -1,27 +1,15 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>Lazily-created shared materials. Per-instance variation goes through <see cref="Paint"/>.</summary>
     public static class Materials
     {
-        static Material _blob, _toon, _toonNoOutline, _particle;
+        static Material _cell, _flat, _shard;
 
-        public static Material Blob => _blob ? _blob : _blob = new Material(Find("Gloop/Blob"));
-        public static Material Toon => _toon ? _toon : _toon = new Material(Find("Gloop/Toon"));
-        public static Material Particle => _particle ? _particle : _particle = new Material(Find("Gloop/SoftParticle"));
-
-        /// <summary>Toon lighting without the outline pass; for terrain and very small props.</summary>
-        public static Material ToonNoOutline
-        {
-            get
-            {
-                if (_toonNoOutline) return _toonNoOutline;
-                _toonNoOutline = new Material(Find("Gloop/Toon"));
-                _toonNoOutline.SetShaderPassEnabled("SRPDefaultUnlit", false);
-                return _toonNoOutline;
-            }
-        }
+        public static Material Cell => _cell ? _cell : _cell = new Material(Find("LongMemory/Cell"));
+        public static Material Flat => _flat ? _flat : _flat = new Material(Find("LongMemory/Flat"));
+        public static Material Shard => _shard ? _shard : _shard = new Material(Find("LongMemory/Shard"));
 
         public static Material New(string shader) => new Material(Find(shader));
 
@@ -72,15 +60,15 @@ namespace Gloop
     /// <summary>Convenience for spawning mesh-only GameObjects, which is nearly every visual in the game.</summary>
     public static class Sculpt
     {
-        public static (GameObject go, Paint paint) Make(string name, Transform parent, Mesh mesh, Material material, Color tint)
+        public static (GameObject go, Paint paint) Make(string name, Transform parent, Mesh mesh, Material material, Color tint, bool castShadow = false)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = material;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
+            r.shadowCastingMode = castShadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = castShadow;
             r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             return (go, new Paint(r, tint));

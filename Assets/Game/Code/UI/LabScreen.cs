@@ -1,25 +1,21 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>
-    /// The genome editor's chrome: part palette, paints, body shaping, live stats.
+    /// The genome editor's panels: gene list, pigments, body shaping, live traits.
     /// It shows the same lab in every stage; the placement surface is supplied by the stage.
     /// </summary>
     public sealed class LabScreen : MonoBehaviour
     {
-        readonly Dictionary<PartKind, Image> _buttons = new Dictionary<PartKind, Image>();
-        readonly Dictionary<PartKind, Text> _labels = new Dictionary<PartKind, Text>();
+        readonly Dictionary<PartKind, (Image border, Text name, Text cost)> _rows = new Dictionary<PartKind, (Image, Text, Text)>();
         EvolutionLab _lab;
         Func<PartInfo, string> _naming;
-        Text _gloopText, _statsText, _tipText;
-        Spring _gloopPop;
-        int _shownGloop = -1;
-        bool _paintSecondary;
+        Text _biomassText, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
+        bool _pigmentAccent;
 
         public PartKind? Selected { get; private set; }
 
@@ -45,78 +41,77 @@ namespace Gloop
 
         void Build(string title, string tip)
         {
-            var heading = Ui.Label(transform, title, 54, Palette.Sun);
-            heading.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(900f, 70f));
-
-            _gloopText = Ui.Label(transform, "", 42, Palette.Gloop);
-            _gloopText.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -88f), new Vector2(500f, 60f));
-
-            _tipText = Ui.Label(transform, tip, 24);
-            _tipText.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1000f, 80f));
-
-            BuildPalette();
+            var hint = Ui.Label(transform, tip, 17, Palette.Dim, TextAnchor.MiddleCenter);
+            hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(1100f, 28f));
+            BuildGeneList(title);
             BuildSidebar();
         }
 
-        void BuildPalette()
+        void BuildGeneList(string title)
         {
-            var panel = Ui.Panel(transform, new Color(0.03f, 0.03f, 0.08f, 0.7f));
-            panel.rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(350f, 930f));
-            float y = -16f;
+            var panel = Ui.Panel(transform);
+            panel.rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(430f, 1040f));
+            var c = new Column(panel.transform, 398f);
+            c.Heading("GENOME EDITOR", 15, Palette.Accent);
+            c.Heading(title, 34);
+            _biomassText = c.Row("Biomass available", "", Palette.Mint, 20);
+            c.Section("Genes");
             foreach (var kind in PartCatalog.All)
             {
-                var info = PartCatalog.Info(kind);
                 PartKind k = kind;
-                var button = Ui.Button(panel.transform, "", new Color(0.2f, 0.22f, 0.32f), () => Select(k));
-                var rt = (RectTransform)button.transform;
-                rt.Place(new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(322f, 82f));
-                _buttons[kind] = button.GetComponent<Image>();
-                var label = button.GetComponentInChildren<Text>();
-                label.alignment = TextAnchor.MiddleLeft;
-                label.fontSize = 22;
-                label.rectTransform.Stretch(12f);
-                _labels[kind] = label;
-                y -= 90f;
+                var button = c.Button("", () => Select(k), 76f);
+                var rt = button.transform;
+                var name = button.GetComponentInChildren<Text>();
+                name.alignment = TextAnchor.UpperLeft;
+                name.rectTransform.Stretch(10f);
+                var cost = Ui.Label(rt, "", 18, Palette.Mint, TextAnchor.UpperRight, Ui.Mono);
+                cost.rectTransform.Stretch(10f);
+                _rows[kind] = (button.transform.GetChild(0).GetComponent<Image>(), name, cost);
             }
         }
 
         void BuildSidebar()
         {
-            var panel = Ui.Panel(transform, new Color(0.03f, 0.03f, 0.08f, 0.7f));
-            panel.rectTransform.Place(new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(340f, 930f));
+            var panel = Ui.Panel(transform);
+            panel.rectTransform.Place(new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(350f, 1040f));
+            var c = new Column(panel.transform, 318f);
+            c.Section("Traits");
+            _speed = c.Row("Speed");
+            _bite = c.Row("Bite");
+            _thorns = c.Row("Thorns");
+            _armor = c.Row("Armor");
+            _sight = c.Row("Sight");
+            _charm = c.Row("Charm");
+            _venom = c.Row("Venom");
+            _frost = c.Row("Frost tolerance");
+            _heat = c.Row("Heat tolerance");
+            _diet = c.Row("Diet");
+            _genes = c.Row("Genes");
 
-            _statsText = Ui.Label(panel.transform, "", 23, null, TextAnchor.UpperLeft);
-            _statsText.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(304f, 340f));
-
-            var paintLabel = Ui.Label(panel.transform, "PAINT  (click twice for accent)", 18);
-            paintLabel.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -384f), new Vector2(320f, 30f));
+            c.Section("Pigment (alternates body / accent)");
+            float top = c.Used;
             for (int i = 0; i < Palette.Paints.Length; i++)
             {
-                Color c = Palette.Paints[i];
-                var b = Ui.Button(panel.transform, "", c, () => PaintWith(c));
-                float x = -114f + (i % 4) * 76f;
-                float row = i / 4;
-                ((RectTransform)b.transform).Place(new Vector2(0.5f, 1f), new Vector2(x, -420f - row * 70f), new Vector2(62f, 62f));
-                ((RectTransform)b.transform).pivot = new Vector2(0.5f, 1f);
+                Color color = Palette.Paints[i];
+                var swatch = Ui.Image(panel.transform, color, Ui.Rounded, "Swatch");
+                swatch.raycastTarget = true;
+                var b = swatch.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => { Sfx.Play(Sound.UiClick); PaintWith(color); });
+                swatch.gameObject.AddComponent<UiHover>();
+                swatch.rectTransform.Place(new Vector2(0f, 1f), new Vector2(16f + (i % 4) * 80f, -top - (i / 4) * 52f), new Vector2(72f, 44f));
             }
+            c.Gap(112f);
 
-            var shape = Ui.Label(panel.transform, $"SHAPE  ({EvolutionLab.ReshapeCost} gloop)", 18);
-            shape.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -570f), new Vector2(320f, 30f));
-            Shape(panel, "Longer", -78f, -606f, () => _lab.Stretch(0.15f));
-            Shape(panel, "Shorter", 78f, -606f, () => _lab.Stretch(-0.15f));
-            Shape(panel, "Plumper", -78f, -668f, () => _lab.Fatten(0.1f));
-            Shape(panel, "Slimmer", 78f, -668f, () => _lab.Fatten(-0.1f));
+            c.Section($"Shape ({EvolutionLab.ReshapeCost} biomass each)");
+            c.Button("Elongate", () => _lab.Stretch(0.15f));
+            c.Button("Shorten", () => _lab.Stretch(-0.15f));
+            c.Button("Thicken", () => _lab.Fatten(0.1f));
+            c.Button("Thin", () => _lab.Fatten(-0.1f));
 
-            var done = Ui.Button(panel.transform, "HATCH!", new Color(0.3f, 0.75f, 0.42f), () => Done?.Invoke(), 40);
-            ((RectTransform)done.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(300f, 120f));
-        }
-
-        void Shape(Image panel, string text, float x, float y, Action act)
-        {
-            var b = Ui.Button(panel.transform, text, new Color(0.25f, 0.3f, 0.42f), act, 22);
-            var rt = (RectTransform)b.transform;
-            rt.Place(new Vector2(0.5f, 1f), new Vector2(x, y), new Vector2(148f, 54f));
-            rt.pivot = new Vector2(0.5f, 1f);
+            var done = Ui.Button(panel.transform, "Commit genome", () => Done?.Invoke(), 24, Palette.Mint);
+            ((RectTransform)done.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(318f, 64f));
+            done.transform.GetChild(0).GetComponent<Image>().color = Palette.Mint;
         }
 
         void Select(PartKind kind)
@@ -133,9 +128,9 @@ namespace Gloop
 
         void PaintWith(Color c)
         {
-            if (_paintSecondary) _lab.Paint(_lab.Genome.Primary, c);
+            if (_pigmentAccent) _lab.Paint(_lab.Genome.Primary, c);
             else _lab.Paint(c, _lab.Genome.Secondary);
-            _paintSecondary = !_paintSecondary;
+            _pigmentAccent = !_pigmentAccent;
         }
 
         void Refresh()
@@ -144,43 +139,30 @@ namespace Gloop
             {
                 var info = PartCatalog.Info(kind);
                 bool afford = _lab.CanAfford(kind) && !_lab.IsFull;
-                _buttons[kind].color = Selected == kind ? new Color(0.95f, 0.65f, 0.22f) : afford ? new Color(0.2f, 0.24f, 0.36f) : new Color(0.14f, 0.13f, 0.18f);
-                string costColor = afford ? "#9dff80" : "#ff7a7a";
-                _labels[kind].text = $"<b>{_naming(info)}</b>  <color={costColor}>{info.Cost}</color>\n<size=16>{info.Blurb}</size>";
+                var (border, name, cost) = _rows[kind];
+                border.color = Selected == kind ? Palette.Accent : Palette.Hairline;
+                name.text = $"<color=#{Hex(afford ? Palette.Text : Palette.Dim)}>{_naming(info)}</color>\n<size=15><color=#{Hex(Palette.Dim)}>{info.Blurb}</color></size>";
+                cost.text = info.Cost.ToString();
+                cost.color = afford ? Palette.Mint : Palette.Rose;
             }
-            _statsText.text = DescribeTraits();
-        }
 
-        string DescribeTraits()
-        {
             var t = _lab.Genome.ComputeTraits();
-            var sb = new StringBuilder("<b>THIS BODY</b>\n<size=20>");
-            Stat(sb, "Speed", t.Speed * 50f);
-            Stat(sb, "Bite", t.Bite);
-            Stat(sb, "Thorns", t.Thorns);
-            Stat(sb, "Armor", t.Armor * 100f);
-            Stat(sb, "Sight", t.Sight * 50f);
-            Stat(sb, "Charm", t.Charm * 100f);
-            Stat(sb, "Venom", t.Venom);
-            Stat(sb, "Frost guard", t.FrostGuard * 100f);
-            Stat(sb, "Heat guard", t.HeatGuard * 100f);
-            sb.Append("\nEats: ").Append(t.EatsPlants ? "plants " : "").Append(t.EatsMeat ? "meat" : "").Append(!t.EatsPlants && !t.EatsMeat ? "NOTHING (uh oh)" : "");
-            sb.Append($"\nGenes: {_lab.Genome.Parts.Count}/{Genome.MaxParts}</size>");
-            return sb.ToString();
+            _speed.text = Whole(t.Speed * 50f);
+            _bite.text = Whole(t.Bite);
+            _thorns.text = Whole(t.Thorns);
+            _armor.text = Whole(t.Armor * 100f) + "%";
+            _sight.text = Whole(t.Sight * 50f);
+            _charm.text = Whole(t.Charm * 100f);
+            _venom.text = Whole(t.Venom);
+            _frost.text = Whole(t.FrostGuard * 100f) + "%";
+            _heat.text = Whole(t.HeatGuard * 100f) + "%";
+            _diet.text = t.EatsPlants && t.EatsMeat ? "omnivore" : t.EatsPlants ? "plants" : t.EatsMeat ? "meat" : "none";
+            _diet.color = !t.EatsPlants && !t.EatsMeat ? Palette.Rose : Palette.Text;
+            _genes.text = $"{_lab.Genome.Parts.Count} / {Genome.MaxParts}";
+            _biomassText.text = _lab.Biomass.ToString();
         }
 
-        static void Stat(StringBuilder sb, string name, float v) => sb.Append(name).Append(": <b>").Append(Mathf.RoundToInt(v)).Append("</b>\n");
-
-        void Update()
-        {
-            if (_shownGloop != _lab.Gloop)
-            {
-                _shownGloop = _lab.Gloop;
-                _gloopText.text = $"{_shownGloop} gloop to spend";
-                _gloopPop.Velocity += 2f;
-            }
-            _gloopPop.Update(0f, 300f, 16f, Time.unscaledDeltaTime);
-            _gloopText.transform.localScale = Vector3.one * (1f + _gloopPop.Value * 0.4f);
-        }
+        static string Whole(float v) => Mathf.RoundToInt(v).ToString();
+        static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
     }
 }

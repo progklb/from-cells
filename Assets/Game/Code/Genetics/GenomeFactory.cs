@@ -1,7 +1,7 @@
 using UnityEngine;
 using Random = System.Random;
 
-namespace Gloop
+namespace LongMemory
 {
     public enum Niche { Grazer, Hunter }
 
@@ -11,8 +11,8 @@ namespace Gloop
         public static Genome CreatePlayerStart() => new Genome
         {
             Name = "Your Lineage",
-            Primary = new Color(0.40f, 0.86f, 0.70f),
-            Secondary = new Color(1f, 0.78f, 0.35f),
+            Primary = new Color(0.36f, 0.68f, 0.62f),
+            Secondary = new Color(0.85f, 0.76f, 0.6f),
             Parts = { new PartGene(PartKind.Filter, 0f), new PartGene(PartKind.Flagellum, 1f) },
         };
 
@@ -22,8 +22,8 @@ namespace Gloop
             var g = new Genome
             {
                 Name = name,
-                Primary = Color.HSVToRGB(hue, Mathf.Lerp(0.5f, 0.8f, (float)rng.NextDouble()), 0.92f),
-                Secondary = Color.HSVToRGB(Mathf.Repeat(hue + 0.45f, 1f), 0.6f, 1f),
+                Primary = Color.HSVToRGB(hue, Mathf.Lerp(0.3f, 0.5f, (float)rng.NextDouble()), Mathf.Lerp(0.6f, 0.8f, (float)rng.NextDouble())),
+                Secondary = Color.HSVToRGB(Mathf.Repeat(hue + 0.45f, 1f), 0.3f, 0.85f),
                 Length = Mathf.Lerp(0.95f, 1.6f, (float)rng.NextDouble()),
             };
             for (int i = 0; i < g.Girth.Length; i++)

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>The single camera: stages tell it where to look, and anything can ask it to shake.</summary>
     public sealed class CameraRig : MonoBehaviour
@@ -17,7 +17,7 @@ namespace Gloop
         ChromaticAberration _aberration;
         LensDistortion _lens;
         Vignette _vignette;
-        float _vignetteBase = 0.28f;
+        float _vignetteBase = 0.2f;
 
         public static CameraRig Create(Transform parent)
         {
@@ -32,7 +32,7 @@ namespace Gloop
         {
             Camera = gameObject.AddComponent<Camera>();
             Camera.clearFlags = CameraClearFlags.SolidColor;
-            Camera.backgroundColor = Palette.Ink;
+            Camera.backgroundColor = Palette.Void;
             gameObject.AddComponent<AudioListener>();
             gameObject.tag = "MainCamera";
             var urp = gameObject.AddComponent<UniversalAdditionalCameraData>();
@@ -45,9 +45,9 @@ namespace Gloop
         {
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(0.7f);
-            bloom.threshold.Override(0.95f);
-            bloom.scatter.Override(0.65f);
+            bloom.intensity.Override(0.45f);
+            bloom.threshold.Override(1.05f);
+            bloom.scatter.Override(0.55f);
             _vignette = profile.Add<Vignette>(true);
             _vignette.intensity.Override(_vignetteBase);
             _vignette.smoothness.Override(0.5f);
@@ -56,8 +56,8 @@ namespace Gloop
             _lens = profile.Add<LensDistortion>(true);
             _lens.intensity.Override(0f);
             var adjust = profile.Add<ColorAdjustments>(true);
-            adjust.saturation.Override(12f);
-            adjust.contrast.Override(6f);
+            adjust.saturation.Override(0f);
+            adjust.contrast.Override(4f);
 
             var volume = gameObject.AddComponent<Volume>();
             volume.isGlobal = true;
@@ -96,7 +96,7 @@ namespace Gloop
         /// <summary>Freezes the world for a few frames so hits feel weighty.</summary>
         public void HitStop(float seconds) => _hitStop = Mathf.Max(_hitStop, seconds);
 
-        public void SetDanger(float danger) => _vignetteBase = Mathf.Lerp(0.28f, 0.55f, danger);
+        public void SetDanger(float danger) => _vignetteBase = Mathf.Lerp(0.2f, 0.45f, danger);
 
         void LateUpdate()
         {

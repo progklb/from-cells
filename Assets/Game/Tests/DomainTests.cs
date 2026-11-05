@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-namespace Gloop.Tests
+namespace LongMemory.Tests
 {
     public class GenomeTests
     {

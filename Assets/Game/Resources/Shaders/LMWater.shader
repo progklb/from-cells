@@ -1,9 +1,9 @@
-// Stylised shallow water for the land stages. Wobbly surface, foam bands, transparent edge.
-Shader "Gloop/Water"
+// Still, slightly transparent water with faint moving glints.
+Shader "LongMemory/Water"
 {
     Properties
     {
-        _Color ("Color", Color) = (0.15,0.55,0.65,0.8)
+        _Color ("Color", Color) = (0.3,0.55,0.72,0.82)
     }
     SubShader
     {
@@ -20,31 +20,28 @@ Shader "Gloop/Water"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color;
             CBUFFER_END
-            float4 _GloopFog;
-            float _GloopFogStart, _GloopFogEnd, _GloopSnow;
+            float4 _WorldFog;
+            float _WorldFogStart, _WorldFogEnd, _WorldSnow;
 
             struct Varyings { float4 pos : SV_POSITION; float3 world : TEXCOORD0; };
 
             Varyings vert(float3 pos : POSITION)
             {
                 Varyings o;
-                float3 w = TransformObjectToWorld(pos);
-                w.y += sin(_Time.y * 1.3 + w.x * 0.35 + w.z * 0.2) * 0.08;
-                o.world = w;
-                o.pos = TransformWorldToHClip(w);
+                o.world = TransformObjectToWorld(pos);
+                o.pos = TransformWorldToHClip(o.world);
                 return o;
             }
 
             float4 frag(Varyings i) : SV_Target
             {
                 float t = _Time.y;
-                float a = sin(i.world.x * 0.9 + t * 0.7 + sin(i.world.z * 0.6 + t * 0.4) * 2.0);
-                float b = sin(i.world.z * 1.1 - t * 0.5 + sin(i.world.x * 0.5 - t * 0.3) * 2.0);
-                float glint = smoothstep(0.86, 0.98, a * b);
-                float3 col = _Color.rgb + glint * 0.35;
-                col = lerp(col, float3(0.85, 0.93, 1.0), _GloopSnow * 0.75);
+                float a = sin(i.world.x * 0.9 + t * 0.5 + sin(i.world.z * 0.6 + t * 0.3) * 2.0);
+                float b = sin(i.world.z * 1.1 - t * 0.4 + sin(i.world.x * 0.5 - t * 0.2) * 2.0);
+                float3 col = _Color.rgb + smoothstep(0.9, 0.98, a * b) * 0.12;
+                col = lerp(col, float3(0.8, 0.86, 0.92), _WorldSnow * 0.8);
                 float d = distance(i.world, _WorldSpaceCameraPos);
-                col = lerp(col, _GloopFog.rgb, saturate((d - _GloopFogStart) / max(1.0, _GloopFogEnd - _GloopFogStart)));
+                col = lerp(col, _WorldFog.rgb, saturate((d - _WorldFogStart) / max(1.0, _WorldFogEnd - _WorldFogStart)));
                 return float4(col, _Color.a);
             }
             ENDHLSL

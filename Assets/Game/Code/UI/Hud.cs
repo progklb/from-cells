@@ -1,13 +1,15 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>Shared in-game overlay: vitals, memory list, Old Mumu, floating text, and hints.</summary>
+    /// <summary>The instrument panels: stage summary, vitals, planet and species readouts, event log.</summary>
     public sealed class Hud : MonoBehaviour
     {
+        const int LogLines = 6;
+        static readonly string[] StageTabs = { "1  Pool", "2  Shore", "3  Fire" };
+
         sealed class Floater
         {
             public Text Label;
@@ -16,144 +18,213 @@ namespace Gloop
         }
 
         readonly List<Floater> _floaters = new List<Floater>();
-        RectTransform _vigorFill, _awakeFill, _vitals;
-        Text _gloopText, _memoryText, _hintText, _awakeLabel, _generationText;
-        GameObject _memoryPanel;
-        MumuFace _mumu;
+        readonly List<string> _log = new List<string>();
+        readonly List<(Text name, Text state)> _speciesRows = new List<(Text, Text)>();
+        readonly List<(Image fill, Image border, Text label)> _tabs = new List<(Image, Image, Text)>();
+
+        RectTransform _root, _vigorFill, _awakeFill, _strainFill;
+        GameObject _summary, _readouts, _logPanel, _tabStrip;
+        Text _stageIndex, _title, _subtitle, _description, _biomass, _instinct, _mood, _shifts, _logText, _hint, _vigorValue, _awakeValue;
         CameraRig _rig;
         GameSession _session;
-        RectTransform _root;
-        Spring _gloopPop;
-        float _memoryTimer;
-        int _shownGloop = -1;
-
-        public MumuFace Mumu => _mumu;
+        Spring _biomassPop;
+        float _readoutTimer;
+        int _shownBiomass = -1;
 
         public void Build(RectTransform canvas, CameraRig rig)
         {
             _rig = rig;
             _root = (RectTransform)transform;
             _root.Stretch();
+            BuildSummary();
+            BuildReadouts();
+            BuildLog();
+            BuildTabs();
 
-            var mumuRect = Ui.Rect("Mumu", _root).Place(new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(130f, 130f));
-            mumuRect.pivot = new Vector2(0.5f, 0.5f);
-            mumuRect.anchoredPosition = new Vector2(89f, -89f);
-            _mumu = mumuRect.gameObject.AddComponent<MumuFace>();
-            _mumu.Build();
-
-            _vitals = Ui.Rect("Vitals", _root).Place(new Vector2(0f, 0f), new Vector2(28f, 28f), new Vector2(520f, 140f));
-
-            var vigorBar = Ui.Bar(_vitals, new Color(0, 0, 0, 0.55f), Palette.Danger, out _vigorFill);
-            vigorBar.rectTransform.Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(380f, 36f));
-            Label(vigorBar.transform, "VIGOR", 18);
-
-            var awakeBar = Ui.Bar(_vitals, new Color(0, 0, 0, 0.55f), Palette.Sun, out _awakeFill);
-            awakeBar.rectTransform.Place(new Vector2(0f, 0f), new Vector2(0f, 44f), new Vector2(380f, 28f));
-            _awakeLabel = Label(awakeBar.transform, "AWAKENING", 16);
-
-            _gloopText = Ui.Label(_vitals, "0", 44, Palette.Gloop, TextAnchor.MiddleLeft);
-            _gloopText.rectTransform.Place(new Vector2(0f, 0f), new Vector2(392f, -6f), new Vector2(180f, 80f));
-            _generationText = Ui.Label(_vitals, "", 20, Palette.Cream, TextAnchor.MiddleLeft);
-            _generationText.rectTransform.Place(new Vector2(0f, 0f), new Vector2(2f, 78f), new Vector2(520f, 30f));
-
-            var panel = Ui.Panel(_root, new Color(0, 0, 0, 0.45f));
-            panel.rectTransform.Place(new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(330f, 220f));
-            _memoryPanel = panel.gameObject;
-            _memoryText = Ui.Label(panel.transform, "", 22, null, TextAnchor.UpperLeft);
-            _memoryText.rectTransform.Stretch(16f);
-
-            _hintText = Ui.Label(_root, "", 24);
-            _hintText.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1000f, 80f));
+            _hint = Ui.Label(_root, "", 17, Palette.Dim, TextAnchor.MiddleCenter);
+            _hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(1100f, 26f));
             ShowVitals(false);
         }
 
-        static Text Label(Transform parent, string text, int size)
+        void BuildSummary()
         {
-            var l = Ui.Label(parent, text, size);
-            l.rectTransform.Stretch();
-            return l;
+            var panel = Ui.Panel(_root);
+            panel.rectTransform.Place(new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(460f, 390f));
+            _summary = panel.gameObject;
+            var c = new Column(panel.transform, 428f);
+            _stageIndex = c.Heading("", 15, Palette.Accent);
+            _title = c.Heading("", 36);
+            _subtitle = c.Heading("", 19, Palette.Accent);
+            _description = c.Body("", 4);
+            c.Section("Vitals");
+            _vigorValue = c.Row("Vigor");
+            _vigorFill = c.Gauge(Palette.Mint);
+            _awakeValue = c.Row("Awakening");
+            _awakeFill = c.Gauge(Palette.Amber);
+            _biomass = c.Row("Biomass", "0", Palette.Mint, 20);
+        }
+
+        void BuildReadouts()
+        {
+            var panel = Ui.Panel(_root);
+            panel.rectTransform.Place(new Vector2(1f, 1f), new Vector2(-16f, -16f), new Vector2(350f, 340f));
+            _readouts = panel.gameObject;
+            var c = new Column(panel.transform, 318f);
+            c.Section("Planet");
+            _mood = c.Row("Mood");
+            _shifts = c.Row("Climate shifts");
+            c.Row("Strain");
+            _strainFill = c.Gauge(Palette.Rose);
+            _instinct = c.Row("Lineage instinct");
+            c.Section("They remember");
+            for (int i = 0; i < 5; i++)
+            {
+                var value = c.Row("", out Text rowName);
+                _speciesRows.Add((rowName, value));
+            }
+        }
+
+        void BuildLog()
+        {
+            var panel = Ui.Panel(_root);
+            panel.rectTransform.Place(new Vector2(1f, 0f), new Vector2(-16f, 16f), new Vector2(560f, 208f));
+            _logPanel = panel.gameObject;
+            var c = new Column(panel.transform, 528f, 10f);
+            c.Section("Event log");
+            _logText = c.Body("", LogLines, 15);
+            _logText.font = Ui.Mono;
+        }
+
+        void BuildTabs()
+        {
+            var strip = Ui.Rect("Tabs", _root).Place(new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(570f, 36f));
+            _tabStrip = strip.gameObject;
+            for (int i = 0; i < StageTabs.Length; i++)
+            {
+                var bg = Ui.Panel(strip, new Color(0.055f, 0.08f, 0.135f, 0.92f));
+                bg.rectTransform.Place(new Vector2(0f, 0f), new Vector2(i * 192f, 0f), new Vector2(184f, 36f));
+                var label = Ui.Label(bg.transform, StageTabs[i], 18, Palette.Dim, TextAnchor.MiddleCenter);
+                label.rectTransform.Stretch();
+                _tabs.Add((bg, bg.transform.GetChild(0).GetComponent<Image>(), label));
+            }
         }
 
         public void Attach(GameSession session)
         {
-            if (_session != null) _session.Species.Remarked -= OnRemark;
+            if (_session != null) _session.Species.Remarked -= Log;
             _session = session;
-            _session.Species.Remarked += OnRemark;
-            _mumu.Follow(session.Climate);
+            _session.Species.Remarked += Log;
+            _log.Clear();
+            RefreshLog();
         }
-
-        void OnRemark(string line) => _mumu.Say(line);
 
         public void ShowVitals(bool show)
         {
-            _vitals.gameObject.SetActive(show);
-            _memoryPanel.SetActive(show);
+            _summary.SetActive(show);
+            _readouts.SetActive(show);
+            _logPanel.SetActive(show);
+            _tabStrip.SetActive(show);
         }
 
         public void ResetForStage()
         {
-            _mumu.Hush();
-            _hintText.text = "";
+            _hint.text = "";
             ShowVitals(false);
         }
 
-        public void SetVigor(float value) => Ui.SetBar(_vigorFill, value);
-
-        public void SetAwakening(float value, string label = "AWAKENING")
+        /// <summary>Sets the stage card. index is 1-based.</summary>
+        public void SetStage(int index, string title, string description)
         {
-            Ui.SetBar(_awakeFill, value);
-            _awakeLabel.text = label;
+            _stageIndex.text = $"EVOLUTION  ·  {index:00} / {StageTabs.Length:00}";
+            _title.text = title;
+            _description.text = description;
+            for (int i = 0; i < _tabs.Count; i++)
+            {
+                bool active = i == index - 1;
+                _tabs[i].border.color = active ? Palette.Accent : Palette.Hairline;
+                _tabs[i].label.color = active ? Palette.Accent : Palette.Dim;
+            }
         }
 
-        public void SetHint(string hint) => _hintText.text = hint;
-
-        public void SetCaption(string caption) => _generationText.text = caption;
-
-        /// <summary>Text that pops up in the world and floats off.</summary>
-        public void Float(Vector3 world, string text, Color color, int size = 30)
+        public void SetVigor(float value)
         {
-            var label = Ui.Label(_root, text, size, color);
+            Ui.SetBar(_vigorFill, value);
+            _vigorFill.GetComponent<Image>().color = value < 0.3f ? Palette.Rose : Palette.Mint;
+            _vigorValue.text = $"{Mathf.RoundToInt(Mathf.Clamp01(value) * 100f)}%";
+        }
+
+        public void SetAwakening(float value)
+        {
+            Ui.SetBar(_awakeFill, value);
+            _awakeValue.text = $"{Mathf.RoundToInt(Mathf.Clamp01(value) * 100f)}%";
+        }
+
+        public void SetHint(string hint) => _hint.text = hint;
+
+        public void SetCaption(string caption) => _subtitle.text = caption;
+
+        /// <summary>Appends a timestamped line to the event log.</summary>
+        public void Log(string line)
+        {
+            _log.Add($"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>{Time.timeSinceLevelLoad.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),6}s</color>  {line}");
+            if (_log.Count > LogLines) _log.RemoveAt(0);
+            RefreshLog();
+        }
+
+        void RefreshLog() => _logText.text = string.Join("\n", _log);
+
+        /// <summary>A small number that lifts off a point in the world.</summary>
+        public void Float(Vector3 world, string text, Color color, int size = 22)
+        {
+            var label = Ui.Label(_root, text, size, color, TextAnchor.MiddleCenter, Ui.Mono);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.zero;
             label.rectTransform.pivot = Vector2.one * 0.5f;
-            label.rectTransform.sizeDelta = new Vector2(420f, 60f);
-            _floaters.Add(new Floater { Label = label, World = world, Life = 0.9f });
+            label.rectTransform.sizeDelta = new Vector2(420f, 40f);
+            _floaters.Add(new Floater { Label = label, World = world, Life = 0.8f });
         }
 
         void Update()
         {
             UpdateFloaters();
-            if (_session == null || !_vitals.gameObject.activeSelf) return;
-            UpdateGloop();
-            _memoryTimer -= Time.unscaledDeltaTime;
-            if (_memoryTimer <= 0f)
+            if (_session == null || !_summary.activeSelf) return;
+            UpdateBiomass();
+            _readoutTimer -= Time.unscaledDeltaTime;
+            if (_readoutTimer <= 0f)
             {
-                _memoryTimer = 0.4f;
-                RefreshMemory();
+                _readoutTimer = 0.3f;
+                RefreshReadouts();
             }
         }
 
-        void UpdateGloop()
+        void UpdateBiomass()
         {
-            if (_shownGloop != _session.Gloop)
+            if (_shownBiomass != _session.Biomass)
             {
-                _shownGloop = _session.Gloop;
-                _gloopText.text = $"{_shownGloop} <size=22>gloop</size>";
-                _gloopPop.Velocity += 2.4f;
+                _shownBiomass = _session.Biomass;
+                _biomass.text = _shownBiomass.ToString();
+                _biomassPop.Velocity += 1.2f;
             }
-            _gloopPop.Update(0f, 300f, 16f, Time.unscaledDeltaTime);
-            _gloopText.transform.localScale = Vector3.one * (1f + _gloopPop.Value * 0.5f);
+            _biomassPop.Update(0f, 300f, 18f, Time.unscaledDeltaTime);
+            _biomass.transform.localScale = Vector3.one * (1f + _biomassPop.Value * 0.3f);
         }
 
-        void RefreshMemory()
+        void RefreshReadouts()
         {
-            var sb = new StringBuilder("<b>THEY REMEMBER</b>\n");
-            foreach (var s in _session.Species.All)
+            var climate = _session.Climate;
+            _mood.text = climate.Current.ToString().ToUpperInvariant();
+            _mood.color = Palette.ForMood(climate.Current);
+            _shifts.text = climate.Shifts.ToString();
+            Ui.SetBar(_strainFill, climate.Strain);
+            _instinct.text = _session.Lineage.Instinct.ToString();
+
+            var all = _session.Species.All;
+            for (int i = 0; i < _speciesRows.Count && i < all.Count; i++)
             {
-                string hex = ColorUtility.ToHtmlStringRGB(s.Extinct ? new Color(0.45f, 0.45f, 0.5f) : Palette.ForAttitude(s.Attitude));
-                string state = s.Extinct ? "extinct" : s.Attitude.ToString().ToLowerInvariant();
-                sb.Append("<size=20>").Append(s.Name).Append("</size>  <color=#").Append(hex).Append("><size=17>").Append(state).Append("</size></color>\n");
+                var s = all[i];
+                _speciesRows[i].name.text = s.Name;
+                _speciesRows[i].state.text = s.Extinct ? "extinct" : s.Attitude.ToString().ToLowerInvariant();
+                _speciesRows[i].state.color = s.Extinct ? new Color(0.35f, 0.38f, 0.44f) : Palette.ForAttitude(s.Attitude);
             }
-            _memoryText.text = sb.ToString();
         }
 
         void UpdateFloaters()
@@ -172,12 +243,11 @@ namespace Gloop
                 }
                 Vector3 screen = cam.WorldToScreenPoint(f.World);
                 var rt = f.Label.rectTransform;
-                rt.position = screen + Vector3.up * (Ease.OutCubic(n) * 70f);
-                rt.localScale = Vector3.one * Ease.OutBack(Mathf.Min(1f, n * 5f));
+                rt.position = screen + Vector3.up * (Ease.OutCubic(n) * 46f);
+                rt.localScale = Vector3.one * Ease.OutBack(Mathf.Min(1f, n * 6f));
                 var c = f.Label.color;
-                c.a = 1f - Mathf.Clamp01((n - 0.6f) / 0.4f);
+                c.a = 1f - Mathf.Clamp01((n - 0.55f) / 0.45f);
                 f.Label.color = c;
-                // Behind-camera text should simply vanish.
                 f.Label.enabled = screen.z > 0f;
             }
         }

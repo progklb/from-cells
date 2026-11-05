@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>
     /// Composition root and stage sequencer. The scene contains only this component;
@@ -34,7 +34,8 @@ namespace Gloop
             _sun = new GameObject("Sun").AddComponent<Light>();
             _sun.transform.SetParent(transform);
             _sun.type = LightType.Directional;
-            _sun.shadows = LightShadows.None;
+            _sun.shadows = LightShadows.Soft;
+            _sun.shadowStrength = 0.75f;
             _sun.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
 
             var canvas = Ui.CreateCanvas(transform);
@@ -106,7 +107,7 @@ namespace Gloop
         string TurnAge(StageId next)
         {
             if (next == StageId.Creature || next == StageId.Tribe) return _ctx.Session.TurnOfTheAge();
-            return next == StageId.Cell ? "A warm pool. A bad idea. A beginning." : "";
+            return next == StageId.Cell ? "A warm, shallow pool. Nothing here has any reason to remember you yet." : "";
         }
 
         static string CardTitle(StageId id)

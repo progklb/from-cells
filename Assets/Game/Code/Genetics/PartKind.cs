@@ -1,4 +1,4 @@
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>
     /// A gene family. The same gene is *expressed* differently per stage:

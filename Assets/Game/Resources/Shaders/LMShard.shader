@@ -1,5 +1,5 @@
-// Round soft particle with no texture: alpha comes from distance to the quad's centre.
-Shader "Gloop/SoftParticle"
+// Particles are small hard-edged diamonds, not soft puffs.
+Shader "LongMemory/Shard"
 {
     SubShader
     {
@@ -28,9 +28,9 @@ Shader "Gloop/SoftParticle"
 
             float4 frag(Varyings i) : SV_Target
             {
-                float d = length(i.uv - 0.5) * 2.0;
-                float a = smoothstep(1.0, 0.72, d);
-                return float4(i.color.rgb, i.color.a * a);
+                float2 p = abs(i.uv - 0.5);
+                if (p.x + p.y > 0.5) discard;
+                return i.color;
             }
             ENDHLSL
         }

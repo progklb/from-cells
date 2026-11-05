@@ -1,4 +1,4 @@
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>What a genome can actually do. Summed from parts, then nudged by instinct.</summary>
     public struct Traits

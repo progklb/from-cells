@@ -1,4 +1,4 @@
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>The shared services a stage is allowed to use.</summary>
     public sealed class GameContext

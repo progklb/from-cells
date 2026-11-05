@@ -1,13 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>The first chapter: eat, grow, make enemies, and eventually find the shore.</summary>
     public sealed class CellStage : Stage
     {
         const int AwakeningGoal = 110;
-        const int StartingGloop = 15;
+        const int StartingBiomass = 15;
         const float PulseCooldown = 2.2f;
         const float PulseRange = 7f;
         const float HungerDrain = 0.55f;
@@ -36,7 +36,7 @@ namespace Gloop
         {
             Ctx.Rig.Orthographic(CameraBaseSize);
             Ctx.Hud.ShowVitals(true);
-            Session.Gloop = StartingGloop;
+            Session.Biomass = StartingBiomass;
 
             _backdrop = PoolBackdrop.Create(transform, Ctx);
             _bursts = Bursts.Create(transform);
@@ -44,7 +44,7 @@ namespace Gloop
             _life.SetParent(transform, false);
 
             _world = new PoolWorld(_life, Session, _bursts, Ctx.Hud, Ctx.Rig);
-            _world.GloopEarned += OnGloopEarned;
+            _world.BiomassEarned += OnBiomassEarned;
             _world.PlayerDied += OnPlayerDied;
 
             SpawnPlayer(Vector2.zero);
@@ -52,7 +52,8 @@ namespace Gloop
             for (int i = 0; i < 7; i++) SpawnWild(Random.insideUnitCircle.normalized * Random.Range(17f, 28f));
 
             Session.Climate.Shifted += OnMoodShift;
-            Ctx.Hud.Mumu.Say("Welcome to my pool! Everything here is food, or thinks you are.");
+            Ctx.Hud.SetStage(1, "The Pool", "Feed, grow, and spend biomass on your genome. Whatever you do to a species here, its descendants will remember.");
+            Ctx.Hud.Log("Primordial pool. First generation hatched.");
         }
 
         void OnDestroy()
@@ -62,7 +63,7 @@ namespace Gloop
 
         void OnMoodShift(Mood mood)
         {
-            Ctx.Hud.Mumu.Say(MumuLines.ForMood(mood, Session.Rng));
+            Ctx.Hud.Log(PlanetLog.ForMood(mood, Session.Rng));
             Sfx.Play(Sound.Shift, 0.8f, 1f, 0f);
             Ctx.Rig.Shake(0.25f);
             Ctx.Rig.Pulse(0.5f);
@@ -155,7 +156,7 @@ namespace Gloop
             _pulseTimer = PulseCooldown;
             var charm = _player.Traits.Charm;
             float range = PulseRange * (1f + charm);
-            ExpandingRing.Spawn(transform, _player.Position, range, Palette.Friend);
+            ExpandingRing.Spawn(transform, _player.Position, range, Palette.Accent);
             _player.Body.Jelly.Punch(0.9f);
             Sfx.Play(Sound.Pulse, 0.8f);
             Ctx.Rig.Shake(0.08f);
@@ -166,12 +167,12 @@ namespace Gloop
                 if (o == _player || Vector2.Distance(o.Position, _player.Position) > range) continue;
                 o.Calm = 2f + charm * 2f;
                 o.Body.Jelly.Punch(0.5f);
-                _bursts.Rise(o.Position, 3, Palette.Friend, Vector3.up * 2f, 0.28f * o.Radius);
+                _bursts.Rise(o.Position, 3, Palette.Accent, Vector3.up * 2f, 0.28f * o.Radius);
                 Session.Species.RecordKindness(o.Species, kindness);
                 if (o.Pulsed) continue;
                 o.Pulsed = true;
-                OnGloopEarned(1);
-                Ctx.Hud.Float(o.Position, "+1", Palette.Friend);
+                OnBiomassEarned(1);
+                Ctx.Hud.Float(o.Position, "+1", Palette.Accent);
             }
         }
 
@@ -216,29 +217,29 @@ namespace Gloop
             var hud = Ctx.Hud;
             hud.SetVigor(_player != null ? _player.Vigor / _player.MaxVigor : 0f);
             hud.SetAwakening(_earned / (float)AwakeningGoal);
-            hud.SetCaption($"Generation {Session.Lineage.Generation}  |  {Session.Lineage.Instinct}");
+            hud.SetCaption($"Generation {Session.Lineage.Generation}");
 
             _hintTimer -= dt;
             if (_hintTimer > 0f) return;
             _hintTimer = 7f;
-            if (_shore != null) { hud.SetHint("<b>The shore is calling.</b> Follow the golden beacon!"); return; }
+            if (_shore != null) { hud.SetHint("Shore detected. Follow the marker to leave the pool."); return; }
             switch (_hintStep++ % 4)
             {
-                case 0: hud.SetHint("<b>WASD</b> or hold the mouse to swim. Eat what your mouth can eat."); break;
-                case 1: hud.SetHint($"<b>TAB</b> to spend gloop on evolution. You have {Session.Gloop}."); break;
-                case 2: hud.SetHint("<b>SPACE</b> to dash. <b>E</b> to pulse kindness: they'll remember that too."); break;
-                default: hud.SetHint("Earn enough gloop to awaken, and your lineage can leave the pool."); break;
+                case 0: hud.SetHint("WASD or hold LMB to swim  ·  eat what your mouth can eat"); break;
+                case 1: hud.SetHint("TAB opens the genome editor"); break;
+                case 2: hud.SetHint("SPACE dash  ·  E signal peace (species remember this too)"); break;
+                default: hud.SetHint("Fill Awakening to reveal the shore"); break;
             }
         }
 
-        void OnGloopEarned(int amount)
+        void OnBiomassEarned(int amount)
         {
             int before = _earned;
-            Session.Gloop += amount;
+            Session.Biomass += amount;
             _earned += amount;
 
             if (before < AwakeningGoal / 2 && _earned >= AwakeningGoal / 2)
-                Ctx.Hud.Mumu.Say("You're getting big. The pool feels... shallow, doesn't it?");
+                Ctx.Hud.Log("Lineage nearing the limits of the pool.");
             if (_shore == null && _earned >= AwakeningGoal) RevealShore();
         }
 
@@ -246,7 +247,7 @@ namespace Gloop
         {
             var at = _player.Position + Random.insideUnitCircle.normalized * 16f;
             _shore = ShoreBeacon.Spawn(transform, at);
-            Ctx.Hud.Mumu.Say("That's the shore, little one. There's no coming back. Go when you're ready.");
+            Ctx.Hud.Log("Shore detected. Crossing is irreversible.");
             Sfx.Play(Sound.Levelup, 1f);
             Ctx.Rig.Pulse(0.7f);
             _hintTimer = 0f;
@@ -269,10 +270,10 @@ namespace Gloop
             lineage.Deaths++;
             lineage.Generation++;
             Species killer = o.LastAttacker != null ? o.LastAttacker.Species : null;
-            if (killer != null) Session.Chronicle.Write($"The {killer.Name} ate generation {lineage.Generation - 1}.");
-            Ctx.Hud.Mumu.Say(MumuLines.ForDeath(lineage.Generation));
+            if (killer != null) Session.Chronicle.Write($"{killer.Name} consumed generation {lineage.Generation - 1}.");
+            Ctx.Hud.Log(PlanetLog.ForDeath(lineage.Generation));
 
-            Session.Gloop = Mathf.RoundToInt(Session.Gloop * 0.75f);
+            Session.Biomass = Mathf.RoundToInt(Session.Biomass * 0.75f);
             Sfx.Play(Sound.Death);
             Ctx.Rig.Shake(0.7f);
             Ctx.Rig.Pulse(0.9f);
@@ -295,7 +296,7 @@ namespace Gloop
             SpawnPlayer(_respawnAt);
             _player.transform.gameObject.AddComponent<PopIn>();
             _player.Calm = 1f;
-            _bursts.Emit(_respawnAt, 20, Palette.Sun, 6f, 0.3f, 0.7f);
+            _bursts.Emit(_respawnAt, 20, Palette.Amber, 6f, 0.3f, 0.7f);
             Sfx.Play(Sound.Hatch);
         }
 
@@ -338,9 +339,9 @@ namespace Gloop
             var mesh = Mesh2D.Cached("ring", () =>
             {
                 var outer = Mesh2D.Ellipse(1f, 1f, 48);
-                return new Mesh2D().Stroke(outer, Vector2.zero, -0.05f, Color.white, 0f).Build("Ring");
+                return new Mesh2D().Stroke(outer, -0.012f, Color.white, 0f).Build("Ring");
             });
-            var (go, paint) = Sculpt.Make("Ring", parent, mesh, Materials.Blob, color);
+            var (go, paint) = Sculpt.Make("Ring", parent, mesh, Materials.Cell, color);
             paint.Wobble(0f);
             go.transform.position = new Vector3(at.x, at.y, -3f);
             var r = go.AddComponent<ExpandingRing>();
@@ -371,12 +372,12 @@ namespace Gloop
 
         public static ShoreBeacon Spawn(Transform parent, Vector2 at)
         {
-            var (go, paint) = Sculpt.Make("Shore", parent, Mesh2D.GlowCircle(), Materials.Blob, new Color(1f, 0.85f, 0.35f, 0.75f));
+            var (go, paint) = Sculpt.Make("Shore", parent, Mesh2D.Glow(), Materials.Cell, new Color(1f, 0.85f, 0.35f, 0.75f));
             go.transform.position = new Vector3(at.x, at.y, -1f);
             paint.Wobble(0.04f);
             var b = go.AddComponent<ShoreBeacon>();
             b._glow = paint;
-            var (arrow, ap) = Sculpt.Make("Arrow", parent, CellPartMeshes.Spike(), Materials.Blob, Palette.Sun);
+            var (arrow, ap) = Sculpt.Make("Arrow", parent, CellPartMeshes.Spike(), Materials.Cell, Palette.Amber);
             ap.Wobble(0f);
             arrow.transform.localScale = Vector3.one * 1.3f;
             b._arrow = arrow.transform;

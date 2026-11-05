@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     public enum Attitude { Vendetta, Grudge, Wary, Friendly, Allied }
 

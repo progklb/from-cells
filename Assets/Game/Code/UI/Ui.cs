@@ -4,18 +4,19 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>Code-first uGUI toolkit. All sprites are generated, nothing lives in assets.</summary>
+    /// <summary>Code-first uGUI toolkit in the instrument-panel style. All sprites are generated.</summary>
     public static class Ui
     {
-        static Font _font;
-        static Sprite _rounded, _circle;
+        static Font _sans, _mono;
+        static Sprite _rounded, _border;
 
-        public static Font Font => _font ? _font : _font = Font.CreateDynamicFontFromOSFont(new[] { "Trebuchet MS", "Verdana", "Arial" }, 32);
+        public static Font Sans => _sans ? _sans : _sans = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Helvetica Neue", "Arial" }, 32);
+        public static Font Mono => _mono ? _mono : _mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Menlo", "Courier New" }, 32);
 
-        public static Sprite Rounded => _rounded ? _rounded : _rounded = MakeRounded(64, 22);
-        public static Sprite Circle => _circle ? _circle : _circle = MakeCircle(128);
+        public static Sprite Rounded => _rounded ? _rounded : _rounded = MakeRounded(32, 8, 0f);
+        public static Sprite Border => _border ? _border : _border = MakeRounded(32, 8, 2f);
 
         public static RectTransform CreateCanvas(Transform parent)
         {
@@ -65,40 +66,41 @@ namespace Gloop
             img.color = color;
             img.sprite = sprite;
             img.raycastTarget = false;
-            if (sprite == Rounded) img.type = UnityEngine.UI.Image.Type.Sliced;
+            if (sprite == Rounded || sprite == Border) img.type = UnityEngine.UI.Image.Type.Sliced;
             return img;
         }
 
-        public static Image Panel(Transform parent, Color color) => Image(parent, color, Rounded, "Panel");
+        /// <summary>A dark translucent panel with a hairline border.</summary>
+        public static Image Panel(Transform parent, Color? fill = null, Color? border = null)
+        {
+            var bg = Image(parent, fill ?? Palette.PanelFill, Rounded, "Panel");
+            var line = Image(bg.transform, border ?? Palette.Hairline, Border, "Border");
+            line.rectTransform.Stretch();
+            return bg;
+        }
 
-        public static Text Label(Transform parent, string text, int size = 28, Color? color = null, TextAnchor align = TextAnchor.MiddleCenter, bool shadow = true)
+        public static Text Label(Transform parent, string text, int size = 22, Color? color = null, TextAnchor align = TextAnchor.UpperLeft, Font font = null)
         {
             var rt = Rect("Label", parent);
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
+            t.font = font ?? Sans;
             t.text = text;
             t.fontSize = size;
-            t.color = color ?? Palette.Cream;
+            t.color = color ?? Palette.Text;
             t.alignment = align;
             t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
             t.supportRichText = true;
-            if (shadow)
-            {
-                var s = rt.gameObject.AddComponent<Shadow>();
-                s.effectColor = new Color(Palette.Ink.r, Palette.Ink.g, Palette.Ink.b, 0.8f);
-                s.effectDistance = new Vector2(2f, -3f);
-            }
             return t;
         }
 
-        public static Button Button(Transform parent, string text, Color color, Action onClick, int fontSize = 26)
+        public static Button Button(Transform parent, string text, Action onClick, int fontSize = 20, Color? textColor = null)
         {
-            var bg = Panel(parent, color);
+            var bg = Panel(parent, new Color(0.08f, 0.12f, 0.19f, 0.95f));
             bg.name = "Button";
             bg.raycastTarget = true;
-            var label = Label(bg.transform, text, fontSize);
+            var label = Label(bg.transform, text, fontSize, textColor, TextAnchor.MiddleCenter);
             label.rectTransform.Stretch(6f);
             var b = bg.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
@@ -107,68 +109,147 @@ namespace Gloop
                 Sfx.Play(Sound.UiClick);
                 onClick?.Invoke();
             });
-            bg.gameObject.AddComponent<UiBounce>();
+            bg.gameObject.AddComponent<UiHover>();
             return b;
         }
 
-        public static Image Bar(Transform parent, Color back, Color fill, out RectTransform fillRect)
+        /// <summary>Thin track with a coloured fill, in the manner of a gauge.</summary>
+        public static RectTransform Bar(Transform parent, Color fill)
         {
-            var bg = Panel(parent, back);
-            var f = Panel(bg.transform, fill);
-            fillRect = f.rectTransform;
+            var track = Image(parent, new Color(0.13f, 0.18f, 0.27f), Rounded, "Track");
+            var f = Image(track.transform, fill, Rounded, "Fill");
+            var fillRect = f.rectTransform;
             fillRect.anchorMin = Vector2.zero;
-            fillRect.anchorMax = Vector2.one;
-            fillRect.offsetMin = new Vector2(4f, 4f);
-            fillRect.offsetMax = new Vector2(-4f, -4f);
-            return bg;
+            fillRect.anchorMax = new Vector2(0f, 1f);
+            fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+            return fillRect;
         }
 
-        public static void SetBar(RectTransform fill, float value) =>
+        public static void SetBar(RectTransform fill, float value)
+        {
             fill.anchorMax = new Vector2(Mathf.Clamp01(value), 1f);
-
-        static Sprite MakeCircle(int size)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            float r = size * 0.5f;
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r));
-                tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(r - d)));
-            }
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100f);
+            fill.offsetMin = fill.offsetMax = Vector2.zero;
         }
 
-        static Sprite MakeRounded(int size, int radius)
+        static Sprite MakeRounded(int size, int radius, float borderWidth)
         {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
                 float dx = Mathf.Max(radius - x - 0.5f, x + 0.5f - (size - radius), 0f);
                 float dy = Mathf.Max(radius - y - 0.5f, y + 0.5f - (size - radius), 0f);
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
-                tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(radius - d)));
+                float inside = Mathf.Clamp01(radius - d);
+                if (borderWidth > 0f)
+                {
+                    // Distance to the nearest edge, so that the straight sides get a line too.
+                    float edge = Mathf.Min(Mathf.Min(x + 0.5f, size - x - 0.5f), Mathf.Min(y + 0.5f, size - y - 0.5f));
+                    float depth = dx > 0f && dy > 0f ? radius - d : edge;
+                    inside *= Mathf.Clamp01(borderWidth - depth + 0.5f);
+                }
+                tex.SetPixel(x, y, new Color(1, 1, 1, inside));
             }
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
         }
     }
 
-    /// <summary>Makes any UI element squish under the pointer.</summary>
-    public sealed class UiBounce : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
+    /// <summary>Simple top-down layout for a panel: section headers, rows, gauges, and body text.</summary>
+    public sealed class Column
+    {
+        readonly Transform _parent;
+        readonly float _width;
+        float _y;
+
+        public Column(Transform parent, float width, float padding = 16f)
+        {
+            _parent = parent;
+            _width = width;
+            _y = -padding;
+        }
+
+        public float Used => -_y;
+
+        public void Gap(float amount) => _y -= amount;
+
+        public Text Heading(string text, int size, Color? color = null)
+        {
+            float h = size * 1.35f;
+            var l = Ui.Label(_parent, text, size, color);
+            l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, h));
+            _y -= h;
+            return l;
+        }
+
+        /// <summary>Wrapped paragraph; the caller says how many lines to reserve.</summary>
+        public Text Body(string text, int lines = 3, int size = 19, Color? color = null)
+        {
+            float h = size * 1.3f * lines;
+            var l = Ui.Label(_parent, text, size, color ?? new Color(0.78f, 0.82f, 0.87f));
+            l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, h));
+            _y -= h + 4f;
+            return l;
+        }
+
+        /// <summary>Teal small-caps section label sitting on a hairline.</summary>
+        public void Section(string text)
+        {
+            _y -= 6f;
+            var l = Ui.Label(_parent, text.ToUpperInvariant(), 16, Palette.Accent);
+            l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, 22f));
+            _y -= 23f;
+            var rule = Ui.Image(_parent, Palette.Hairline, null, "Rule");
+            rule.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, 1f));
+            _y -= 6f;
+        }
+
+        /// <summary>Dim label on the left, monospaced value on the right. Returns the value text.</summary>
+        public Text Row(string label, string value = "", Color? valueColor = null, int size = 18) => Row(label, out _, value, valueColor, size);
+
+        public Text Row(string label, out Text name, string value = "", Color? valueColor = null, int size = 18)
+        {
+            float h = size * 1.3f;
+            var l = Ui.Label(_parent, label, size, Palette.Dim, TextAnchor.MiddleLeft);
+            l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, h));
+            name = l;
+            var v = Ui.Label(_parent, value, size, valueColor, TextAnchor.MiddleRight, Ui.Mono);
+            v.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, h));
+            _y -= h + 1f;
+            return v;
+        }
+
+        public RectTransform Gauge(Color color, float height = 9f)
+        {
+            var fill = Ui.Bar(_parent, color);
+            var track = (RectTransform)fill.parent;
+            track.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y - 1f), new Vector2(_width, height));
+            _y -= height + 8f;
+            return fill;
+        }
+
+        public Button Button(string text, Action onClick, float height = 42f, int size = 20, Color? textColor = null)
+        {
+            var b = Ui.Button(_parent, text, onClick, size, textColor);
+            ((RectTransform)b.transform).Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, height));
+            _y -= height + 6f;
+            return b;
+        }
+    }
+
+    /// <summary>A quiet hover response: a slight lift of the fill and a springy press.</summary>
+    public sealed class UiHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
     {
         Spring _scale = new Spring { Value = 1f };
         float _target = 1f;
 
-        public void OnPointerEnter(PointerEventData e) { _target = 1.06f; _scale.Velocity += 2.5f; }
+        public void OnPointerEnter(PointerEventData e) => _target = 1.015f;
         public void OnPointerExit(PointerEventData e) => _target = 1f;
-        public void OnPointerDown(PointerEventData e) => _scale.Velocity -= 4f;
+        public void OnPointerDown(PointerEventData e) => _scale.Velocity -= 1.6f;
 
         void Update()
         {
-            _scale.Update(_target, 260f, 16f, Time.unscaledDeltaTime);
+            _scale.Update(_target, 300f, 20f, Time.unscaledDeltaTime);
             transform.localScale = Vector3.one * _scale.Value;
         }
     }

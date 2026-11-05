@@ -2,19 +2,18 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>The stage transition: gloop floods the screen, a title card appears, then drains away.</summary>
+    /// <summary>The stage transition: the screen goes to void, a title card reads, and the world returns.</summary>
     public sealed class Curtain : MonoBehaviour
     {
-        const float FloodTime = 0.7f;
-        const float CardTime = 3.4f;
+        const float FadeTime = 0.5f;
+        const float CardTime = 3.6f;
 
-        Image _blob;
+        Image _veil, _line;
         Text _title, _sub;
         Action _swap;
-        float _time;
-        float _hold;
+        float _time, _hold;
         bool _swapped;
 
         public bool Busy { get; private set; }
@@ -23,14 +22,14 @@ namespace Gloop
         {
             var rt = (RectTransform)transform;
             rt.Stretch();
-            _blob = Ui.Image(rt, Palette.Ink, Ui.Circle, "Blob");
-            _blob.rectTransform.anchorMin = _blob.rectTransform.anchorMax = _blob.rectTransform.pivot = Vector2.one * 0.5f;
-            _title = Ui.Label(rt, "", 92, Palette.Sun);
-            _title.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, 60f), new Vector2(1500f, 150f));
-            _title.rectTransform.pivot = Vector2.one * 0.5f;
-            _sub = Ui.Label(rt, "", 30);
-            _sub.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, -60f), new Vector2(1200f, 140f));
-            _sub.rectTransform.pivot = Vector2.one * 0.5f;
+            _veil = Ui.Image(rt, Palette.Void, null, "Veil");
+            _veil.rectTransform.Stretch();
+            _title = Ui.Label(rt, "", 64, Palette.Text, TextAnchor.MiddleCenter);
+            _title.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, 50f), new Vector2(1500f, 100f));
+            _line = Ui.Image(rt, Palette.Accent, null, "Rule");
+            _line.rectTransform.Place(Vector2.one * 0.5f, Vector2.zero, new Vector2(0f, 2f));
+            _sub = Ui.Label(rt, "", 24, new Color(0.78f, 0.82f, 0.87f), TextAnchor.MiddleCenter);
+            _sub.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, -50f), new Vector2(1100f, 90f));
             gameObject.SetActive(false);
         }
 
@@ -38,48 +37,48 @@ namespace Gloop
         {
             transform.SetAsLastSibling();
             _swap = swap;
-            _title.text = title;
+            _title.text = title.ToUpperInvariant();
             _sub.text = subtitle;
-            _hold = hasCard ? CardTime : 0.15f;
+            _hold = hasCard ? CardTime : 0.1f;
             _time = 0f;
             _swapped = false;
             Busy = true;
             gameObject.SetActive(true);
-            SetCard(0f);
-            Sfx.Play(Sound.Whoosh, 0.8f, 1f, 0f);
+            SetCard(0f, 0f);
+            _veil.color = new Color(_veil.color.r, _veil.color.g, _veil.color.b, 0f);
+            Sfx.Play(Sound.Whoosh, 0.6f, 1f, 0f);
         }
 
-        void SetCard(float alpha)
+        void SetCard(float alpha, float lineWidth)
         {
             _title.color = new Color(_title.color.r, _title.color.g, _title.color.b, alpha);
             _sub.color = new Color(_sub.color.r, _sub.color.g, _sub.color.b, alpha);
+            _line.rectTransform.sizeDelta = new Vector2(lineWidth, 2f);
         }
 
         void Update()
         {
             _time += Time.unscaledDeltaTime;
-            float t = Time.unscaledTime;
-            float coverSize = Mathf.Max(Screen.width, Screen.height) * 2.6f * (1920f / Mathf.Max(1, Screen.width));
-            float k;
-
-            if (_time < FloodTime) k = Ease.OutCubic(_time / FloodTime);
-            else if (_time < FloodTime + _hold)
+            float veil;
+            if (_time < FadeTime) veil = _time / FadeTime;
+            else if (_time < FadeTime + _hold)
             {
-                k = 1f;
+                veil = 1f;
                 if (!_swapped)
                 {
                     _swapped = true;
                     _swap?.Invoke();
                 }
-                float inHold = _time - FloodTime;
-                SetCard(Mathf.Clamp01(Mathf.Min(inHold * 3f, (_hold - inHold) * 3f)));
-                _title.transform.localScale = Vector3.one * (1f + Mathf.Sin(t * 3f) * 0.015f);
+                float inHold = _time - FadeTime;
+                bool hasCard = _hold > 1f;
+                SetCard(hasCard ? Mathf.Clamp01(Mathf.Min(inHold * 2.5f, (_hold - inHold) * 2.5f)) : 0f,
+                        hasCard ? 720f * Ease.OutCubic(Mathf.Min(1f, inHold * 0.8f)) : 0f);
             }
             else
             {
-                float n = (_time - FloodTime - _hold) / FloodTime;
-                k = 1f - Ease.OutCubic(n);
-                SetCard(0f);
+                float n = (_time - FadeTime - _hold) / FadeTime;
+                veil = 1f - n;
+                SetCard(0f, 0f);
                 if (n >= 1f)
                 {
                     Busy = false;
@@ -87,9 +86,7 @@ namespace Gloop
                     return;
                 }
             }
-
-            float wobble = 1f + Mathf.Sin(t * 9f) * 0.02f * (1f - k);
-            _blob.rectTransform.sizeDelta = new Vector2(coverSize * wobble, coverSize / wobble) * k;
+            _veil.color = new Color(_veil.color.r, _veil.color.g, _veil.color.b, Mathf.Clamp01(veil));
         }
     }
 }

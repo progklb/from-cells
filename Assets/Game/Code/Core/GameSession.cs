@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>Everything that persists across stages: this is the "save file" of one playthrough.</summary>
     public sealed class GameSession
@@ -11,7 +11,7 @@ namespace Gloop
         public readonly SpeciesRegistry Species;
         public readonly PlanetClimate Climate;
         public Genome Player = GenomeFactory.CreatePlayerStart();
-        public int Gloop;
+        public int Biomass;
 
         public GameSession(int seed)
         {

@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>The population of the pool: who is here, who touches whom, and who dies.</summary>
     public sealed class PoolWorld
     {
-        const float PlantGloop = 1f, MeatGloop = 3f;
+        const float PlantBiomass = 1f, MeatBiomass = 3f;
         const float PlantHeal = 3f, MeatHeal = 7f;
         const float SeparationPush = 8f;
 
@@ -26,8 +26,8 @@ namespace Gloop
         public IReadOnlyList<Food> Foods => _foods;
         public Bursts Bursts => _bursts;
 
-        /// <summary>Raised when the player earns gloop by feeding.</summary>
-        public event Action<int> GloopEarned;
+        /// <summary>Raised when the player earns biomass by feeding.</summary>
+        public event Action<int> BiomassEarned;
         public event Action<Organism> PlayerDied;
 
         public PoolWorld(Transform root, GameSession session, Bursts bursts, Hud hud, CameraRig rig)
@@ -101,7 +101,7 @@ namespace Gloop
 
         void OnDash(Organism o)
         {
-            _bursts.Emit(o.Position, 8, Palette.Cream, 3f, 0.2f * o.Radius, 0.45f);
+            _bursts.Emit(o.Position, 8, Palette.Text, 3f, 0.2f * o.Radius, 0.45f);
             if (o.IsPlayer) Sfx.Play(Sound.Dash, 0.7f);
             if (o.Traits.Venom > 0f) _clouds.Add(ToxinCloud.Spawn(_root, o, o.Position, o.Traits.Venom));
         }
@@ -162,11 +162,11 @@ namespace Gloop
 
         void ImpactFx(Vector2 at, Organism target, float damage, bool chomp)
         {
-            _bursts.Emit(at, 6 + (int)damage / 2, Color.Lerp(target.Genome.Primary, Palette.Danger, 0.4f), 5f, 0.2f, 0.45f);
+            _bursts.Emit(at, 6 + (int)damage / 2, Color.Lerp(target.Genome.Primary, Palette.Rose, 0.4f), 5f, 0.2f, 0.45f);
             bool involvesPlayer = target.IsPlayer || target.LastHitByPlayer;
             if (!involvesPlayer) return;
             Sfx.Play(chomp ? Sound.Chomp : Sound.Thud, target.IsPlayer ? 1f : 0.7f);
-            _hud.Float(at, Mathf.RoundToInt(damage).ToString(), target.IsPlayer ? Palette.Danger : Palette.Cream);
+            _hud.Float(at, Mathf.RoundToInt(damage).ToString(), target.IsPlayer ? Palette.Rose : Palette.Text);
             _rig.Shake(target.IsPlayer ? 0.32f : 0.16f);
             _rig.HitStop(target.IsPlayer ? 0.07f : 0.035f);
             if (target.IsPlayer)
@@ -199,13 +199,13 @@ namespace Gloop
             o.Body.Jelly.Punch(0.35f);
             if (!o.IsPlayer) return;
 
-            int gloop = Mathf.RoundToInt(plant ? PlantGloop : MeatGloop);
+            int biomass = Mathf.RoundToInt(plant ? PlantBiomass : MeatBiomass);
             if (plant) _session.Lineage.PlantsEaten++;
             else _session.Lineage.MeatEaten++;
-            GloopEarned?.Invoke(gloop);
+            BiomassEarned?.Invoke(biomass);
             o.Body.Snap();
             _bursts.Emit(f.Position, 6, plant ? Palette.PlantFood : Palette.MeatFood, 3f, 0.16f, 0.4f);
-            _hud.Float(f.Position, $"+{gloop}", Palette.Gloop, plant ? 26 : 34);
+            _hud.Float(f.Position, $"+{biomass}", Palette.Mint, plant ? 26 : 34);
             Sfx.Play(plant ? Sound.Pop : Sound.Slurp, 0.7f, plant ? Mathf.Lerp(0.9f, 1.4f, Mathf.PingPong(Time.time * 2f, 1f)) : 1f);
         }
 

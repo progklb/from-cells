@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>Generates and caches the soft primitives that every 3D organism and prop is built from.</summary>
     public static class Mesh3D

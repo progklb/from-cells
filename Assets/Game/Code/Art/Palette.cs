@@ -1,25 +1,39 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
-    /// <summary>The whole game's colour story lives here, keyed by the planet's mood.</summary>
+    /// <summary>The game's colour story: a dark void, matte natural tones, and sparing light.</summary>
     public static class Palette
     {
-        public static readonly Color Ink = new Color(0.09f, 0.06f, 0.14f);
-        public static readonly Color Cream = new Color(1f, 0.96f, 0.86f);
-        public static readonly Color Gloop = new Color(0.55f, 1f, 0.45f);
-        public static readonly Color Danger = new Color(1f, 0.32f, 0.36f);
-        public static readonly Color Friend = new Color(1f, 0.55f, 0.75f);
-        public static readonly Color Sun = new Color(1f, 0.82f, 0.32f);
-        public static readonly Color PlantFood = new Color(0.45f, 0.92f, 0.38f);
-        public static readonly Color MeatFood = new Color(1f, 0.42f, 0.42f);
+        // Interface and light.
+        public static readonly Color Void = new Color(0.035f, 0.05f, 0.09f);
+        public static readonly Color PanelFill = new Color(0.055f, 0.08f, 0.135f, 0.9f);
+        public static readonly Color Hairline = new Color(0.17f, 0.25f, 0.36f);
+        public static readonly Color Text = new Color(0.86f, 0.89f, 0.93f);
+        public static readonly Color Dim = new Color(0.52f, 0.59f, 0.68f);
+        public static readonly Color Accent = new Color(0.33f, 0.85f, 0.88f);
+        public static readonly Color Mint = new Color(0.25f, 0.88f, 0.62f);
+        public static readonly Color Amber = new Color(0.95f, 0.62f, 0.3f);
+        public static readonly Color Rose = new Color(1f, 0.36f, 0.45f);
+        public static readonly Color Violet = new Color(0.62f, 0.45f, 0.95f);
 
-        /// <summary>Colours the player can paint their lineage with.</summary>
+        // Matter.
+        public static readonly Color Sage = new Color(0.56f, 0.69f, 0.38f);
+        public static readonly Color Forest = new Color(0.31f, 0.52f, 0.35f);
+        public static readonly Color Sand = new Color(0.85f, 0.76f, 0.6f);
+        public static readonly Color Stone = new Color(0.66f, 0.6f, 0.62f);
+        public static readonly Color PaleStone = new Color(0.85f, 0.8f, 0.77f);
+        public static readonly Color Terracotta = new Color(0.72f, 0.48f, 0.38f);
+        public static readonly Color Lake = new Color(0.3f, 0.55f, 0.72f);
+        public static readonly Color PlantFood = new Color(0.56f, 0.76f, 0.38f);
+        public static readonly Color MeatFood = new Color(0.82f, 0.38f, 0.36f);
+
+        /// <summary>Colours the player can give their lineage.</summary>
         public static readonly Color[] Paints =
         {
-            new Color(0.40f, 0.86f, 0.70f), new Color(0.98f, 0.45f, 0.55f), new Color(1f, 0.70f, 0.28f),
-            new Color(0.58f, 0.50f, 0.98f), new Color(0.35f, 0.70f, 1f), new Color(0.72f, 0.90f, 0.32f),
-            new Color(0.95f, 0.50f, 0.90f), new Color(0.95f, 0.92f, 0.82f),
+            new Color(0.36f, 0.68f, 0.62f), new Color(0.72f, 0.48f, 0.38f), new Color(0.82f, 0.66f, 0.42f),
+            new Color(0.48f, 0.56f, 0.72f), new Color(0.56f, 0.69f, 0.38f), new Color(0.64f, 0.5f, 0.62f),
+            new Color(0.8f, 0.36f, 0.4f), new Color(0.85f, 0.8f, 0.77f),
         };
 
         public struct PoolColors { public Color Deep, Shallow, Caustic; }
@@ -29,10 +43,10 @@ namespace Gloop
         {
             switch (mood)
             {
-                case Mood.Frost: return new PoolColors { Deep = new Color(0.12f, 0.2f, 0.38f), Shallow = new Color(0.32f, 0.5f, 0.68f), Caustic = new Color(0.85f, 0.95f, 1f) };
-                case Mood.Scorch: return new PoolColors { Deep = new Color(0.25f, 0.08f, 0.1f), Shallow = new Color(0.55f, 0.24f, 0.12f), Caustic = new Color(1f, 0.7f, 0.25f) };
-                case Mood.Bloom: return new PoolColors { Deep = new Color(0.05f, 0.24f, 0.18f), Shallow = new Color(0.15f, 0.5f, 0.3f), Caustic = new Color(0.75f, 1f, 0.5f) };
-                default: return new PoolColors { Deep = new Color(0.04f, 0.15f, 0.25f), Shallow = new Color(0.07f, 0.34f, 0.4f), Caustic = new Color(0.42f, 0.95f, 0.88f) };
+                case Mood.Frost: return new PoolColors { Deep = new Color(0.05f, 0.075f, 0.13f), Shallow = new Color(0.3f, 0.42f, 0.56f), Caustic = new Color(0.7f, 0.85f, 1f) };
+                case Mood.Scorch: return new PoolColors { Deep = new Color(0.085f, 0.05f, 0.055f), Shallow = new Color(0.46f, 0.26f, 0.16f), Caustic = new Color(1f, 0.6f, 0.25f) };
+                case Mood.Bloom: return new PoolColors { Deep = new Color(0.035f, 0.075f, 0.075f), Shallow = new Color(0.18f, 0.4f, 0.28f), Caustic = new Color(0.5f, 0.95f, 0.55f) };
+                default: return new PoolColors { Deep = new Color(0.035f, 0.05f, 0.09f), Shallow = new Color(0.17f, 0.28f, 0.4f), Caustic = new Color(0.35f, 0.85f, 0.88f) };
             }
         }
 
@@ -40,10 +54,21 @@ namespace Gloop
         {
             switch (mood)
             {
-                case Mood.Frost: return new LandColors { Sky = new Color(0.62f, 0.76f, 0.95f), Ground = new Color(0.35f, 0.38f, 0.5f), Fog = new Color(0.82f, 0.88f, 0.96f), SunTint = new Color(0.85f, 0.92f, 1f) };
-                case Mood.Scorch: return new LandColors { Sky = new Color(1f, 0.68f, 0.38f), Ground = new Color(0.45f, 0.25f, 0.2f), Fog = new Color(1f, 0.74f, 0.5f), SunTint = new Color(1f, 0.82f, 0.6f) };
-                case Mood.Bloom: return new LandColors { Sky = new Color(0.55f, 0.92f, 0.9f), Ground = new Color(0.35f, 0.42f, 0.3f), Fog = new Color(0.8f, 0.97f, 0.82f), SunTint = new Color(1f, 0.98f, 0.82f) };
-                default: return new LandColors { Sky = new Color(0.5f, 0.78f, 0.98f), Ground = new Color(0.33f, 0.33f, 0.38f), Fog = new Color(0.78f, 0.9f, 0.96f), SunTint = new Color(1f, 0.95f, 0.85f) };
+                case Mood.Frost: return new LandColors { Sky = new Color(0.46f, 0.52f, 0.62f), Ground = new Color(0.2f, 0.23f, 0.3f), Fog = new Color(0.05f, 0.07f, 0.12f), SunTint = new Color(0.82f, 0.88f, 1f) };
+                case Mood.Scorch: return new LandColors { Sky = new Color(0.56f, 0.42f, 0.34f), Ground = new Color(0.26f, 0.17f, 0.15f), Fog = new Color(0.09f, 0.055f, 0.06f), SunTint = new Color(1f, 0.82f, 0.62f) };
+                case Mood.Bloom: return new LandColors { Sky = new Color(0.5f, 0.6f, 0.52f), Ground = new Color(0.22f, 0.27f, 0.22f), Fog = new Color(0.035f, 0.07f, 0.075f), SunTint = new Color(1f, 0.97f, 0.84f) };
+                default: return new LandColors { Sky = new Color(0.46f, 0.52f, 0.58f), Ground = new Color(0.22f, 0.22f, 0.26f), Fog = new Color(0.035f, 0.05f, 0.09f), SunTint = new Color(1f, 0.95f, 0.86f) };
+            }
+        }
+
+        public static Color ForMood(Mood mood)
+        {
+            switch (mood)
+            {
+                case Mood.Frost: return new Color(0.62f, 0.8f, 1f);
+                case Mood.Scorch: return Amber;
+                case Mood.Bloom: return Mint;
+                default: return Text;
             }
         }
 
@@ -51,11 +76,11 @@ namespace Gloop
         {
             switch (a)
             {
-                case Attitude.Vendetta: return new Color(0.9f, 0.1f, 0.2f);
-                case Attitude.Grudge: return new Color(1f, 0.5f, 0.3f);
-                case Attitude.Friendly: return new Color(0.7f, 0.95f, 0.6f);
-                case Attitude.Allied: return Friend;
-                default: return new Color(0.75f, 0.75f, 0.8f);
+                case Attitude.Vendetta: return Rose;
+                case Attitude.Grudge: return Amber;
+                case Attitude.Friendly: return Mint;
+                case Attitude.Allied: return Accent;
+                default: return Dim;
             }
         }
 

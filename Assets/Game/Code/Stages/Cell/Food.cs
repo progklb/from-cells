@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     public enum FoodKind { Plant, Meat }
 
@@ -31,17 +31,9 @@ namespace Gloop
         void BuildView()
         {
             Color c = Kind == FoodKind.Plant ? Palette.PlantFood : Palette.MeatFood;
-            int lobes = Kind == FoodKind.Plant ? 3 : 2;
-            for (int i = 0; i < lobes; i++)
-            {
-                float a = i / (float)lobes * Mathf.PI * 2f;
-                var (go, p) = Sculpt.Make("Lobe", transform, Mesh2D.SoftCircle(), Materials.Blob, Color.Lerp(c, Color.white, i * 0.1f));
-                go.At(new Vector3(Mathf.Cos(a) * 0.14f, Mathf.Sin(a) * 0.14f, 0f), Vector3.one * (0.24f - i * 0.02f));
-                p.Wobble(0.015f);
-            }
-            var (halo, hp) = Sculpt.Make("Halo", transform, Mesh2D.GlowCircle(), Materials.Blob, new Color(c.r, c.g, c.b, 0.3f));
-            halo.At(new Vector3(0f, 0f, 0.1f), Vector3.one * 0.7f);
-            hp.Wobble(0f);
+            var (go, p) = Sculpt.Make("Stone", transform, Mesh2D.Gem(Kind == FoodKind.Plant ? 5 : 4), Materials.Cell, c);
+            go.transform.localScale = Vector3.one * 0.22f;
+            p.Wobble(0f);
         }
 
         public void Tick(float dt, Organism attractor)
@@ -74,7 +66,7 @@ namespace Gloop
 
         public static ToxinCloud Spawn(Transform parent, Organism owner, Vector2 pos, float dps)
         {
-            var (go, paint) = Sculpt.Make("ToxinCloud", parent, Mesh2D.GlowCircle(), Materials.Blob, new Color(0.65f, 1f, 0.2f, 0.5f));
+            var (go, paint) = Sculpt.Make("ToxinCloud", parent, Mesh2D.Glow(), Materials.Cell, new Color(0.65f, 1f, 0.2f, 0.5f));
             go.transform.position = new Vector3(pos.x, pos.y, 0.5f);
             var c = go.AddComponent<ToxinCloud>();
             c.Owner = owner;

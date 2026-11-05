@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Gloop
+namespace LongMemory
 {
     /// <summary>Tiny offline synthesizer: every sound in the game is computed from these few functions.</summary>
     public static class Synth
