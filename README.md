@@ -1,2 +1,46 @@
-# cell
-A Spore-inspired game about evolution.
+# Long Memory
+
+An evolution game about a planet where every species remembers what you did to it. Built in Unity 6.3
+(URP) with entirely procedural art and sound: no imported assets.
+
+You begin as a cell in a pool, walk out of the sea as an animal, and end around a fire with a tribe. The
+species you meet at the start are the same ones you face at the end, shaped by how you treated them.
+
+## Running it
+
+1. Open the project in Unity 6000.3.17f1.
+2. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **Long Memory >
+   Rebuild Main Scene**.
+
+Press **F9** in the Editor to skip the current stage.
+
+## Controls
+
+| Stage | Controls |
+| --- | --- |
+| **Pool** | WASD or hold LMB to swim, Space to dash, E to signal peace, Tab for the genome editor |
+| **Shore** | WASD to move, LMB to attack, Space to jump, R to answer a call (then 1 2 3), Tab at the nest for the editor, hold RMB to orbit, wheel to zoom |
+| **Fire** | Drag LMB to select, RMB to order, WASD to pan, Q and E to rotate, wheel to zoom |
+| **Genome editor** | Select a gene, LMB on the body to attach, RMB to remove; scroll to sculpt girth on land |
+
+## How the code is organised
+
+Everything lives under `Assets/Game`. The scene holds one GameObject (`GameRoot`); the rest is assembled
+in code.
+
+| Folder | Purpose |
+| --- | --- |
+| `Code/Genetics` | `Genome`, gene catalogue, lineage instinct, metamorphosis, editor rules. Plain C#. |
+| `Code/Memory` | `SpeciesRegistry`: kinship, grudges, extinction, co-evolution, and the chronicle. Plain C#. |
+| `Code/Planet` | Climate state machine and the planet's log lines. Plain C#. |
+| `Code/Art`, `Code/Audio` | Procedural toolkit: mesh builders, materials, springs, particles, camera, synth. |
+| `Code/UI` | Instrument-panel UI kit, HUD, genome editor panels, overview map, transitions. |
+| `Code/Stages` | One `Stage` subclass per chapter, each owning everything beneath its transform. |
+| `Resources/Shaders` | Flat, Cell, Dish, VoidGrid, Water and Shard shaders. |
+| `Tests` | EditMode tests for the domain layer. |
+
+The central idea is that a gene is only a kind and a body coordinate. Each stage expresses those
+coordinates in its own way, so there is no conversion step between a cell and a creature: cilia *are*
+legs, read differently.
+
+See [PROGRESS.md](PROGRESS.md) for design notes and known gaps.

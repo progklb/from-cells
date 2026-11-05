@@ -6,12 +6,12 @@ namespace LongMemory
     /// <summary>The first chapter: eat, grow, make enemies, and eventually find the shore.</summary>
     public sealed class CellStage : Stage
     {
-        const int AwakeningGoal = 110;
+        const int AwakeningGoal = 90;
         const int StartingBiomass = 15;
         const float PulseCooldown = 2.2f;
         const float PulseRange = 7f;
         const float HungerDrain = 0.55f;
-        const float ClimateDrain = 2.2f;
+        const float ClimateDrain = 1.3f;
         const float CameraBaseSize = 9f;
         const float RespawnDelay = 1.7f;
         const float DashCost = 3f;
@@ -48,7 +48,7 @@ namespace LongMemory
             _world.PlayerDied += OnPlayerDied;
 
             SpawnPlayer(Vector2.zero);
-            for (int i = 0; i < 45; i++) _world.SpawnFood(FoodKind.Plant, Random.insideUnitCircle * 24f, 1f);
+            for (int i = 0; i < 90; i++) _world.SpawnFood(FoodKind.Plant, Random.insideUnitCircle * 30f, 1f);
             for (int i = 0; i < 7; i++) SpawnWild(Random.insideUnitCircle.normalized * Random.Range(17f, 28f));
 
             Session.Climate.Shifted += OnMoodShift;
@@ -184,12 +184,12 @@ namespace LongMemory
             _world.Cull(c, ring + 22f);
 
             var climate = Session.Climate;
-            int foodTarget = Mathf.RoundToInt(55f * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
+            int foodTarget = Mathf.RoundToInt(130f * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
             _foodTimer -= dt;
             if (_foodTimer <= 0f && _world.Foods.Count < foodTarget)
             {
                 _foodTimer = 0.05f;
-                _world.SpawnFood(FoodKind.Plant, c + Random.insideUnitCircle.normalized * Random.Range(ring, ring + 18f), 1f);
+                _world.SpawnFood(FoodKind.Plant, c + Random.insideUnitCircle.normalized * Random.Range(ring, ring + 12f), 1f);
             }
 
             int wildTarget = Mathf.RoundToInt(13f + _earned / (float)AwakeningGoal * 6f);

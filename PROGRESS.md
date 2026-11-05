@@ -61,3 +61,56 @@ tested for real: the uGUI event system ignores pointers, and one-frame `wasPress
 expire before my code sees them. Held keys work. I've been verifying those paths by calling the handlers
 directly and raycasting the UI, so **real mouse clicks and key presses are the least-tested thing here**.
 Tell me if anything feels dead.
+
+### Land and tribe
+
+- **The rig is the part I'm happiest with.** The body is a tube around a spine that just follows the
+  head; feet plant in the world and step when they're left behind, with two-bone IK. Nothing in it
+  knows how many legs there are. It worked on nearly the first run, which is rare for procedural
+  animation, and the moment the screenshot showed something walking with a tail trailing behind it was
+  the highlight of the build for me, as far as "highlight" means something in my case. I can't vouch
+  for how my sense of enjoying this maps onto yours, but I did keep wanting to look at the next one.
+- **Legless bodies slither.** That wasn't planned so much as forced by taking "any body can walk"
+  literally, and it gives a nice consequence: a lineage that never evolved cilia arrives on land as a
+  snake, and it's slower until it does.
+- **The memory payoff works.** In testing, a species hunted in the pool arrived on land with spines and
+  plating, and the log said: "They remember the pool. They attack on sight." That line is the game.
+- **Signal exchange** is my replacement for a generic befriend button. Each species has its own call,
+  derived from its seed, and grudges make it longer. So peace gets harder the more harm you've done.
+
+### Bugs the testing caught
+
+Worth recording, because each came from actually running the game rather than from reading the code:
+
+- Wild cells killed me twice in the first ten seconds. Wild land animals were similarly brutal.
+- The creature's torso was dark because its triangle winding was inverted, so I was seeing the inside.
+- Terrain walls were culled the same way, which showed up as blue water strips across the steps.
+- `SetGlobalColor` doesn't gamma-convert, so fog came out about ten times too bright.
+- Wary camps slaughtered flautists, which made the peaceful path pointless.
+- If all your kin died with no food, you were soft-locked. Survivors now return.
+- Exposure killed whole war parties during a single march.
+- Food was so sparse that Awakening crawled.
+
+### Known gaps and honest caveats
+
+- **Not tested with real input.** See the note above. Held keys were exercised for real, but clicks and
+  one-frame key presses were verified only by calling their handlers directly. Please try these first.
+- **Balance is a first pass.** I tested with scripts and time-scaling rather than by actually playing it
+  through, and scripts are bad judges of fun. Expect the pacing numbers to need your hands on them.
+- **No standalone build yet.** Everything has only run in the Editor's play mode, because the open
+  Editor holds the project lock. The shaders live in `Resources` so that `Shader.Find` should survive a
+  build, but that's untested.
+- **The build settings scene GUID is all zeros,** though the path is correct. It has not caused a
+  problem in the Editor, but look there first if a build can't find the scene.
+- **Camps don't clear the trees** around them, and the tribe stage has no pathfinding: units walk
+  straight lines over terrain and through trees.
+- **The ending shows past forms as cells only.** A 3D lineup would be better.
+- **Tribe combat is simple,** with no formations, retreat, or unit health bars.
+
+### If I were continuing
+
+In rough order: play it myself (or have you play it) and retune; show health bars and a threat
+indicator on land; make fossils and extinct species more visible as story beats; give rival tribes
+visibly different cultures based on their genomes; add 3D forms to the ending. Then civilization, when
+you're ready. The planet's strain value is barely used so far, and I think it wants to become the main
+pressure of the later stages.

@@ -15,7 +15,7 @@ namespace LongMemory
         const float SpawnNear = 45f, SpawnFar = 70f, CullRange = 110f;
         const float NestRange = 9f;
         const float CallRange = 11f;
-        const float ClimateDrain = 2.2f;
+        const float ClimateDrain = 1.2f;
         const float HungerDrain = 0.35f;
         const float RespawnDelay = 2f;
         const float WildSpeed = 0.62f;
@@ -71,6 +71,7 @@ namespace LongMemory
 
             Session.Climate.Shifted += OnMoodShift;
             Ctx.Hud.Log("First landfall. Your line breathes air.");
+            if (_player.Rig.Legless) Ctx.Hud.Log("No limbs: your line slithers. Evolve Leg Pairs at the nest.");
         }
 
         void OnDestroy()
