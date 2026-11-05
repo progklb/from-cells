@@ -1,0 +1,6 @@
+{
+    "name": "Gloop.Editor",
+    "rootNamespace": "Gloop.EditorTools",
+    "references": ["Gloop"],
+    "includePlatforms": ["Editor"]
+}

@@ -35,31 +35,21 @@ Shader "Gloop/Pool"
                 return o;
             }
 
-            // Classic iterated-sine caustic: cheap, organic, and needs no textures.
-            float caustic(float2 uv, float t)
+            // Domain-warped sine lattice: lines appear where the product crosses zero. Seamless everywhere.
+            float causticLayer(float2 w, float t)
             {
-                float2 p = uv;
-                float c = 1.0;
-                float2 i = p;
-                const float inten = 0.012;
-                for (int n = 0; n < 4; n++)
-                {
-                    float tt = t * (1.0 - 3.5 / (n + 1.0));
-                    i = p + float2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
-                    c += 1.0 / length(float2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
-                }
-                c = c / 4.0;
-                c = 1.17 - pow(c, 1.4);
-                return pow(abs(c), 8.0);
+                float2 q = w + sin(w.yx * 1.3 + t) * 0.7;
+                float a = sin(q.x + t * 0.7) * sin(q.y - t * 0.6);
+                return pow(1.0 - saturate(abs(a)), 7.0);
             }
 
             float4 frag(Varyings i) : SV_Target
             {
-                float t = _Time.y * 0.45;
-                float2 uv = fmod(i.world * 0.14, 6.2831853) - 6.2831853;
+                float t = _Time.y * 0.55;
                 float murk = 0.5 + 0.25 * sin(i.world.x * 0.07 + t) + 0.25 * sin(i.world.y * 0.09 - t * 0.7 + i.world.x * 0.03);
                 float3 col = lerp(_Deep.rgb, _Shallow.rgb, murk);
-                col += _Caustic.rgb * saturate(caustic(uv, t)) * 0.28;
+                float c = causticLayer(i.world * 0.42, t) + causticLayer(i.world.yx * 0.27 + 7.0, -t * 0.8) * 0.7;
+                col += _Caustic.rgb * c * 0.22;
                 return float4(col, 1);
             }
             ENDHLSL

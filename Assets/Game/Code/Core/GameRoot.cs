@@ -1,0 +1,124 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Gloop
+{
+    /// <summary>
+    /// Composition root and stage sequencer. The scene contains only this component;
+    /// the entire game is assembled from code and procedural assets.
+    /// </summary>
+    public sealed class GameRoot : MonoBehaviour
+    {
+        enum StageId { Title, Cell, Creature, Tribe, Epilogue }
+
+        public static GameRoot Instance { get; private set; }
+
+        GameContext _ctx;
+        Stage _stage;
+        StageId _current;
+        Curtain _curtain;
+        Light _sun;
+
+        public Stage CurrentStage => _stage;
+
+        void Awake()
+        {
+            Instance = this;
+            Application.runInBackground = true;
+            Application.targetFrameRate = 60;
+
+            var rig = CameraRig.Create(transform);
+            Sfx.Create(transform);
+            var music = MusicBox.Create(transform);
+
+            _sun = new GameObject("Sun").AddComponent<Light>();
+            _sun.transform.SetParent(transform);
+            _sun.type = LightType.Directional;
+            _sun.shadows = LightShadows.None;
+            _sun.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+
+            var canvas = Ui.CreateCanvas(transform);
+            var hud = Ui.Rect("Hud", canvas).gameObject.AddComponent<Hud>();
+            hud.Build(canvas, rig);
+            _curtain = Ui.Rect("Curtain", canvas).gameObject.AddComponent<Curtain>();
+            _curtain.Build();
+
+            _ctx = new GameContext { Rig = rig, Hud = hud, UiRoot = canvas };
+            NewSession(music);
+            Enter(StageId.Title);
+        }
+
+        void NewSession(MusicBox music)
+        {
+            _ctx.Session = new GameSession(System.Environment.TickCount);
+            _ctx.Visuals = new ClimateVisuals(_ctx.Session.Climate);
+            _ctx.Visuals.SetSun(_sun);
+            _ctx.Hud.Attach(_ctx.Session);
+            music.Follow(_ctx.Session.Climate);
+        }
+
+        void Update()
+        {
+            _ctx.Visuals.Apply();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame) DevSkip();
+#endif
+        }
+
+        /// <summary>Completes the current stage immediately. Dev-only shortcut for testing the flow.</summary>
+        public void DevSkip()
+        {
+            if (_stage != null && !_curtain.Busy) _stage.DevComplete();
+        }
+
+        void Enter(StageId id)
+        {
+            _current = id;
+            var go = new GameObject(id + "Stage");
+            go.transform.SetParent(transform, false);
+            switch (id)
+            {
+                case StageId.Title: _stage = go.AddComponent<TitleStage>(); break;
+                case StageId.Cell: _stage = go.AddComponent<CellStage>(); break;
+                case StageId.Creature: _stage = go.AddComponent<CreatureStage>(); break;
+                case StageId.Tribe: _stage = go.AddComponent<TribeStage>(); break;
+                default: _stage = go.AddComponent<EpilogueStage>(); break;
+            }
+            _stage.Finished += Advance;
+            _stage.Begin(_ctx);
+        }
+
+        void Advance()
+        {
+            var next = _current == StageId.Epilogue ? StageId.Title : _current + 1;
+            string heading = CardTitle(next);
+            _curtain.Play(heading.Length > 0, heading, TurnAge(next), () =>
+            {
+                _ctx.Hud.ResetForStage();
+                Destroy(_stage.gameObject);
+                _stage = null;
+                if (next == StageId.Title) NewSession(GetComponentInChildren<MusicBox>());
+                Enter(next);
+            });
+        }
+
+        /// <summary>Between land stages the whole world ages. Returns narration for the title card.</summary>
+        string TurnAge(StageId next)
+        {
+            if (next == StageId.Creature || next == StageId.Tribe) return _ctx.Session.TurnOfTheAge();
+            return next == StageId.Cell ? "A warm pool. A bad idea. A beginning." : "";
+        }
+
+        static string CardTitle(StageId id)
+        {
+            switch (id)
+            {
+                case StageId.Cell: return "The Pool";
+                case StageId.Creature: return "The Shore";
+                case StageId.Tribe: return "The Fire";
+                case StageId.Epilogue: return "The Record";
+                default: return "";
+            }
+        }
+    }
+}
