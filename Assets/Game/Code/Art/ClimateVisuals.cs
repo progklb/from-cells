@@ -55,7 +55,7 @@ namespace LongMemory
             var land = CurrentLand();
             Shader.SetGlobalColor(Sky, land.Sky);
             Shader.SetGlobalColor(Ground, land.Ground);
-            Shader.SetGlobalColor(Fog, land.Fog);
+            Shader.SetGlobalColor(Fog, land.Fog.linear);
             Shader.SetGlobalFloat(Snow, _climate.Frost);
             Shader.SetGlobalFloat(Scorch, _climate.Scorch);
             Shader.SetGlobalFloat(Wind, 1f + _climate.Frost * 1.2f + _climate.Scorch * 0.4f);
