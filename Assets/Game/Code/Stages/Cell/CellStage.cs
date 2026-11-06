@@ -115,6 +115,8 @@ namespace LongMemory
             HandleSpawning(dt);
             if (_dead) TickRespawn(dt);
             else TickPlayer(dt);
+            // Tab may have just opened the lab, which now owns the camera and the HUD.
+            if (_lab != null) return;
             UpdateCamera(dt);
             UpdateHud(dt);
             if (_shore != null && !_dead) TickShore();

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace LongMemory
@@ -72,7 +73,8 @@ namespace LongMemory
             Vector2 local = transform.InverseTransformPoint(world);
             _preview.Animate(Time.deltaTime, 0.35f, (world - (Vector2)transform.position).normalized);
 
-            bool overBody = local.magnitude < 2.6f;
+            bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool overBody = !overUi && local.magnitude < 2.6f;
             bool hasPick = _screen.Selected.HasValue;
             _ghost.gameObject.SetActive(hasPick && overBody);
             if (!overBody) return;

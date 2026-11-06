@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace LongMemory
@@ -106,7 +107,8 @@ namespace LongMemory
             var mouse = Mouse.current;
             if (mouse == null) return;
             Ray ray = _ctx.Rig.Camera.ScreenPointToRay(mouse.position.ReadValue());
-            bool hit = _rig.Pick(ray, out float along, out float side, out float lift, out Vector3 point);
+            bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool hit = _rig.Pick(ray, out float along, out float side, out float lift, out Vector3 point) && !overUi;
             bool hasPick = _screen.Selected.HasValue;
             _ghost.gameObject.SetActive(hit && hasPick);
             if (!hit) return;
