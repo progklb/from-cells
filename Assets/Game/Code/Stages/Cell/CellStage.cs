@@ -17,6 +17,8 @@ namespace LongMemory
         const float DashCost = 3f;
         const float WildDamage = 0.45f;
         const float HatchGrace = 3f;
+        const float MinViewZoom = 0.6f, MaxViewZoom = 2.4f, ZoomStep = 1.12f;
+        const float MaxFoodCrowding = 3f, MaxWildCrowding = 1.6f;
 
         PoolWorld _world;
         Organism _player;
@@ -26,7 +28,7 @@ namespace LongMemory
         CellLab _lab;
         Transform _life;
         int _earned;
-        float _pulseTimer, _foodTimer, _wildTimer, _respawn, _zoom = CameraBaseSize, _hintTimer;
+        float _pulseTimer, _foodTimer, _wildTimer, _respawn, _zoom = CameraBaseSize, _viewZoom = 1f, _hintTimer;
         int _hintStep;
         bool _dead, _finished;
         Vector2 _camera;
@@ -186,15 +188,17 @@ namespace LongMemory
             _world.Cull(c, ring + 22f);
 
             var climate = Session.Climate;
-            int foodTarget = Mathf.RoundToInt(130f * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
+            float crowding = Mathf.Max(1f, _viewZoom);
+            int foodTarget = Mathf.RoundToInt(130f * Mathf.Min(crowding * crowding, MaxFoodCrowding) * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
             _foodTimer -= dt;
             if (_foodTimer <= 0f && _world.Foods.Count < foodTarget)
             {
                 _foodTimer = 0.05f;
-                _world.SpawnFood(FoodKind.Plant, c + Random.insideUnitCircle.normalized * Random.Range(ring, ring + 12f), 1f);
+                // Food grows at its usual distance from you, even when zooming out has put that on screen.
+                _world.SpawnFood(FoodKind.Plant, c + Random.insideUnitCircle.normalized * Random.Range(ring / crowding, ring + 12f), 1f);
             }
 
-            int wildTarget = Mathf.RoundToInt(13f + _earned / (float)AwakeningGoal * 6f);
+            int wildTarget = Mathf.RoundToInt((13f + _earned / (float)AwakeningGoal * 6f) * Mathf.Min(crowding, MaxWildCrowding));
             _wildTimer -= dt;
             if (_wildTimer <= 0f && _world.CountWild() < wildTarget)
             {
@@ -209,9 +213,21 @@ namespace LongMemory
             _camera = Vector2.Lerp(_camera, target, 1f - Mathf.Exp(-dt * 5f));
             float sight = _player != null ? _player.Traits.Sight : 1f;
             float radius = _player != null ? _player.Radius : 1f;
-            _zoom = Mathf.Lerp(_zoom, CameraBaseSize * sight * Mathf.Lerp(1f, 1.45f, (radius - 1f) / 0.8f), dt * 1.5f);
+            HandleZoomInput();
+            _zoom = Mathf.Lerp(_zoom, CameraBaseSize * sight * Mathf.Lerp(1f, 1.45f, (radius - 1f) / 0.8f) * _viewZoom, 1f - Mathf.Exp(-dt * 6f));
             Ctx.Rig.Camera.orthographicSize = _zoom;
             Ctx.Rig.Pose(new Vector3(_camera.x, _camera.y, -50f), Quaternion.identity);
+        }
+
+        /// <summary>The wheel scales the view on top of sight and size, so the Ocellus still widens what you can see.</summary>
+        void HandleZoomInput()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null) return;
+            float scroll = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) < 0.01f) return;
+            float step = scroll > 0f ? 1f / ZoomStep : ZoomStep;
+            _viewZoom = Mathf.Clamp(_viewZoom * step, MinViewZoom, MaxViewZoom);
         }
 
         void UpdateHud(float dt)
@@ -228,7 +244,7 @@ namespace LongMemory
             switch (_hintStep++ % 4)
             {
                 case 0: hud.SetHint("WASD or hold LMB to swim  ·  eat what your mouth can eat"); break;
-                case 1: hud.SetHint("TAB opens the genome editor"); break;
+                case 1: hud.SetHint("TAB opens the genome editor  ·  wheel zooms"); break;
                 case 2: hud.SetHint("SPACE dash  ·  E signal peace (species remember this too)"); break;
                 default: hud.SetHint("Fill Awakening to reveal the shore"); break;
             }
