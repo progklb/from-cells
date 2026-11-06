@@ -50,6 +50,7 @@ namespace LongMemory
         void BuildGeneList(string title)
         {
             var panel = Ui.Panel(transform);
+            panel.raycastTarget = true;
             panel.rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(430f, 1040f));
             var c = new Column(panel.transform, 398f);
             c.Heading("GENOME EDITOR", 15, Palette.Accent);
@@ -73,6 +74,7 @@ namespace LongMemory
         void BuildSidebar()
         {
             var panel = Ui.Panel(transform);
+            panel.raycastTarget = true;
             panel.rectTransform.Place(new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(350f, 1040f));
             var c = new Column(panel.transform, 318f);
             c.Section("Traits");
