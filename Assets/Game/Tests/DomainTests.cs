@@ -201,6 +201,19 @@ namespace LongMemory.Tests
         }
     }
 
+    public class TrustTests
+    {
+        [TestCase(-0.7f, 0f)]
+        [TestCase(0f, 0.5f)]
+        [TestCase(0.7f, 1f)]
+        public void TrustIsFullExactlyWhereAllianceBegins(float kinship, float trust)
+        {
+            var s = new Species("Test", Niche.Grazer, new Genome(), 1) { Kinship = kinship };
+            Assert.AreEqual(trust, s.Trust, 0.001f);
+            if (trust >= 1f) Assert.AreEqual(Attitude.Allied, s.Attitude);
+        }
+    }
+
     public class WorldFieldTests
     {
         [Test]

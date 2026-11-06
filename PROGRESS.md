@@ -130,3 +130,15 @@ Your first session found what my testing couldn't.
   buttons then fail with only a sound; kin stay idle until ordered, so food never recovers; flute progress
   isn't shown anywhere; a lone spear dies without scratching the camp; and kin left at an allied camp
   freeze to death away from their own fire.
+
+### Making the tribe stage readable
+
+Each camp now shows a trust bar, walls and who's assigned to it, and kin carry tool badges. Failed crafts
+say why, the map takes orders, and idle kin find work. Playing through this with real clicks caught three
+things that reading the code hadn't: a kin handed a spear kept gathering, auto-gathering quietly rewrote
+your lineage's instinct, and a zoomed-out pool stopped growing food near you.
+
+Still to look at: food now comes in at about 1.9 per second with four kin, so it barely constrains you, and
+spears burn a camp in a fraction of the time flutes take to win one. I want your read on that before I
+retune it. My test camps were all wary grazers, so grudges and raids against the new idle behaviour remain
+unobserved.

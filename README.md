@@ -20,7 +20,7 @@ Press **F9** in the Editor to skip the current stage.
 | --- | --- |
 | **Pool** | WASD or hold LMB to swim, Space to dash, E to signal peace, Tab for the genome editor, wheel to zoom |
 | **Shore** | WASD to move, LMB to attack, Space to jump, R to answer a call (then 1 2 3), Tab at the nest for the editor, hold RMB to orbit, wheel to zoom |
-| **Fire** | Drag LMB to select, RMB to order, WASD to pan, Q and E to rotate, wheel to zoom |
+| **Fire** | Drag LMB to select; RMB orders them to a camp, a bush, your fire or open ground; WASD to pan, Q and E to rotate, wheel to zoom; on the overview map LMB looks and RMB orders. Idle kin gather and spears guard the fire |
 | **Genome editor** | Select a gene, LMB on the body to attach, RMB to remove; scroll to sculpt girth on land |
 
 ## How the code is organised

@@ -4,7 +4,8 @@ namespace LongMemory
 {
     public enum Tool { None, Spear, Flute, Basket }
 
-    public enum OrderKind { Idle, Move, Gather, Attack, Serenade }
+    /// <summary>Idle means free to pick up a default job. Hold means stay here until told otherwise.</summary>
+    public enum OrderKind { Idle, Move, Hold, Return, Gather, Attack, Serenade }
 
     /// <summary>One member of a tribe: a walking genome with a job and perhaps something in hand.</summary>
     public sealed class TribeUnit : MonoBehaviour
@@ -12,6 +13,8 @@ namespace LongMemory
         const float BaseSpeed = 3.6f;
         const float TurnRate = 7f;
         const float Scale = 0.85f;
+        const float BadgeHeight = 2.4f;
+        const float BadgeSizePerDistance = 0.016f;
 
         public TribeCamp Camp { get; private set; }
         public CreatureRig Rig { get; private set; }
@@ -30,7 +33,7 @@ namespace LongMemory
         public bool Carrying;
 
         IGround _ground;
-        Transform _toolProp;
+        Transform _toolProp, _badge;
         Vector3 _velocity;
 
         public bool Alive => Vigor > 0f;
@@ -56,6 +59,7 @@ namespace LongMemory
             Tool = tool;
             if (_toolProp != null) Destroy(_toolProp.gameObject);
             _toolProp = null;
+            BuildBadge(tool);
             if (tool == Tool.None) return;
 
             _toolProp = new GameObject(tool.ToString()).transform;
@@ -77,6 +81,26 @@ namespace LongMemory
                     Prop(Mesh3D.Box(), Palette.Sand, new Vector3(0f, 0.38f, 0f), new Vector3(0.5f, 0.06f, 0.5f));
                     break;
             }
+        }
+
+        /// <summary>A small glowing marker over the head, different in shape and colour for each tool.</summary>
+        void BuildBadge(Tool tool)
+        {
+            if (_badge != null) Destroy(_badge.gameObject);
+            _badge = null;
+            if (tool == Tool.None) return;
+
+            Mesh mesh = tool == Tool.Spear ? Mesh3D.Cone() : tool == Tool.Flute ? Mesh3D.Ball() : Mesh3D.Box();
+            Color color = tool == Tool.Spear ? Palette.Rose : tool == Tool.Flute ? Palette.Accent : Palette.Amber;
+            var (go, paint) = Sculpt.Make("ToolBadge", transform, mesh, Materials.Flat, color);
+            paint.Glow(color * 0.6f);
+            _badge = go.transform;
+        }
+
+        /// <summary>Keeps the badge the same size on screen, however far the camera has pulled back.</summary>
+        public void SizeBadge(Vector3 eye)
+        {
+            if (_badge != null) _badge.localScale = Vector3.one * (Vector3.Distance(eye, Position) * BadgeSizePerDistance);
         }
 
         void Prop(Mesh mesh, Color color, Vector3 pos, Vector3 scale)
@@ -114,6 +138,7 @@ namespace LongMemory
             Vector3 flat = new Vector3(_velocity.x, 0f, _velocity.z);
             if (flat.sqrMagnitude > 0.05f) Facing = Vector3.Slerp(Facing, flat.normalized, 1f - Mathf.Exp(-dt * TurnRate)).normalized;
             Rig.Drive(p, Facing, flat.magnitude, 0f, dt);
+            if (_badge != null) _badge.position = p + Vector3.up * BadgeHeight;
 
             if (_toolProp != null)
             {

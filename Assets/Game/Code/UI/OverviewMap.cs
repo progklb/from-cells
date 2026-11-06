@@ -1,17 +1,25 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace LongMemory
 {
-    /// <summary>The small top-down instrument view: the terrain as a texture, with live markers on it.</summary>
-    public sealed class OverviewMap : MonoBehaviour
+    /// <summary>
+    /// The small top-down instrument view: the terrain as a texture, with live markers on it.
+    /// Left click or drag asks to look somewhere; right click asks to send the selection there.
+    /// </summary>
+    public sealed class OverviewMap : MonoBehaviour, IPointerDownHandler, IDragHandler
     {
         const int Resolution = 120;
 
         readonly List<Image> _markers = new List<Image>();
         RectTransform _area;
         int _used;
+
+        public event Action<Vector3> LookRequested;
+        public event Action<Vector3> OrderRequested;
 
         public static OverviewMap Create(Transform parent, WorldField field, float size)
         {
@@ -36,8 +44,26 @@ namespace LongMemory
 
             var image = rt.gameObject.AddComponent<RawImage>();
             image.texture = tex;
-            image.raycastTarget = false;
             return map;
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (e.button == PointerEventData.InputButton.Left) LookRequested?.Invoke(ToWorld(e));
+            else if (e.button == PointerEventData.InputButton.Right) OrderRequested?.Invoke(ToWorld(e));
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (e.button == PointerEventData.InputButton.Left) LookRequested?.Invoke(ToWorld(e));
+        }
+
+        /// <summary>The world point under the pointer. Height is left at zero for the caller to fill in.</summary>
+        Vector3 ToWorld(PointerEventData e)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_area, e.position, e.pressEventCamera, out Vector2 local);
+            Vector2 n = Rect.PointToNormalized(_area.rect, local);
+            return new Vector3((n.x - 0.5f) * WorldField.Half * 2f, 0f, (n.y - 0.5f) * WorldField.Half * 2f);
         }
 
         /// <summary>Start of a frame's markers. Unused markers from last frame get hidden in End.</summary>

@@ -19,10 +19,12 @@ namespace LongMemory
         const float FirstRaid = 75f;
         const float PanSpeed = 34f;
         const float SurvivorDelay = 8f;
+        const float NoticeTime = 6f;
+        const float ViewMarkerPerDistance = 1.1f;
 
-        readonly List<TribeUnit> _selection = new List<TribeUnit>();
         readonly List<Transform> _rings = new List<Transform>();
-        readonly List<(Text state, Text integrity)> _campRows = new List<(Text, Text)>();
+        readonly List<TribeUnit> _selection = new List<TribeUnit>();
+        readonly List<(Text name, Text state, RectTransform trust)> _campRows = new List<(Text, Text, RectTransform)>();
 
         TribeSim _sim;
         WorldField _field;
@@ -31,11 +33,11 @@ namespace LongMemory
         Traits _kinTraits;
         RectTransform _panelRoot, _dragBox;
         OverviewMap _map;
-        Text _foodText, _membersText, _selectedText;
+        Text _foodText, _membersText, _selectedText, _toolsText, _noticeText;
         Vector3 _focus;
         Vector2 _dragStart;
         bool _dragging, _finished;
-        float _yaw, _pitch = 52f, _distance = 44f, _hintTimer;
+        float _yaw, _pitch = 52f, _distance = 44f, _hintTimer, _noticeTimer;
         int _hintStep, _resolved;
         float _survivorTimer = SurvivorDelay;
 
@@ -143,31 +145,37 @@ namespace LongMemory
             _panelRoot.SetSiblingIndex(0);
 
             var panel = Ui.Panel(_panelRoot);
-            panel.rectTransform.Place(new Vector2(0f, 0f), new Vector2(16f, 16f), new Vector2(460f, 490f));
+            panel.raycastTarget = true;
+            panel.rectTransform.Place(new Vector2(0f, 0f), new Vector2(16f, 16f), new Vector2(460f, 600f));
             var c = new Column(panel.transform, 428f);
             c.Section("Tribe");
             _foodText = c.Row("Food", "", Palette.Mint, 20);
             _membersText = c.Row("Members");
             _selectedText = c.Row("Selected");
+            _toolsText = c.Row("Tools", "", null, 17);
             c.Section("Make");
             c.Button($"Raise a member  ({MemberCost} food)", RaiseMember, 40f, 18);
             c.Button($"Spear: fights and raids  ({SpearCost})", () => Craft(Tool.Spear, SpearCost), 40f, 18);
             c.Button($"Flute: wins camps over  ({FluteCost})", () => Craft(Tool.Flute, FluteCost), 40f, 18);
             c.Button($"Basket: gathers double  ({BasketCost})", () => Craft(Tool.Basket, BasketCost), 40f, 18);
-            c.Section("Rival settlements");
+            _noticeText = c.Body("", 2, 16);
+            c.Section("Rival settlements  (bar shows trust)");
             foreach (var camp in _sim.Rivals)
             {
-                var state = c.Row(camp.Species.Name);
-                _campRows.Add((state, null));
+                var state = c.Row(camp.Species.Name, out Text name);
+                _campRows.Add((name, state, c.Gauge(Palette.Accent)));
             }
 
             var mapPanel = Ui.Panel(_panelRoot);
+            mapPanel.raycastTarget = true;
             mapPanel.rectTransform.Place(new Vector2(1f, 1f), new Vector2(-16f, -372f), new Vector2(350f, 370f));
             var mc = new Column(mapPanel.transform, 318f);
             mc.Section("Overview");
             _map = OverviewMap.Create(mapPanel.transform, _field, 300f);
             var mapRect = (RectTransform)_map.transform;
             mapRect.Place(new Vector2(0.5f, 1f), new Vector2(0f, -mc.Used), new Vector2(300f, 300f));
+            _map.LookRequested += p => _focus = new Vector3(p.x, _focus.y, p.z);
+            _map.OrderRequested += p => CommandSelection(Grounded(p));
 
             var box = Ui.Image(_panelRoot, new Color(Palette.Accent.r, Palette.Accent.g, Palette.Accent.b, 0.15f), null, "DragBox");
             _dragBox = box.rectTransform;
@@ -195,7 +203,7 @@ namespace LongMemory
         {
             if (_sim.Food < MemberCost)
             {
-                Sfx.Play(Sound.Fail, 0.4f);
+                Refuse(NeedFood(MemberCost));
                 return;
             }
             _sim.Food -= MemberCost;
@@ -209,16 +217,48 @@ namespace LongMemory
         public void Craft(Tool tool, int cost)
         {
             var who = FirstEmptyHanded(_selection) ?? FirstEmptyHanded(_sim.Home.Units);
-            if (who == null || _sim.Food < cost)
+            if (who == null)
             {
-                Sfx.Play(Sound.Fail, 0.4f);
+                Refuse($"Every member already holds a tool. Raise a member first ({MemberCost} food).");
+                return;
+            }
+            if (_sim.Food < cost)
+            {
+                Refuse(NeedFood(cost));
                 return;
             }
             _sim.Food -= cost;
             who.GiveTool(tool);
+            if (tool == Tool.Spear && who.Order == OrderKind.Gather) who.Order = OrderKind.Idle;
             who.Rig.Punch(1.5f);
             _bursts.Emit(who.Position + Vector3.up, 10, Palette.Amber, 3f, 0.08f, 0.45f, planar: false);
             Sfx.Play(Sound.Place, 0.7f);
+            Notify(Crafted(tool), Palette.Text);
+        }
+
+        string NeedFood(int cost) => $"Need {cost} food, have {_sim.Food}. Kin without a spear gather when idle.";
+
+        static string Crafted(Tool tool)
+        {
+            switch (tool)
+            {
+                case Tool.Spear: return "Spear made. Select the kin marked in red, then right-click a camp to attack it.";
+                case Tool.Flute: return "Flute made. Select the kin marked in teal, then right-click a camp to win its trust.";
+                default: return "Basket made. That kin now brings back double food.";
+            }
+        }
+
+        void Refuse(string why)
+        {
+            Notify(why, Palette.Rose);
+            Sfx.Play(Sound.Fail, 0.4f);
+        }
+
+        void Notify(string text, Color color)
+        {
+            _noticeText.text = text;
+            _noticeText.color = color;
+            _noticeTimer = NoticeTime;
         }
 
         static TribeUnit FirstEmptyHanded(IReadOnlyList<TribeUnit> units)
@@ -242,6 +282,7 @@ namespace LongMemory
             HandleCamera(dt);
             HandleInput();
             UpdateRings();
+            foreach (var u in _sim.Home.Units) u.SizeBadge(Ctx.Rig.Camera.transform.position);
             UpdateUi(dt);
             UpdateMap();
         }
@@ -326,7 +367,11 @@ namespace LongMemory
         /// <summary>Issues the selection's context command at a world point.</summary>
         public void CommandSelection(Vector3 point)
         {
-            if (_selection.Count == 0) return;
+            if (_selection.Count == 0)
+            {
+                Refuse("Nobody selected. Drag with the left button over your kin first.");
+                return;
+            }
             _sim.Command(_selection, point);
             ExpandingRingGround(point);
             Sfx.Play(Sound.UiClick, 0.6f);
@@ -406,14 +451,13 @@ namespace LongMemory
             _foodText.text = _sim.Food.ToString();
             _membersText.text = _sim.Home.Units.Count.ToString();
             _selectedText.text = _selection.Count.ToString();
-            for (int i = 0; i < _campRows.Count; i++)
+            _toolsText.text = $"{_sim.Holding(Tool.Spear)} spear  {_sim.Holding(Tool.Flute)} flute  {_sim.Holding(Tool.Basket)} basket  {_sim.Holding(Tool.None)} empty";
+            for (int i = 0; i < _campRows.Count; i++) UpdateCampRow(_sim.Rivals[i], _campRows[i]);
+
+            if (_noticeTimer > 0f)
             {
-                var camp = _sim.Rivals[i];
-                var row = _campRows[i].state;
-                row.text = camp.State == CampState.Active
-                    ? $"{camp.Species.Attitude.ToString().ToLowerInvariant()}  {Mathf.RoundToInt(camp.Integrity / TribeCamp.MaxIntegrity * 100f),3}%"
-                    : camp.State.ToString().ToLowerInvariant();
-                row.color = camp.State == CampState.Allied ? Palette.Mint : camp.State == CampState.Conquered ? Palette.Dim : Palette.ForAttitude(camp.Species.Attitude);
+                _noticeTimer -= dt;
+                if (_noticeTimer <= 0f) _noticeText.text = "";
             }
 
             _hintTimer -= dt;
@@ -421,16 +465,36 @@ namespace LongMemory
             _hintTimer = 8f;
             switch (_hintStep++ % 4)
             {
-                case 0: hud.SetHint("Drag LMB to select kin  ·  RMB orders them: to a bush, a camp, or open ground"); break;
-                case 1: hud.SetHint("WASD pan  ·  Q E rotate  ·  wheel zoom"); break;
-                case 2: hud.SetHint("Send flutes to a camp to win it over, spears to burn it"); break;
-                default: hud.SetHint("Kin heal near the fire. Harsh moods hurt them away from it."); break;
+                case 0: hud.SetHint("Drag LMB to select kin  ·  RMB orders them: a camp, a bush, your fire, or open ground"); break;
+                case 1: hud.SetHint("WASD pan  ·  Q E rotate  ·  wheel zoom  ·  overview map: LMB looks, RMB orders"); break;
+                case 2: hud.SetHint("Flutes raise a camp's trust to win it over; spears burn it down"); break;
+                default: hud.SetHint("Idle kin gather, spears guard. Kin heal near the fire; harsh moods hurt them away from it."); break;
             }
+        }
+
+        void UpdateCampRow(TribeCamp camp, (Text name, Text state, RectTransform trust) row)
+        {
+            var species = camp.Species;
+            Color color = camp.State == CampState.Allied ? Palette.Mint : camp.State == CampState.Conquered ? Palette.Dim : Palette.ForAttitude(species.Attitude);
+            var (flutes, fighters) = _sim.Committed(camp);
+            string assigned = flutes > 0 && fighters > 0 ? $"{flutes} flutes, {fighters} fighting"
+                : flutes > 0 ? $"{flutes} playing"
+                : fighters > 0 ? $"{fighters} fighting"
+                : "";
+
+            row.name.text = assigned.Length > 0 ? $"{species.Name}  ·  {assigned}" : species.Name;
+            row.state.text = camp.State == CampState.Active
+                ? $"{species.Attitude.ToString().ToLowerInvariant()}  walls {Mathf.RoundToInt(camp.Integrity / TribeCamp.MaxIntegrity * 100f),3}%"
+                : camp.State.ToString().ToLowerInvariant();
+            row.state.color = color;
+            Ui.SetBar(row.trust, species.Trust);
+            row.trust.GetComponent<Image>().color = color;
         }
 
         void UpdateMap()
         {
             _map.Begin();
+            _map.Mark(_focus, new Color(1f, 1f, 1f, 0.16f), _distance * ViewMarkerPerDistance);
             _map.Mark(_sim.Home.Position, Palette.Accent, 9f);
             foreach (var camp in _sim.Rivals)
             {

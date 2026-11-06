@@ -19,6 +19,8 @@ namespace LongMemory
         const float FireHeal = 2.5f;
         const float ClimateDrain = 0.4f;
         const float SeparationPush = 5f;
+        const float CampOrderRadius = 11f;
+        const float HomeArrival = 7f;
         const int GiftFood = 8;
 
         readonly List<TribeUnit> _all = new List<TribeUnit>();
@@ -73,14 +75,16 @@ namespace LongMemory
         public void Command(IEnumerable<TribeUnit> group, Vector3 point)
         {
             TribeCamp camp = CampNear(point);
-            Browse bush = camp == null ? BrowseNear(point) : null;
+            bool toFire = camp == null && Flat(Home.Position, point) < CampOrderRadius;
+            Browse bush = camp == null && !toFire ? BrowseNear(point) : null;
             foreach (var u in group)
             {
                 if (u == null || !u.Alive) continue;
                 u.Target = null;
                 u.TargetCamp = null;
                 u.GatherTarget = null;
-                if (camp != null)
+                if (toFire) u.Order = OrderKind.Return;
+                else if (camp != null)
                 {
                     u.TargetCamp = camp;
                     u.Order = u.Tool == Tool.Flute ? OrderKind.Serenade : OrderKind.Attack;
@@ -101,8 +105,29 @@ namespace LongMemory
         TribeCamp CampNear(Vector3 point)
         {
             foreach (var c in _rivals)
-                if (c.State == CampState.Active && Flat(c.Position, point) < 11f) return c;
+                if (c.State == CampState.Active && Flat(c.Position, point) < CampOrderRadius) return c;
             return null;
+        }
+
+        /// <summary>How many of your kin are currently assigned to a camp, for the panel.</summary>
+        public (int flutes, int fighters) Committed(TribeCamp camp)
+        {
+            int flutes = 0, fighters = 0;
+            foreach (var u in Home.Units)
+            {
+                if (u.TargetCamp != camp) continue;
+                if (u.Order == OrderKind.Serenade) flutes++;
+                else if (u.Order == OrderKind.Attack) fighters++;
+            }
+            return (flutes, fighters);
+        }
+
+        /// <summary>How many of your kin hold a given tool. Tool.None counts empty hands.</summary>
+        public int Holding(Tool tool)
+        {
+            int count = 0;
+            foreach (var u in Home.Units) if (u.Tool == tool) count++;
+            return count;
         }
 
         Browse BrowseNear(Vector3 point)
@@ -148,7 +173,7 @@ namespace LongMemory
         {
             float slow = SlowFor(u);
             // A fighter with nothing to do looks after anything hostile close by.
-            if (u.Tool == Tool.Spear && u.Order == OrderKind.Idle)
+            if (u.Tool == Tool.Spear && (u.Order == OrderKind.Idle || u.Order == OrderKind.Hold))
             {
                 var near = NearestEnemy(u, AggroRange);
                 if (near != null)
@@ -161,7 +186,13 @@ namespace LongMemory
             switch (u.Order)
             {
                 case OrderKind.Move:
-                    if (u.MoveToward(u.Destination, 1.5f, slow, dt)) u.Order = OrderKind.Idle;
+                    if (u.MoveToward(u.Destination, 1.5f, slow, dt)) u.Order = OrderKind.Hold;
+                    break;
+                case OrderKind.Return:
+                    if (u.MoveToward(Home.Position, HomeArrival, slow, dt)) u.Order = OrderKind.Idle;
+                    break;
+                case OrderKind.Idle:
+                    TakeDefaultJob(u, dt);
                     break;
                 case OrderKind.Gather:
                     Gather(u, slow, dt);
@@ -176,6 +207,26 @@ namespace LongMemory
                     u.Stop(dt);
                     break;
             }
+        }
+
+        /// <summary>Spears guard the fire. Everyone else feeds the tribe until given something better to do.</summary>
+        void TakeDefaultJob(TribeUnit u, float dt)
+        {
+            if (u.Tool != Tool.Spear)
+            {
+                u.Order = OrderKind.Gather;
+                return;
+            }
+            if (Flat(u.Position, Home.Position) > TribeCamp.WarmRadius) u.Order = OrderKind.Return;
+            else u.Stop(dt);
+        }
+
+        /// <summary>A kin whose job is finished walks home; a rival goes back to milling about.</summary>
+        void EndMission(TribeUnit u)
+        {
+            u.Target = null;
+            u.TargetCamp = null;
+            u.Order = u.IsPlayers ? OrderKind.Return : OrderKind.Idle;
         }
 
         void Gather(TribeUnit u, float slow, float dt)
@@ -202,7 +253,6 @@ namespace LongMemory
             u.Rig.Snap();
             u.Carrying = true;
             u.GatherTarget = null;
-            _session.Lineage.PlantsEaten++;
         }
 
         Browse NearestRipe(Vector3 from)
@@ -211,7 +261,7 @@ namespace LongMemory
             float bestD = float.MaxValue;
             foreach (var b in _browse)
             {
-                if (!b.Ripe) continue;
+                if (!b.Ripe || IsDefended(b.Position)) continue;
                 float d = (b.Position - from).sqrMagnitude;
                 if (d < bestD)
                 {
@@ -222,14 +272,22 @@ namespace LongMemory
             return best;
         }
 
+        /// <summary>Whether a point lies inside the ground a wary or hostile settlement patrols.</summary>
+        bool IsDefended(Vector3 point)
+        {
+            foreach (var c in _rivals)
+                if (c.State == CampState.Active && c.Species.Attitude < Attitude.Friendly && Flat(c.Position, point) < DefendRange) return true;
+            return false;
+        }
+
         void Fight(TribeUnit u, float slow, float dt)
         {
-            if (u.Target == null || !u.Target.Alive)
+            if (u.Target == null || !u.Target.Alive || !AreEnemies(u, u.Target))
             {
                 u.Target = NearestEnemy(u, AggroRange);
                 if (u.Target == null && u.TargetCamp == null)
                 {
-                    u.Order = OrderKind.Idle;
+                    EndMission(u);
                     return;
                 }
             }
@@ -248,8 +306,7 @@ namespace LongMemory
             var camp = u.TargetCamp;
             if (camp.State != CampState.Active && camp != Home)
             {
-                u.TargetCamp = null;
-                u.Order = OrderKind.Idle;
+                EndMission(u);
                 return;
             }
             if (!u.MoveToward(camp.Position, 7f, slow, dt)) return;
@@ -291,7 +348,7 @@ namespace LongMemory
             var camp = u.TargetCamp;
             if (camp == null || camp.State != CampState.Active)
             {
-                u.Order = OrderKind.Idle;
+                EndMission(u);
                 return;
             }
             if (!u.MoveToward(camp.Position, SerenadeRange * 0.7f, slow, dt)) return;

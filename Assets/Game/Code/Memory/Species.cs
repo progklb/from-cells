@@ -7,6 +7,8 @@ namespace LongMemory
     /// <summary>Another lineage on the planet. Evolves alongside you, and remembers you.</summary>
     public sealed class Species
     {
+        public const float FriendlyAt = 0.25f, AlliedAt = 0.7f;
+
         public readonly string Name;
         public readonly Niche Niche;
         public readonly int Seed;
@@ -32,12 +34,15 @@ namespace LongMemory
         {
             get
             {
-                if (Kinship <= -0.7f) return Attitude.Vendetta;
-                if (Kinship <= -0.25f) return Attitude.Grudge;
-                if (Kinship < 0.25f) return Attitude.Wary;
-                return Kinship < 0.7f ? Attitude.Friendly : Attitude.Allied;
+                if (Kinship <= -AlliedAt) return Attitude.Vendetta;
+                if (Kinship <= -FriendlyAt) return Attitude.Grudge;
+                if (Kinship < FriendlyAt) return Attitude.Wary;
+                return Kinship < AlliedAt ? Attitude.Friendly : Attitude.Allied;
             }
         }
+
+        /// <summary>Kinship as a 0 to 1 gauge: empty at vendetta, half at neutral, full at alliance.</summary>
+        public float Trust => Mathf.InverseLerp(-AlliedAt, AlliedAt, Kinship);
 
         /// <summary>Attacks on sight: anyone with a grudge, and hunters who don't know you yet.</summary>
         public bool IsHostile => Attitude <= Attitude.Grudge || (Niche == Niche.Hunter && Attitude == Attitude.Wary);
