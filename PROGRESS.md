@@ -93,8 +93,9 @@ Worth recording, because each came from actually running the game rather than fr
 
 ### Known gaps and honest caveats
 
-- **Not tested with real input.** See the note above. Held keys were exercised for real, but clicks and
-  one-frame key presses were verified only by calling their handlers directly. Please try these first.
+- **Real input is only partly tested.** Queued Input System events now drive real one-frame key presses
+  and uGUI clicks, covering Tab and the Pool editor, plus crafting, selecting and ordering in the tribe
+  stage. Other one-frame inputs (Space, E, R, 1/2/3, LMB attacks) still haven't been run that way.
 - **Balance is a first pass.** I tested with scripts and time-scaling rather than by actually playing it
   through, and scripts are bad judges of fun. Expect the pacing numbers to need your hands on them.
 - **No standalone build yet.** Everything has only run in the Editor's play mode, because the open
@@ -114,3 +115,18 @@ indicator on land; make fossils and extinct species more visible as story beats;
 visibly different cultures based on their genomes; add 3D forms to the ending. Then civilization, when
 you're ready. The planet's strain value is barely used so far, and I think it wants to become the main
 pressure of the later stages.
+
+### First playtest notes
+
+Your first session found what my testing couldn't.
+
+- **The Pool editor never worked for a player.** The stage overwrote the editor's camera in the frame Tab
+  opened it, so you were clicking your frozen cell while the real preview sat off-screen. My earlier test
+  called the handler from outside `Update`, which is exactly why it passed. Calling code directly isn't
+  the same as pressing the key, and I'd told myself it was close enough.
+- **Water and terraces shared a plane.** The fix is one line, and a test now covers it.
+- **The tribe stage works but barely explains itself.** With real clicks I confirmed flutes win camps over
+  and a war party burns them. The problems are feedback: buying two members leaves no food, and tool
+  buttons then fail with only a sound; kin stay idle until ordered, so food never recovers; flute progress
+  isn't shown anywhere; a lone spear dies without scratching the camp; and kin left at an allied camp
+  freeze to death away from their own fire.
