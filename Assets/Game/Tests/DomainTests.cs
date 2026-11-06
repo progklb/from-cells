@@ -203,6 +203,22 @@ namespace LongMemory.Tests
 
     public class WorldFieldTests
     {
+        [Test]
+        public void NoTerraceSharesAPlaneWithTheWater()
+        {
+            for (int seed = 0; seed < 25; seed++)
+            {
+                var f = new WorldField(seed * 7919);
+                for (int z = 0; z < WorldField.Cells; z++)
+                for (int x = 0; x < WorldField.Cells; x++)
+                {
+                    float wx = (x + 0.5f) * WorldField.CellSize - WorldField.Half;
+                    float wz = (z + 0.5f) * WorldField.CellSize - WorldField.Half;
+                    Assert.Greater(UnityEngine.Mathf.Abs(f.Height(wx, wz) - f.WaterLevel), 0.1f, $"seed {seed}");
+                }
+            }
+        }
+
         [NUnit.Framework.Test]
         public void ThereIsAlwaysALandingShore()
         {

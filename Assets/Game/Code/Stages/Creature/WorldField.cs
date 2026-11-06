@@ -34,8 +34,11 @@ namespace LongMemory
         readonly float[,] _heights = new float[Cells, Cells];
         readonly Vector2 _offset;
 
-        /// <summary>Sea level; the terrain below it is the lake bed.</summary>
-        public float WaterLevel => 0f;
+        /// <summary>
+        /// Sea level; the terrain below it is the lake bed. Sits halfway between two terraces,
+        /// because terraces are multiples of Terrace and a shared plane would z-fight.
+        /// </summary>
+        public float WaterLevel => -Terrace * 0.5f;
 
         public WorldField(int seed)
         {
