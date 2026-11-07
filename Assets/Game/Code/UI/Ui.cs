@@ -113,6 +113,28 @@ namespace LongMemory
             return b;
         }
 
+        /// <summary>A single-line text field in the panel style.</summary>
+        public static InputField Input(Transform parent, string text, int fontSize, Action<string> onChanged)
+        {
+            var bg = Panel(parent, new Color(0.08f, 0.12f, 0.19f, 0.95f));
+            bg.name = "Input";
+            bg.raycastTarget = true;
+            var label = Label(bg.transform, "", fontSize, Palette.Text, TextAnchor.MiddleCenter);
+            label.rectTransform.Stretch(8f);
+            label.supportRichText = false;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var field = bg.gameObject.AddComponent<InputField>();
+            field.transition = Selectable.Transition.None;
+            field.textComponent = label;
+            field.characterLimit = 22;
+            field.lineType = InputField.LineType.SingleLine;
+            field.caretColor = Palette.Accent;
+            field.selectionColor = new Color(Palette.Accent.r, Palette.Accent.g, Palette.Accent.b, 0.3f);
+            field.text = text;
+            field.onValueChanged.AddListener(v => onChanged?.Invoke(v));
+            return field;
+        }
+
         /// <summary>Thin track with a coloured fill, in the manner of a gauge.</summary>
         public static RectTransform Bar(Transform parent, Color fill)
         {

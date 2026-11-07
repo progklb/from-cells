@@ -55,12 +55,12 @@ namespace LongMemory
             var c = new Column(panel.transform, 398f);
             c.Heading("GENOME EDITOR", 15, Palette.Accent);
             c.Heading(title, 34);
-            _biomassText = c.Row("Biomass available", "", Palette.Mint, 20);
+            _biomassText = c.Row(_lab.Pricing.WalletLabel, "", Palette.Mint, 20);
             c.Section("Genes");
             foreach (var kind in PartCatalog.All)
             {
                 PartKind k = kind;
-                var button = c.Button("", () => Select(k), 76f);
+                var button = c.Button("", () => Select(k), 68f);
                 var rt = button.transform;
                 var name = button.GetComponentInChildren<Text>();
                 name.alignment = TextAnchor.UpperLeft;
@@ -105,7 +105,7 @@ namespace LongMemory
             }
             c.Gap(112f);
 
-            c.Section($"Shape ({EvolutionLab.ReshapeCost} biomass each)");
+            c.Section($"Shape ({_lab.Pricing.ReshapeText})");
             c.Button("Elongate", () => _lab.Stretch(0.15f));
             c.Button("Shorten", () => _lab.Stretch(-0.15f));
             c.Button("Thicken", () => _lab.Fatten(0.1f));
@@ -118,6 +118,11 @@ namespace LongMemory
 
         void Select(PartKind kind)
         {
+            if (!_lab.IsKnown(kind))
+            {
+                Sfx.Play(Sound.Fail, 0.5f);
+                return;
+            }
             Selected = Selected == kind ? (PartKind?)null : kind;
             Refresh();
         }
@@ -140,11 +145,19 @@ namespace LongMemory
             foreach (var kind in PartCatalog.All)
             {
                 var info = PartCatalog.Info(kind);
-                bool afford = _lab.CanAfford(kind) && !_lab.IsFull;
                 var (border, name, cost) = _rows[kind];
+                if (!_lab.IsKnown(kind))
+                {
+                    // Undiscovered genes show only a clue, never their name or stats.
+                    border.color = new Color(Palette.Hairline.r, Palette.Hairline.g, Palette.Hairline.b, 0.45f);
+                    name.text = $"<color=#{Hex(Palette.Dim)}>Undiscovered</color>\n<size=15><color=#{Hex(Palette.Dim)}><i>{info.Clue}</i></color></size>";
+                    cost.text = "";
+                    continue;
+                }
+                bool afford = _lab.CanAfford(kind) && !_lab.IsFull;
                 border.color = Selected == kind ? Palette.Accent : Palette.Hairline;
                 name.text = $"<color=#{Hex(afford ? Palette.Text : Palette.Dim)}>{_naming(info)}</color>\n<size=15><color=#{Hex(Palette.Dim)}>{info.Blurb}</color></size>";
-                cost.text = info.Cost.ToString();
+                cost.text = _lab.Pricing.PriceText(kind);
                 cost.color = afford ? Palette.Mint : Palette.Rose;
             }
 
@@ -160,8 +173,8 @@ namespace LongMemory
             _heat.text = Whole(t.HeatGuard * 100f) + "%";
             _diet.text = t.EatsPlants && t.EatsMeat ? "omnivore" : t.EatsPlants ? "plants" : t.EatsMeat ? "meat" : "none";
             _diet.color = !t.EatsPlants && !t.EatsMeat ? Palette.Rose : Palette.Text;
-            _genes.text = $"{_lab.Genome.Parts.Count} / {Genome.MaxParts}";
-            _biomassText.text = _lab.Biomass.ToString();
+            _genes.text = $"{_lab.Genome.Parts.Count} / {_lab.Capacity}";
+            _biomassText.text = _lab.Pricing.WalletText;
         }
 
         static string Whole(float v) => Mathf.RoundToInt(v).ToString();

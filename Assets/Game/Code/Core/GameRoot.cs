@@ -9,7 +9,7 @@ namespace LongMemory
     /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
-        enum StageId { Title, Cell, Creature, Tribe, Epilogue }
+        enum StageId { Title, Genesis, Cell, Creature, Tribe, Epilogue }
 
         public static GameRoot Instance { get; private set; }
 
@@ -52,7 +52,7 @@ namespace LongMemory
         void NewSession(MusicBox music)
         {
             _ctx.Session = new GameSession(System.Environment.TickCount);
-            _ctx.Visuals = new ClimateVisuals(_ctx.Session.Climate);
+            _ctx.Visuals = new ClimateVisuals(_ctx.Session.Climate, _ctx.Session.Planet);
             _ctx.Visuals.SetSun(_sun);
             _ctx.Hud.Attach(_ctx.Session);
             music.Follow(_ctx.Session.Climate);
@@ -80,6 +80,7 @@ namespace LongMemory
             switch (id)
             {
                 case StageId.Title: _stage = go.AddComponent<TitleStage>(); break;
+                case StageId.Genesis: _stage = go.AddComponent<GenesisStage>(); break;
                 case StageId.Cell: _stage = go.AddComponent<CellStage>(); break;
                 case StageId.Creature: _stage = go.AddComponent<CreatureStage>(); break;
                 case StageId.Tribe: _stage = go.AddComponent<TribeStage>(); break;
@@ -107,7 +108,7 @@ namespace LongMemory
         string TurnAge(StageId next)
         {
             if (next == StageId.Creature || next == StageId.Tribe) return _ctx.Session.TurnOfTheAge();
-            return next == StageId.Cell ? "A warm, shallow pool. Nothing here has any reason to remember you yet." : "";
+            return next == StageId.Cell ? $"A warm, shallow pool on {_ctx.Session.Planet.Name}. Nothing here has any reason to remember you yet." : "";
         }
 
         static string CardTitle(StageId id)

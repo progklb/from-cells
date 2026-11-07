@@ -35,6 +35,8 @@ namespace LongMemory
             if (rng.NextDouble() < 0.6) g.Parts.Add(new PartGene(PartKind.Cilia, 0.8f));
             if (niche == Niche.Hunter) g.Parts.Add(new PartGene(PartKind.Spike, 0.3f, 0.2f));
             else if (rng.NextDouble() < 0.5) g.Parts.Add(new PartGene(PartKind.Shell, 0.6f, 0.7f));
+            // Hunters lunge; some grazers can bolt. Without jets a cell cannot dash at all.
+            if (niche == Niche.Hunter || rng.NextDouble() < 0.5) g.Parts.Add(new PartGene(PartKind.Jet, 0.85f, 0f, 1f, false));
             return g;
         }
     }

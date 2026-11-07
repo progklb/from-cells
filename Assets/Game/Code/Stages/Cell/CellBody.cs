@@ -220,6 +220,17 @@ namespace LongMemory
                     p.Wave(0.02f);
                     break;
                 }
+                case PartKind.Jet:
+                {
+                    // A muscular bladder with a nozzle; it glows faintly while charged.
+                    var (bladder, _) = Piece(root, Mesh2D.Gem(6), Color.Lerp(main, Palette.PaleStone, 0.35f));
+                    bladder.localPosition = new Vector3(0.06f, 0f, 0f);
+                    bladder.localScale = new Vector3(0.2f, 0.15f, 1f);
+                    var (nozzle, np) = Piece(root, CellPartMeshes.Nozzle(), Color.Lerp(accent, Color.white, 0.2f));
+                    nozzle.localPosition = new Vector3(0.18f, 0f, -0.01f);
+                    _glowers.Add((np, Palette.Accent * 0.6f));
+                    break;
+                }
                 case PartKind.Lure:
                 {
                     Piece(root, CellPartMeshes.Taper("stalk", 0.5f, 0.022f, 0.012f), main);

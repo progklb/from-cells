@@ -290,6 +290,13 @@ namespace LongMemory
                     }
                     break;
                 }
+                case PartKind.Jet:
+                {
+                    Piece(holder, Mesh3D.Ball(), Color.Lerp(main, Palette.PaleStone, 0.35f), new Vector3(0f, 0.05f, 0f), new Vector3(0.2f, 0.14f, 0.2f));
+                    var (_, p) = Piece(holder, Mesh3D.Cone(), Color.Lerp(accent, Palette.PaleStone, 0.3f), new Vector3(0f, 0.1f, 0f), new Vector3(0.16f, 0.22f, 0.16f));
+                    _glowers.Add((p, Palette.Accent * 0.5f));
+                    break;
+                }
                 case PartKind.Lure:
                 {
                     Piece(holder, Mesh3D.Limb(), main, Vector3.zero, new Vector3(0.09f, 0.7f, 0.09f));

@@ -13,6 +13,40 @@ namespace LongMemory
         /// <summary>Your past forms, kept for the fossil record and the ending.</summary>
         public readonly List<Genome> Forms = new List<Genome>();
 
+        readonly HashSet<PartKind> _known = new HashSet<PartKind>(PartCatalog.Innate);
+
+        /// <summary>Raised the first time the line learns that a part is possible.</summary>
+        public event System.Action<PartKind> Discovered;
+
+        public IReadOnlyCollection<PartKind> Known => _known;
+        public bool Knows(PartKind kind) => _known.Contains(kind);
+        public bool KnowsEverything => _known.Count == PartCatalog.All.Length;
+
+        /// <summary>Learns a part. Returns false if it was already known.</summary>
+        public bool Discover(PartKind kind)
+        {
+            if (!_known.Add(kind)) return false;
+            Discovered?.Invoke(kind);
+            return true;
+        }
+
+        /// <summary>Learns one unknown part at random, or returns null when nothing is left to find.</summary>
+        public PartKind? DiscoverAny(System.Random rng, System.Func<PartKind, bool> allowed = null)
+        {
+            var options = new List<PartKind>();
+            foreach (var k in PartCatalog.All) if (!_known.Contains(k) && (allowed == null || allowed(k))) options.Add(k);
+            if (options.Count == 0) return null;
+            var pick = options[rng.Next(options.Count)];
+            Discover(pick);
+            return pick;
+        }
+
+        /// <summary>Leaving the water, the line has seen enough of the world to try anything.</summary>
+        public void LearnEverything()
+        {
+            foreach (var k in PartCatalog.All) _known.Add(k);
+        }
+
         public Instinct Instinct
         {
             get

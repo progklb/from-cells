@@ -1,0 +1,77 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace LongMemory
+{
+    /// <summary>Cinema bars with a caption line. Used whenever the game takes the camera away from the player.</summary>
+    public sealed class Letterbox : MonoBehaviour
+    {
+        const float BarHeight = 110f;
+
+        RectTransform _top, _bottom;
+        Text _caption;
+        Spring _open;
+        float _target, _captionAlpha, _captionTarget;
+
+        public static Letterbox Create(RectTransform root)
+        {
+            var rt = Ui.Rect("Letterbox", root).Stretch();
+            var l = rt.gameObject.AddComponent<Letterbox>();
+            l.Build(rt);
+            return l;
+        }
+
+        void Build(RectTransform rt)
+        {
+            _top = Bar(rt, new Vector2(0.5f, 1f));
+            _bottom = Bar(rt, new Vector2(0.5f, 0f));
+            _caption = Ui.Label(rt, "", 26, Palette.Text, TextAnchor.MiddleCenter);
+            _caption.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(1500f, 56f));
+            Apply();
+        }
+
+        static RectTransform Bar(RectTransform parent, Vector2 anchor)
+        {
+            var img = Ui.Image(parent, Palette.Void, null, "Bar");
+            img.raycastTarget = true;
+            var r = img.rectTransform;
+            r.anchorMin = new Vector2(0f, anchor.y);
+            r.anchorMax = new Vector2(1f, anchor.y);
+            r.pivot = anchor;
+            r.sizeDelta = new Vector2(0f, BarHeight);
+            return r;
+        }
+
+        public void Open() => _target = 1f;
+        public void Close()
+        {
+            _target = 0f;
+            _captionTarget = 0f;
+        }
+
+        public bool Closed => _target < 0.5f && _open.Value < 0.02f;
+
+        public void Caption(string text)
+        {
+            _caption.text = text;
+            _captionAlpha = 0f;
+            _captionTarget = 1f;
+        }
+
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            _open.Update(_target, 60f, 14f, dt);
+            _captionAlpha = Mathf.MoveTowards(_captionAlpha, _captionTarget, dt * 2f);
+            Apply();
+        }
+
+        void Apply()
+        {
+            float v = Mathf.Clamp01(_open.Value);
+            _top.anchoredPosition = new Vector2(0f, (1f - v) * BarHeight);
+            _bottom.anchoredPosition = new Vector2(0f, -(1f - v) * BarHeight);
+            _caption.color = new Color(Palette.Text.r, Palette.Text.g, Palette.Text.b, _captionAlpha * v);
+        }
+    }
+}

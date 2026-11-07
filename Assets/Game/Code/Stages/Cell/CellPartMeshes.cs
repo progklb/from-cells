@@ -20,6 +20,9 @@ namespace LongMemory
 
         public static Mesh FilterMouth() => Shape("filter", new[] { new Vector2(-0.06f, 0.34f), new Vector2(0.14f, 0.26f), new Vector2(0.2f, 0f), new Vector2(0.14f, -0.26f), new Vector2(-0.06f, -0.34f) }, new Vector2(0.02f, 0f));
 
+        /// <summary>A short flared funnel, wide end outward.</summary>
+        public static Mesh Nozzle() => Shape("nozzle", new[] { new Vector2(0f, 0.06f), new Vector2(0.2f, 0.12f), new Vector2(0.2f, -0.12f), new Vector2(0f, -0.06f) }, new Vector2(0.08f, 0f));
+
         public static Mesh Plate() => Shape("plate", new[] { new Vector2(-0.08f, 0.42f), new Vector2(0.1f, 0.34f), new Vector2(0.16f, 0f), new Vector2(0.1f, -0.34f), new Vector2(-0.08f, -0.42f) }, new Vector2(0.02f, 0f));
 
         /// <summary>A comb of fine hairs, for cilia and insulation.</summary>

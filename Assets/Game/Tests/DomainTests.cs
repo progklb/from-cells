@@ -244,3 +244,183 @@ namespace LongMemory.Tests
         }
     }
 }
+
+namespace LongMemory.Tests
+{
+    public class NutrientTests
+    {
+        [Test]
+        public void PoolPartsChargeTheirOwnNutrientsAndRefundHalf()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(10, 0, 4) };
+            s.Lineage.Discover(PartKind.Jaw);
+            var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            Assert.AreEqual(new NutrientBag(5, 0, 2), s.Nutrients);
+            lab.RemoveAt(s.Player.Parts.Count - 1);
+            Assert.AreEqual(new NutrientBag(7, 0, 3), s.Nutrients);
+        }
+
+        [Test]
+        public void SugarAloneCannotBuildMineralParts()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(99) };
+            s.Lineage.LearnEverything();
+            var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
+            Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Shell, 0.5f)));
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Cilia, 0.5f)));
+        }
+
+        [Test]
+        public void UndiscoveredPartsCannotBeBuilt()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(50, 50, 50, 50) };
+            var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
+            Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Eyespot, 0.3f)));
+            s.Lineage.Discover(PartKind.Eyespot);
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Eyespot, 0.3f)));
+        }
+
+        [Test]
+        public void CapacityLimitsGenesBelowTheGlobalCap()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(99) };
+            var lab = new EvolutionLab(s, new NutrientPricing(s), capacity: 4, knows: s.Lineage.Knows);
+            while (lab.TryAdd(new PartGene(PartKind.Flagellum, 1f))) { }
+            Assert.AreEqual(4, s.Player.Parts.Count);
+        }
+
+        [Test]
+        public void EveryPartHasAPoolPriceAndAClue()
+        {
+            foreach (var k in PartCatalog.All)
+            {
+                var info = PartCatalog.Info(k);
+                Assert.Greater(info.PoolCost.Total, 0, k.ToString());
+                Assert.IsFalse(string.IsNullOrEmpty(info.Clue), k.ToString());
+            }
+        }
+
+        [Test]
+        public void LeftoverNutrientsBecomeBiomassOnLand()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(6, 4) };
+            s.TurnOfTheAge();
+            Assert.AreEqual(5, s.Biomass);
+            Assert.IsTrue(s.Nutrients.IsEmpty);
+            Assert.IsTrue(s.Lineage.KnowsEverything);
+        }
+    }
+
+    public class DiscoveryTests
+    {
+        [Test]
+        public void ALineStartsKnowingOnlyItsInnateParts()
+        {
+            var l = new Lineage();
+            Assert.IsTrue(l.Knows(PartKind.Filter));
+            Assert.IsTrue(l.Knows(PartKind.Flagellum));
+            Assert.IsFalse(l.Knows(PartKind.Jet));
+            Assert.IsFalse(l.KnowsEverything);
+        }
+
+        [Test]
+        public void DiscoveringTwiceRaisesOnce()
+        {
+            var l = new Lineage();
+            int raised = 0;
+            l.Discovered += _ => raised++;
+            Assert.IsTrue(l.Discover(PartKind.Shell));
+            Assert.IsFalse(l.Discover(PartKind.Shell));
+            Assert.AreEqual(1, raised);
+        }
+
+        [Test]
+        public void RandomDiscoveryRunsOutCleanly()
+        {
+            var l = new Lineage();
+            var rng = new System.Random(4);
+            int found = 0;
+            while (l.DiscoverAny(rng).HasValue) found++;
+            Assert.AreEqual(PartCatalog.All.Length - PartCatalog.Innate.Length, found);
+            Assert.IsTrue(l.KnowsEverything);
+        }
+
+        [Test]
+        public void WildHuntersAlwaysHaveJets()
+        {
+            var g = GenomeFactory.CreateWild(new System.Random(3), Niche.Hunter, "Test");
+            Assert.IsTrue(g.ComputeTraits().CanDash);
+            Assert.IsFalse(GenomeFactory.CreatePlayerStart().ComputeTraits().CanDash);
+        }
+    }
+
+    public class GrowthTests
+    {
+        [Test]
+        public void GrowthCarriesOverIntoTheNextTier()
+        {
+            var g = new PoolGrowth();
+            int grew = -1;
+            g.Grew += i => grew = i;
+            g.Add(PoolGrowth.Tiers[0].Need + 5);
+            Assert.AreEqual(1, g.Index);
+            Assert.AreEqual(1, grew);
+            Assert.AreEqual(5f, g.Progress, 0.001f);
+        }
+
+        [Test]
+        public void TheFinalTierMaturesOnceAndStops()
+        {
+            var g = new PoolGrowth();
+            int matured = 0;
+            g.Matured += () => matured++;
+            g.Add(10000);
+            g.Add(10000);
+            Assert.IsTrue(g.IsFinal);
+            Assert.IsTrue(g.IsMature);
+            Assert.AreEqual(1, matured);
+        }
+
+        [Test]
+        public void TiersGetBiggerRoomierAndHungrier()
+        {
+            for (int i = 1; i < PoolGrowth.Tiers.Length; i++)
+            {
+                Assert.Greater(PoolGrowth.Tiers[i].Scale, PoolGrowth.Tiers[i - 1].Scale);
+                Assert.Greater(PoolGrowth.Tiers[i].Capacity, PoolGrowth.Tiers[i - 1].Capacity);
+                Assert.Greater(PoolGrowth.Tiers[i].Need, PoolGrowth.Tiers[i - 1].Need);
+            }
+            Assert.LessOrEqual(PoolGrowth.Tiers[PoolGrowth.Tiers.Length - 1].Capacity, Genome.MaxParts);
+        }
+
+        [Test]
+        public void DeathNeverCostsATier()
+        {
+            var g = new PoolGrowth();
+            g.Add(PoolGrowth.Tiers[0].Need + 10);
+            g.Setback(0.3f);
+            Assert.AreEqual(1, g.Index);
+            Assert.AreEqual(7f, g.Progress, 0.001f);
+        }
+    }
+
+    public class PlanetTests
+    {
+        [Test]
+        public void PlanetsGetNamesAndRerollsChangeThem()
+        {
+            var rng = new System.Random(9);
+            var p = PlanetIdentity.Generate(rng);
+            Assert.IsFalse(string.IsNullOrEmpty(p.Name));
+            var names = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < 20; i++)
+            {
+                p.Reroll(rng);
+                names.Add(p.Name);
+                Assert.That(p.Hue, Is.InRange(0f, 1f));
+            }
+            Assert.Greater(names.Count, 10);
+        }
+    }
+}

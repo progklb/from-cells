@@ -27,6 +27,19 @@ namespace LongMemory
         public static readonly Color Lake = new Color(0.3f, 0.55f, 0.72f);
         public static readonly Color PlantFood = new Color(0.56f, 0.76f, 0.38f);
         public static readonly Color MeatFood = new Color(0.82f, 0.38f, 0.36f);
+        public static readonly Color MineralFood = new Color(0.72f, 0.84f, 0.92f);
+        public static readonly Color LumenFood = new Color(0.72f, 0.56f, 1f);
+
+        public static Color ForNutrient(Nutrient n)
+        {
+            switch (n)
+            {
+                case Nutrient.Sugar: return PlantFood;
+                case Nutrient.Protein: return MeatFood;
+                case Nutrient.Mineral: return MineralFood;
+                default: return LumenFood;
+            }
+        }
 
         /// <summary>Colours the player can give their lineage.</summary>
         public static readonly Color[] Paints =

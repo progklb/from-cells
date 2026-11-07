@@ -23,7 +23,7 @@ namespace LongMemory
                 float x = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
                 float y = (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1f : 0f);
                 i.Move = new Vector2(x, y);
-                i.Dash = kb.spaceKey.wasPressedThisFrame;
+                i.Dash = kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame;
             }
 
             var mouse = Mouse.current;
@@ -78,7 +78,7 @@ namespace LongMemory
                 Vector2 to = _target.Position - p;
                 i.Move = to.normalized;
                 i.Look = i.Move;
-                i.Dash = to.magnitude < 5f && Random.value < dt * 0.5f;
+                i.Dash = to.magnitude < 5f * world.Scale && Random.value < dt * 0.5f;
             }
             else if (_forage != null)
             {
@@ -101,14 +101,14 @@ namespace LongMemory
             if (self.Species.IsAlly && _target == null && world.Player != null)
             {
                 Vector2 toPlayer = world.Player.Position - p;
-                if (toPlayer.magnitude > 5f) i.Move = toPlayer.normalized;
+                if (toPlayer.magnitude > 5f * world.Scale) i.Move = toPlayer.normalized;
             }
             return i;
         }
 
         void Scan(Organism self, PoolWorld world)
         {
-            float sight = BaseSight * self.Traits.Sight;
+            float sight = BaseSight * self.Traits.Sight * world.Scale;
             bool armed = self.Traits.Bite > 0f || self.Traits.Thorns > 0f;
             _fleeing = false;
             _target = null;
@@ -157,7 +157,78 @@ namespace LongMemory
                 }
             }
 
+            // Everyone gives the stinging bells a wide berth.
+            var jelly = world.NearestJelly(self.Position, sight * 0.45f);
+            if (jelly != null && _target == null)
+            {
+                _fleeing = true;
+                _threat = jelly.Position;
+            }
+
             _forage = _target == null && !_fleeing ? world.NearestFood(self, sight * 0.8f) : null;
+        }
+    }
+}
+
+namespace LongMemory
+{
+    /// <summary>For cutscenes: a cell that does nothing at all.</summary>
+    public sealed class StillBrain : ICellBrain
+    {
+        public CellIntent Think(Organism self, PoolWorld world, float dt) => new CellIntent { Look = self.Forward };
+    }
+
+    /// <summary>A scripted predator: chases one prey, then eats what it leaves.</summary>
+    public sealed class StalkerBrain : ICellBrain
+    {
+        readonly Organism _prey;
+
+        public StalkerBrain(Organism prey) => _prey = prey;
+
+        public CellIntent Think(Organism self, PoolWorld world, float dt)
+        {
+            var i = new CellIntent();
+            if (_prey != null)
+            {
+                Vector2 to = _prey.Position - self.Position;
+                i.Move = to.normalized;
+                i.Look = i.Move;
+                i.Dash = to.magnitude < 6f * world.Scale && Random.value < dt * 1.5f;
+                return i;
+            }
+            var food = world.NearestFood(self, 14f * world.Scale);
+            if (food != null) i.Move = (food.Position - self.Position).normalized * 0.6f;
+            i.Look = i.Move.sqrMagnitude > 0.01f ? i.Move : self.Forward;
+            return i;
+        }
+    }
+
+    /// <summary>A scripted grazer: drifts, and bolts too late when the predator closes in.</summary>
+    public sealed class GrazingPreyBrain : ICellBrain
+    {
+        readonly Organism _hunter;
+        Vector2 _wander;
+        float _turn;
+
+        public GrazingPreyBrain(Organism hunter) => _hunter = hunter;
+
+        public CellIntent Think(Organism self, PoolWorld world, float dt)
+        {
+            var i = new CellIntent();
+            _turn -= dt;
+            if (_turn <= 0f)
+            {
+                _turn = Random.Range(1f, 2f);
+                _wander = Random.insideUnitCircle.normalized * 0.35f;
+            }
+            i.Move = _wander;
+            if (_hunter != null)
+            {
+                Vector2 away = self.Position - _hunter.Position;
+                if (away.magnitude < 7f * world.Scale) i.Move = away.normalized * 0.55f;
+            }
+            i.Look = i.Move.sqrMagnitude > 0.001f ? i.Move.normalized : self.Forward;
+            return i;
         }
     }
 }

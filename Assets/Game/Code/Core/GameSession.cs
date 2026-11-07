@@ -10,15 +10,21 @@ namespace LongMemory
         public readonly Lineage Lineage = new Lineage();
         public readonly SpeciesRegistry Species;
         public readonly PlanetClimate Climate;
+        public readonly PlanetIdentity Planet;
         public Genome Player = GenomeFactory.CreatePlayerStart();
         public int Biomass;
+        /// <summary>The pool's currency. Parts there are built from particular nutrients.</summary>
+        public NutrientBag Nutrients;
         /// <summary>The surface seed and landing site; the tribal stage returns to the same place.</summary>
         public int WorldSeed;
         public Vector3 Homeland;
+        /// <summary>Whether the pool teaches as it goes. Set on the title screen.</summary>
+        public bool Guidance = true;
 
         public GameSession(int seed)
         {
             Rng = new System.Random(seed);
+            Planet = PlanetIdentity.Generate(new System.Random(seed ^ 0x5f3759df));
             Climate = new PlanetClimate(Rng);
             Species = new SpeciesRegistry(Chronicle);
             Species.Seed(Rng);
@@ -31,6 +37,13 @@ namespace LongMemory
         public string TurnOfTheAge()
         {
             Lineage.Forms.Add(Player.Clone());
+            Lineage.LearnEverything();
+            // Whatever the pool's nutrients didn't become, the land receives as biomass.
+            if (!Nutrients.IsEmpty)
+            {
+                Biomass += Nutrients.Total / 2;
+                Nutrients = default;
+            }
             string change = Metamorphosis.Apply(Player, Lineage.Instinct);
             Metamorphosis.EnsureMouth(Player);
             Species.EvolveAll(Rng, Climate.LastHarsh);
