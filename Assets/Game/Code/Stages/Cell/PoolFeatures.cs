@@ -94,9 +94,30 @@ namespace LongMemory
     {
         protected readonly List<(Vector2 c, float r)> Blockers = new List<(Vector2, float)>();
 
+        Vector2 _boundCenter;
+        float _boundRadius = -1f;
+        int _boundCount;
+
+        /// <summary>A circle around all the blockers, for a cheap first rejection.</summary>
+        bool Near(Vector2 p, float pad)
+        {
+            if (_boundCount != Blockers.Count)
+            {
+                _boundCount = Blockers.Count;
+                _boundCenter = Vector2.zero;
+                foreach (var (c, _) in Blockers) _boundCenter += c;
+                if (Blockers.Count > 0) _boundCenter /= Blockers.Count;
+                _boundRadius = 0f;
+                foreach (var (c, r) in Blockers) _boundRadius = Mathf.Max(_boundRadius, (c - _boundCenter).magnitude + r);
+            }
+            float reach = _boundRadius + pad;
+            return (p - _boundCenter).sqrMagnitude < reach * reach;
+        }
+
         public bool Resolve(ref Vector2 center, float radius, out Vector2 normal)
         {
             normal = Vector2.zero;
+            if (!Near(center, radius)) return false;
             bool hit = false;
             foreach (var (c, r) in Blockers)
             {
@@ -114,6 +135,7 @@ namespace LongMemory
 
         public bool Contains(Vector2 p, float pad)
         {
+            if (!Near(p, pad)) return false;
             foreach (var (c, r) in Blockers)
                 if ((p - c).sqrMagnitude < (r + pad) * (r + pad)) return true;
             return false;
@@ -252,7 +274,7 @@ namespace LongMemory
             {
                 float length = Range(4f, 9f) * Scale;
                 float angle = baseAngle + Range(-50f, 50f);
-                var (_, p) = Piece("Frond", FrondMesh(), Color.Lerp(kelp, Palette.Sage, Range(0f, 0.4f)), Vector2.zero, 0.01f * i, new Vector3(length, Scale * Range(0.8f, 1.2f), 1f), angle);
+                var (_, p) = Piece("Frond", FrondMesh(), Color.Lerp(kelp, Palette.Sage, Range(0f, 0.4f)), Vector2.zero, 0.01f * i, new Vector3(length, Scale * Range(2.6f, 3.4f), 1f), angle);
                 p.Wave(0.08f);
                 float rad = angle * Mathf.Deg2Rad;
                 _tips.Add(new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * length * 0.85f);

@@ -14,7 +14,7 @@ namespace LongMemory
     public sealed class PoolTerrain
     {
         const float ChunkSize = 32f;
-        const int Reach = 2;
+
 
         readonly PoolWorld _world;
         readonly int _seed;
@@ -39,27 +39,32 @@ namespace LongMemory
         public void Update(Vector2 center, Vector2 view, int tier, float scale, bool allowOnScreen)
         {
             float size = ChunkSize * scale;
+            // Generate within a ring a little wider than the view; keep until a bit beyond that,
+            // so chunks at the edge don't flicker in and out.
+            float reach = view.magnitude + size * 0.9f;
+            float keep = reach + size * 0.9f;
+            int span = Mathf.CeilToInt(reach / size) + 1;
             int cx = Mathf.FloorToInt(center.x / size), cy = Mathf.FloorToInt(center.y / size);
-            for (int y = cy - Reach; y <= cy + Reach; y++)
-            for (int x = cx - Reach; x <= cx + Reach; x++)
+            var visible = new Rect(center - view, view * 2f);
+            for (int y = cy - span; y <= cy + span; y++)
+            for (int x = cx - span; x <= cx + span; x++)
             {
                 var key = (tier, x, y);
                 if (_chunks.ContainsKey(key)) continue;
                 var rect = new Rect(x * size, y * size, size, size);
-                var visible = new Rect(center - view, view * 2f);
+                if ((rect.center - center).magnitude > reach) continue;
                 if (!allowOnScreen && rect.Overlaps(visible)) continue;
                 _chunks[key] = Generate(key, rect, tier, scale);
             }
 
             // Drop chunks well outside the view, whatever tier made them.
-            float keep = Mathf.Max(view.x, view.y) + size * (Reach + 0.5f);
             _drop.Clear();
             foreach (var kv in _chunks)
             {
                 var (t, x, y) = kv.Key;
                 float s = ChunkSize * PoolGrowth.Tiers[t].Scale;
                 Vector2 c = new Vector2((x + 0.5f) * s, (y + 0.5f) * s);
-                if ((c - center).magnitude > keep + s) _drop.Add(kv.Key);
+                if ((c - center).magnitude > Mathf.Max(keep, view.magnitude + s * 1.8f)) _drop.Add(kv.Key);
             }
             foreach (var key in _drop)
             {

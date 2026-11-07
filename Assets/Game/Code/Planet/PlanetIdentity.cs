@@ -42,7 +42,7 @@ namespace LongMemory
 
         /// <summary>The planet as seen from space: ocean and land tones.</summary>
         public Color Ocean => Color.HSVToRGB(Mathf.Repeat(Hue + 0.02f, 1f), 0.55f, 0.55f);
-        public Color Land => Color.HSVToRGB(Mathf.Repeat(Hue + 0.5f, 1f), 0.25f, 0.6f);
+        public Color Land => Color.Lerp(new Color(0.55f, 0.48f, 0.38f), Color.HSVToRGB(Hue, 0.3f, 0.5f), 0.25f);
 
         static float BiomeHue(PoolBiome b)
         {

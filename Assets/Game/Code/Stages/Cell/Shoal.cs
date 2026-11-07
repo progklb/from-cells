@@ -24,7 +24,7 @@ namespace LongMemory
         protected override void Build()
         {
             int n = Rng.Next(6, 12);
-            _size = 0.9f * Scale;
+            _size = 1.3f * Scale;
             Color body = Planet(World, new Color(0.62f, 0.7f, 0.78f), 0.2f);
             for (int i = 0; i < n; i++)
             {

@@ -32,10 +32,10 @@ namespace LongMemory
     {
         public static readonly PoolTier[] Tiers =
         {
-            new PoolTier("I", "The film", 1f, 22, 4, "A thin film of life on warm water."),
-            new PoolTier("II", "The shallows", 1.6f, 34, 6, "The shallows. Larger cells, plant life, the first currents."),
-            new PoolTier("III", "The kelp", 2.5f, 46, 9, "The kelp. Drifting bells sting whatever brushes them."),
-            new PoolTier("IV", "The deep", 3.6f, 58, 12, "The deep. Heat rises from vents, and very large things move past."),
+            new PoolTier("I", "The film", 1f, 24, 4, "A thin film of life on warm water."),
+            new PoolTier("II", "The shallows", 1.6f, 38, 6, "The shallows. Larger cells, plant life, the first currents."),
+            new PoolTier("III", "The kelp", 2.5f, 52, 9, "The kelp. Drifting bells sting whatever brushes them."),
+            new PoolTier("IV", "The deep", 3.6f, 66, 12, "The deep. Heat rises from vents, and very large things move past."),
         };
 
         public int Index { get; private set; }

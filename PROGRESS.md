@@ -142,3 +142,63 @@ Still to look at: food now comes in at about 1.9 per second with four kin, so it
 spears burn a camp in a fraction of the time flutes take to win one. I want your read on that before I
 retune it. My test camps were all wary grazers, so grudges and raids against the new idle behaviour remain
 unobserved.
+
+### The pool, rebuilt
+
+You asked for the pool to borrow the shape of Spore's cell stage. I took the beats (an impact that seeds
+life, growing through the pool, lessons that arrive one at a time) and kept the mechanics our own.
+
+- **The world has a name.** The title screen rolls a planet with a name, a colour cast and a pool
+  character (basalt, glacial, kelp or vent), shown as a small faceted globe. You can type your own name or
+  roll another. The cast tints the water and the sky later on, and the character weights the layout.
+- **The intro is a new stage, Genesis.** An object crosses the sun, strikes the planet and the camera
+  follows the debris down. The pool then opens with fragments sinking into the water and the first cell
+  breaking out of the last one. The planet is a camera-facing disc shaded per facet as if it were a
+  sphere. It turned out to be the cheapest way to get a lit, turning globe in this art style.
+- **Nutrients instead of one currency.** Sugar, protein, minerals and lumen. Each part has its own
+  recipe, so a grazer who never hunts can't build spines, and a cell that never cracks ice or visits a
+  vent will be short of minerals. This is the build-crafting you described.
+- **Parts are discovered, not listed.** Spore's tokens felt too explicit to you, so each part has a cause
+  in the world instead. The first wound teaches jets, a spine wound teaches spines, minerals teach
+  carapace, lumen teaches the ocellus, enduring frost teaches insulation and a friendship teaches the
+  photophore. Eating another species' remains can teach you one of its parts. The random element is
+  the ancestral husks: empty membranes of an older line that reveal a part when touched. The editor
+  shows a clue for each undiscovered gene.
+- **Growth is the level-up.** Four size tiers. Each one triggers a hit-stop, rings and a banner, and the
+  world scale springs up with a slight overshoot. Speeds, ranges, food and new life all scale, so you
+  never feel slower. A bigger body has room for more genes, which gives you the points to spend.
+  Earlier formations stay at their old size, so the world visibly falls away beneath you.
+- **The first growth unlocks evolution with a cutscene.** The bars close, the camera drifts to a larger
+  hunter catching a grazer, and three captions make the point. Until then the editor is locked and
+  discoveries are quietly saved, then announced together.
+- **Field notes** teach one idea at a time and reveal the HUD piece by piece. The situational ones (vent,
+  stinging bells, ice, husks, currents) wait until the thing is actually on screen. They can be turned
+  off on the title screen, which also unlocks everything from the start.
+- **Layout and hazards** are generated per chunk around the camera: rocks and ice spires (solid; a dash
+  cracks minerals loose), kelp and algae (they grow sugar), thermal vents (they scald but shed minerals),
+  currents and eddies (they carry everything), plankton swarms, stinging jellies and schools of finlets.
+  Chunks never appear on screen.
+- **Depth** comes from layering: faint light shafts that fade as you go deeper, very large silhouettes
+  passing far below with parallax (cells, then jellies, then fish, then something much longer), lens
+  haze in front, and bubbles of fixed size that look smaller as you grow.
+- **Jets** are a part now, and dashing needs them. Shift fires them, and a dash is a ram: spines and
+  jaws hit 1.6 times harder for a moment, and ice shatters.
+
+What testing caught: the witness scene's hunter killed me within seconds of the scene ending; the
+tier-four pool fell to 45 fps because old chunks were never dropped and every obstacle was tested
+against every food item; jellies and plankton spawned in far chunks were culled the same frame; the
+first impact flash covered the whole screen. All fixed and re-checked.
+
+Honest caveats:
+
+- **Not played by hand end to end.** I drove it with real queued input for the title, Enter, the
+  skips, Tab, clicking a gene onto the membrane, Commit and a Shift dash. To reach the later tiers I
+  added growth from a script and gave myself invulnerability, so the pacing of a real run is unmeasured.
+- **Balance is a first guess.** Growth needs 24, 38, 52 and 66 points; sugar is worth 1, protein 3. Wild
+  hunters are as aggressive as before and now also scale with you. Early deaths were common in my blind
+  swims, so tier one may want gentler hunters.
+- **No true refraction.** The "distortion" is the existing lens-distortion and aberration pulses on big
+  moments, plus moving water drawn as streaks. A real refraction pass would need the camera's colour
+  texture and a grab of transparent objects, which this renderer setup doesn't provide cheaply.
+- **Finlets and jellies are pool-only.** They aren't species with a memory, so they won't follow you to
+  land the way the five named lineages do.

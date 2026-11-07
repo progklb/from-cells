@@ -455,9 +455,11 @@ namespace LongMemory
             var gift = NutrientBag.All[Random.Range(0, NutrientBag.All.Length)];
             Gain(gift, 3, husk.transform.position);
             Ctx.Hud.Log(learned.HasValue
-                ? $"Ancestral husk. It once carried a {PartCatalog.Info(learned.Value).CellName}."
+                ? $"Ancestral husk. It once carried {WithArticle(PartCatalog.Info(learned.Value).CellName)}."
                 : "Ancestral husk. Nothing in it your line doesn't already know.");
         }
+
+        static string WithArticle(string noun) => ("AEIOU".IndexOf(char.ToUpperInvariant(noun[0])) >= 0 ? "an " : "a ") + noun;
 
         void OnDiscovered(PartKind kind)
         {
