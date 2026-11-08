@@ -345,3 +345,21 @@ record plays without errors.
 
 Still in code, and next in line for assets: the gene catalogue (costs and trait modifiers), the shore's
 and the fire's balance numbers, nutrient growth worths, and the synth's sound recipes.
+
+### The rest of the numbers, and sounds you can read
+
+- **Gene catalogue and balance in assets.** `GeneCatalog` now holds every gene (prices, names, blurbs,
+  clues, trait effects, pairing) and the land editor's body-shape rules. New `ShoreSettings`,
+  `FireSettings` and `SpeciesSettings`, plus additions to `PoolSettings` (growth and healing per
+  nutrient, swimming, bending, wild cells, hazards, discovery thresholds, the hunter scene) and
+  `InterfaceSettings` (note pacing, transitions, the standing meter), cover the game's balance. Every
+  field has a tooltip. All 113 migrated numbers were checked against the constants they replaced.
+  What stays in code is structure rather than balance: mesh resolutions, world-grid geometry, the
+  genesis animation's timeline, and layout sizes.
+- **Sound recipes.** Each sound used to be a line of synth maths. It is now a `SynthRecipe` (in Core):
+  layers of a waveform at a pitch that slides, accelerates or steps through notes, shaped by a hold,
+  pluck or swell envelope, with optional fade, vibrato, warble and flutter. The `SoundBank` asset holds
+  the twenty effects and the music (bell, drone, scale, each mood's key and tempo). Every sound was
+  rendered both ways and matches sample for sample. In play mode, editing a recipe plays it at once.
+- **Devlog chapter 19** maps the game's systems: what drives what, from the run of chapters through the
+  shared memory down to Core.

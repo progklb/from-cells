@@ -87,8 +87,13 @@ play mode**. Play-mode edits to an asset are not undone when play stops; that is
 | `UiTheme` (Core) | Fonts, interface colours, type sizes (with a global font scale), hold-to-continue timings, hover and letterbox. |
 | `GamePalette` | Every game colour: light, matter, food, lineage pigments, pool water and land by mood. |
 | `PlanetSettings` | Planet name parts, the list of pool biomes, hue jitter, climate timings and lean chance. |
-| `PoolSettings` | The size tiers (scale, growth needed, gene room, formation odds), vitals, wild life, peace signal, camera. |
-| `InterfaceSettings` | Event log length, banner time, pause easing. |
+| `PoolSettings` | The size tiers (scale, growth needed, gene room, formation odds), vitals, growth and healing per nutrient, swimming and dashing, bending, wild cells, hazards, discovery thresholds, the hunter scene, camera. |
+| `GeneCatalog` | Every gene: prices in the pool and on land, names, blurbs, clues, trait effects; the innate genes; body-shape limits and reshape cost. |
+| `ShoreSettings` | Awakening goal, vitals, population, companions and calls, moving and fighting on land, food and fossils. |
+| `FireSettings` | The starting tribe, costs, gathering, rivals, fighting, serenades, the camp and its fire. |
+| `SpeciesSettings` | Attitude thresholds and what a kill does to a species. |
+| `SoundBank` | Every sound effect as a synth recipe (layers of waveform, pitch, envelope, wobble), and the music: bell, drone, scale, and each mood's key and tempo. In play mode, editing a recipe plays it. |
+| `InterfaceSettings` | Event log length, banner time, standing meter, field note pacing, chapter transitions, pause easing. |
 
 **To add a world:** *Create > From Cells > Pool Biome*, fill it in (blurb, colours, feeding, life,
 hazards, climate lean, terrain rules), and add it to `PlanetSettings.Biomes`. No code is needed. Terrain
