@@ -250,4 +250,4 @@ rushed rather than read.
   collisions with cells or rocks bend it where they land (and nudge its heading). The membrane, parts
   and part tips follow the bend, so spines and jaws hit where they appear to be. Long bodies are supple
   and turn a little more slowly; round cells barely bend. The editor preview stays rigid so parts land
-  where you click. Not yet on land: the shore's creatures already have jointed spines.
+  where you click. This is pool-only; the shore's creatures use their own rig.
