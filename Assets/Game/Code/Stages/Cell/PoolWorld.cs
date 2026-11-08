@@ -102,13 +102,28 @@ namespace LongMemory
 
         // ---- Queries ---------------------------------------------------------------------
 
+
+        /// <summary>Whether a thermal vent warms this spot enough to thaw ice.</summary>
+        public bool IsWarm(Vector2 at)
+        {
+            foreach (var f in _features)
+                if (f is ThermalVent v && (at - (Vector2)v.transform.position).sqrMagnitude < v.Radius * v.Radius * 2.5f) return true;
+            return false;
+        }
+
+        /// <summary>A dash cracks the ice off any food it passes close to.</summary>
+        public void CrackIce(Vector2 at, float radius)
+        {
+            foreach (var f in _foods)
+                if (f.Frozen && (f.Position - at).sqrMagnitude < radius * radius) f.Thaw(this);
+        }
         public Food NearestFood(Organism o, float range)
         {
             Food best = null;
             float bestD = range * range;
             foreach (var f in _foods)
             {
-                if (!Food.CanBeEatenBy(f.Kind, o.Traits)) continue;
+                if (!CanEat(o, f)) continue;
                 float d = (f.Position - o.Position).sqrMagnitude;
                 if (d < bestD)
                 {
@@ -248,7 +263,7 @@ namespace LongMemory
             PlayerWounded?.Invoke(kind, null);
         }
 
-        static bool CanEat(Organism o, Food f) => Food.CanBeEatenBy(f.Kind, o.Traits);
+        static bool CanEat(Organism o, Food f) => !f.Frozen && Food.CanBeEatenBy(f.Kind, o.Traits);
 
         void OnDash(Organism o)
         {

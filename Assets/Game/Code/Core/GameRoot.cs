@@ -111,6 +111,8 @@ namespace LongMemory
         void Advance()
         {
             var next = _current == StageId.Epilogue ? StageId.Title : _current + 1;
+            // The planet can be rerolled on the title screen; its life is settled once you leave it.
+            if (_current == StageId.Title) _ctx.Session.SettleWorld();
             string heading = CardTitle(next);
             _curtain.Play(heading.Length > 0, heading, TurnAge(next), () =>
             {

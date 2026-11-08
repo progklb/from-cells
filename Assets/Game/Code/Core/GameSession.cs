@@ -31,6 +31,17 @@ namespace LongMemory
             Species.Befriended += _ => Lineage.Friendships++;
         }
 
+        /// <summary>
+        /// Fixes the planet's life to its pool once the title screen is left: how many species
+        /// share it and how hard they remember.
+        /// </summary>
+        public void SettleWorld()
+        {
+            var profile = Planet.Profile;
+            Species.Memory = profile.Memory;
+            if (Species.All.Count != profile.Grazers + profile.Hunting) Species.Reseed(Rng, profile.Grazers, profile.Hunting);
+        }
+
         public Traits PlayerTraits => Lineage.Apply(Player.ComputeTraits());
 
         /// <summary>Called between stages: records your form, reshapes you, and advances the world.</summary>

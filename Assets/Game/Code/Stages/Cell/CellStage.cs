@@ -14,6 +14,9 @@ namespace LongMemory
         const float PulseCooldown = 2.2f;
         const float PulseRange = 7f;
         const float HungerDrain = 0.55f;
+        /// <summary>Seconds left in which a dash still cracks frozen food it passes.</summary>
+        float _iceBreak;
+        UnityEngine.UI.Image _murk;
         const float ClimateDrain = 1.3f;
         const float CameraBaseSize = 9f;
         const float RespawnDelay = 1.7f;
@@ -106,6 +109,13 @@ namespace LongMemory
             _note.transform.SetAsFirstSibling();
             _bars = Letterbox.Create(Ctx.UiRoot);
             _bars.transform.SetAsFirstSibling();
+            // Silty water closes in around you, in the planet's own murky colour.
+            if (Biome.Sight < 1f)
+            {
+                Color silt = Color.Lerp(new Color(0.12f, 0.1f, 0.07f), Session.Planet.Tint * 0.35f, 0.4f);
+                silt.a = Mathf.Clamp01(0.92f * (1f - Biome.Sight) / 0.35f);
+                _murk = Murk.Create(Ctx.UiRoot, silt);
+            }
             _guide = new PoolGuide(_note, Ctx.Hud);
             PoolLessons.Teach(_guide, this);
 
@@ -131,6 +141,7 @@ namespace LongMemory
             if (_standingMeter != null) Destroy(_standingMeter.gameObject);
             if (_note != null) Destroy(_note.gameObject);
             if (_bars != null) Destroy(_bars.gameObject);
+            if (_murk != null) Destroy(_murk.gameObject);
         }
 
         void OnMoodShift(Mood mood)
@@ -284,7 +295,11 @@ namespace LongMemory
             var climate = Session.Climate;
             float frost = climate.Frost * Mathf.Clamp01(1f - _player.Traits.FrostGuard);
             float exposure = frost + climate.Scorch * Mathf.Clamp01(1f - _player.Traits.HeatGuard);
-            _player.Vigor -= (HungerDrain + exposure * ClimateDrain) * dt;
+            // Some waters eat at you directly; armour turns most of it aside. Living there wears on the planet too.
+            float corrosion = Biome.Corrosion * Mathf.Clamp01(1f - _player.Traits.Armor * 1.5f);
+            _player.Vigor -= (HungerDrain + exposure * ClimateDrain + corrosion) * dt;
+            if (Biome.Strain > 0f) climate.AddStrain(Biome.Strain * dt);
+            if (corrosion > 0.1f && Random.value < dt * corrosion * 2f) _bursts.Rise(_player.Position + Random.insideUnitCircle * _player.Radius, 1, Session.Planet.Tint, Vector3.up * _world.Scale, 0.12f * _player.Radius);
             _discovery.Endure(frost, dt);
             Ctx.Rig.SetDanger(1f - Mathf.Clamp01(_player.Vigor / (_player.MaxVigor * 0.35f)));
             if (exposure > 0.5f && Random.value < dt * 3f) ExposureFx();
@@ -292,7 +307,14 @@ namespace LongMemory
             if (_player.DashedThisFrame)
             {
                 _player.Vigor -= DashCost;
+                _iceBreak = 0.4f;
                 _dashed = true;
+            }
+
+            if (_iceBreak > 0f)
+            {
+                _iceBreak -= dt;
+                _world.CrackIce(_player.Position, _player.Radius * 2.5f);
             }
 
             _travelled += Vector2.Distance(_player.Position, _lastPos) / _world.Scale;
@@ -377,7 +399,9 @@ namespace LongMemory
                 float mineral = (learning ? 0.09f : 0.06f) * Biome.Minerals;
                 float lumen = (_growth.Index >= 1 ? 0.06f : learning ? 0.04f : 0.015f) * Biome.Lumen;
                 var kind = roll < mineral ? FoodKind.Mineral : roll < mineral + lumen ? FoodKind.Lumen : FoodKind.Plant;
-                _world.SpawnFood(kind, at, TierScale);
+                var food = _world.SpawnFood(kind, at, TierScale);
+                // In an ice-locked pool most of it arrives frozen, though never while the line is still learning to eat.
+                if (food != null && !learning && Random.value < Biome.Frozen) food.Freeze();
             }
 
             int wildTarget = Mathf.RoundToInt((13f + _growth.Index * 2f) * Biome.Crowd * Mathf.Min(crowding, MaxWildCrowding));
@@ -407,7 +431,7 @@ namespace LongMemory
             float sight = _player != null ? _player.Traits.Sight : 1f;
             float radius = _player != null ? _player.Radius : PlayerRadius();
             HandleZoomInput();
-            _zoom = Mathf.Lerp(_zoom, CameraBaseSize * sight * radius * _viewZoom * focusZoom, 1f - Mathf.Exp(-dt * 6f));
+            _zoom = Mathf.Lerp(_zoom, CameraBaseSize * sight * Biome.Sight * radius * _viewZoom * focusZoom, 1f - Mathf.Exp(-dt * 6f));
             Ctx.Rig.Camera.orthographicSize = _zoom;
             Ctx.Rig.Pose(new Vector3(_camera.x, _camera.y, -50f), Quaternion.identity);
         }

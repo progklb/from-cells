@@ -20,6 +20,40 @@ namespace LongMemory
         float _phase, _scale;
         Paint _paint;
 
+        /// <summary>Locked in ice: nothing can eat it until a scorch, a vent or a dash frees it.</summary>
+        public bool Frozen => _ice != null;
+
+        GameObject _ice;
+        float _thawCheck;
+
+        public void Freeze()
+        {
+            if (Frozen) return;
+            var (go, _) = Sculpt.Make("Ice", transform, Mesh2D.Gem(6), Materials.Cell, new Color(0.78f, 0.9f, 1f, 0.55f));
+            go.transform.localPosition = new Vector3(0f, 0f, -0.02f);
+            go.transform.localScale = Vector3.one * 0.5f;
+            _ice = go;
+        }
+
+        public void Thaw(PoolWorld world)
+        {
+            if (!Frozen) return;
+            Destroy(_ice);
+            _ice = null;
+            world.Bursts.Emit(Position, 5, new Color(0.8f, 0.92f, 1f), 2.5f * _scale, 0.1f * _scale, 0.35f);
+        }
+
+        /// <summary>Ice drifts slowly and checks now and then for warmth: the planet scorching, or a vent nearby.</summary>
+        void TickFrozen(float dt, PoolWorld world, Vector2 p)
+        {
+            p += world.FlowAt(p) * 0.3f * dt;
+            transform.position = new Vector3(p.x, p.y, 1f);
+            _thawCheck -= dt;
+            if (_thawCheck > 0f) return;
+            _thawCheck = Random.Range(0.4f, 0.8f);
+            if (world.Session.Climate.Scorch > 0.5f || world.IsWarm(p)) Thaw(world);
+        }
+
         public static Food Spawn(Transform parent, FoodKind kind, Vector2 pos, float scale, Species source = null)
         {
             var go = new GameObject(kind.ToString());
@@ -99,6 +133,7 @@ namespace LongMemory
         public void Tick(float dt, PoolWorld world)
         {
             Vector2 p = transform.position;
+            if (Frozen) { TickFrozen(dt, world, p); return; }
             p += (_drift + new Vector2(Mathf.Sin(Time.time + _phase), Mathf.Cos(Time.time * 0.8f + _phase)) * 0.12f) * _scale * dt;
             p += world.FlowAt(p) * 0.8f * dt;
 

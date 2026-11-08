@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LongMemory
 {
     /// <summary>The character of a pool: which formations and life dominate it.</summary>
-    public enum PoolBiome { Basalt, Glacial, Kelp, Vent, Brine, Bloom, Trench, Tidal }
+    public enum PoolBiome { Basalt, Glacial, Kelp, Vent, Brine, Bloom, Trench, Tidal, Acid, Silt, IceLocked, Dead, Crater }
 
     /// <summary>
     /// Everything that makes one kind of pool play differently from another: what it is built from,
@@ -30,6 +30,18 @@ namespace LongMemory
         public float Hunters = 1f;
         /// <summary>The mood the planet keeps returning to, if any.</summary>
         public Mood? Lean;
+        /// <summary>Vigor per second the water itself takes, before armour.</summary>
+        public float Corrosion;
+        /// <summary>Strain per second added to the planet just by living here.</summary>
+        public float Strain;
+        /// <summary>Multiplies how far you can see.</summary>
+        public float Sight = 1f;
+        /// <summary>Share of loose food that drifts in frozen, inedible until a scorch or a vent thaws it.</summary>
+        public float Frozen;
+        /// <summary>How many grazing and hunting species share the planet.</summary>
+        public int Grazers = 3, Hunting = 2;
+        /// <summary>Multiplies how far each kill or kindness moves a species' memory of you.</summary>
+        public float Memory = 1f;
         /// <summary>Adjusts the expected count of each formation per chunk, given the size tier.</summary>
         public Action<PoolOdds, int> Terrain = (o, tier) => { };
 
@@ -92,6 +104,48 @@ namespace LongMemory
                 Food = 1.1f,
                 Blurb = "Tidal pool. The water never rests; it carries food, and you, wherever it pleases.",
                 Terrain = (o, tier) => { o.Current = 0.5f + tier * 0.12f; o.Eddy = tier >= 1 ? 0.25f : 0.1f; o.Rock += 0.15f; o.Algae += 0.2f; },
+            },
+            new BiomeProfile
+            {
+                // The water eats at you, and at the planet's patience. Armour pays for itself here.
+                Biome = PoolBiome.Acid, Hue = 0.24f, Lean = Mood.Scorch,
+                Crystal = new Color(0.82f, 0.9f, 0.5f),
+                Food = 0.9f, Minerals = 1.5f, Corrosion = 0.5f, Strain = 0.0015f,
+                Blurb = "Acid pool. The water eats at everything soft; shells last, and the planet sours as you stay.",
+                Terrain = (o, tier) => { o.Kelp *= 0.4f; o.Rock += 0.2f; o.Ice += 0.1f; },
+            },
+            new BiomeProfile
+            {
+                // Murk: you see less, so hunters are closer by the time you notice them.
+                Biome = PoolBiome.Silt, Hue = 0.09f,
+                Food = 1.1f, Sight = 0.65f, Hunters = 1.2f,
+                Blurb = "Silt pool. Murky and close. Whatever is out there sees you about when you see it.",
+                Terrain = (o, tier) => { o.Algae += 0.2f; o.Kelp += 0.15f; o.Rock *= 0.8f; },
+            },
+            new BiomeProfile
+            {
+                // Plenty of food, most of it locked in ice: eat when the planet scorches, or by the vents.
+                Biome = PoolBiome.IceLocked, Hue = 0.5f,
+                Crystal = new Color(0.72f, 0.88f, 0.98f),
+                Food = 1.2f, Frozen = 0.65f,
+                Blurb = "Ice-locked pool. Food everywhere, frozen solid. It thaws in a scorch, or near the vents.",
+                Terrain = (o, tier) => { o.Ice += 0.4f; if (tier >= 1) o.Vent = Mathf.Max(o.Vent, 0.25f); o.Algae *= 0.7f; },
+            },
+            new BiomeProfile
+            {
+                // Few neighbours, long memories: every kill and kindness counts double.
+                Biome = PoolBiome.Dead, Hue = 0.84f,
+                Food = 1.2f, Crowd = 0.6f, Grazers = 2, Hunting = 1, Memory = 2f,
+                Blurb = "Dead pool. Almost empty. The few who live here remember everything, twice as hard.",
+                Terrain = (o, tier) => { o.Algae *= 0.8f; o.Shoal *= 0.5f; },
+            },
+            new BiomeProfile
+            {
+                // Debris everywhere: ancestral husks to learn from, but less to eat between them.
+                Biome = PoolBiome.Crater, Hue = 0.78f,
+                Food = 0.7f, Minerals = 2f,
+                Blurb = "Crater pool. Strewn with impact debris and old husks; much to learn, less to eat.",
+                Terrain = (o, tier) => { o.Husk = o.Husk * 3f + 0.1f; o.Rock += 0.3f; },
             },
         };
 

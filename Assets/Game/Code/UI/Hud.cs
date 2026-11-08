@@ -305,8 +305,14 @@ namespace LongMemory
             _instinct.text = _session.Lineage.Instinct.ToString();
 
             var all = _session.Species.All;
-            for (int i = 0; i < _speciesRows.Count && i < all.Count; i++)
+            for (int i = 0; i < _speciesRows.Count; i++)
             {
+                // Some worlds have fewer species than rows; the spare rows stay empty.
+                if (i >= all.Count)
+                {
+                    _speciesRows[i].name.text = _speciesRows[i].state.text = "";
+                    continue;
+                }
                 var s = all[i];
                 _speciesRows[i].name.text = s.Name;
                 _speciesRows[i].state.text = s.Extinct ? "extinct" : s.Attitude.ToString().ToLowerInvariant();

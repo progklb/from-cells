@@ -593,6 +593,26 @@ namespace LongMemory.Tests
         }
 
         [Test]
+        public void ADeadPoolHasFewerSpeciesWhoRememberHarder()
+        {
+            var plain = new GameSession(4);
+            plain.Planet.Biome = PoolBiome.Basalt;
+            plain.SettleWorld();
+            var dead = new GameSession(4);
+            dead.Planet.Biome = PoolBiome.Dead;
+            dead.SettleWorld();
+            Assert.AreEqual(5, plain.Species.All.Count);
+            Assert.AreEqual(3, dead.Species.All.Count);
+
+            var a = plain.Species.All[0];
+            var b = dead.Species.All[0];
+            float a0 = a.Kinship, b0 = b.Kinship;
+            plain.Species.RecordKindness(a, 0.1f);
+            dead.Species.RecordKindness(b, 0.1f);
+            Assert.AreEqual((a.Kinship - a0) * 2f, b.Kinship - b0, 0.001f);
+        }
+
+        [Test]
         public void AWorldThatLeansKeepsReturningToItsMood()
         {
             int Count(PlanetClimate climate)
