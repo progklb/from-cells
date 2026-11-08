@@ -42,6 +42,8 @@ namespace LongMemory
             transform.position = Spot;
             transform.localScale = Vector3.one * PreviewScale;
             _preview = CellBody.Create(transform, _ctx.Session.Player, false);
+            // Parts are placed against the unbent shape, so the preview holds still.
+            _preview.Flexible = false;
             _lab.Changed += OnChanged;
 
             _ctx.Hud.ShowVitals(false);

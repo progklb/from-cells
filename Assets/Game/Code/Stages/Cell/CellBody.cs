@@ -13,8 +13,19 @@ namespace LongMemory
         public sealed class ContactPart
         {
             public PartKind Kind;
+            /// <summary>Where the tip is now, following the body's bend.</summary>
             public Vector2 LocalTip;
+            /// <summary>Where the tip is on the unbent body.</summary>
+            public Vector2 RestTip;
             public float Cooldown;
+        }
+
+        /// <summary>Something that rides on the body and follows its bend: a part, the nucleus, a sensor.</summary>
+        struct Rider
+        {
+            public Transform T;
+            public Vector2 Rest;
+            public float Z, Degrees;
         }
 
         const int MembraneSides = 18;
@@ -24,6 +35,14 @@ namespace LongMemory
         readonly List<Transform> _sensors = new List<Transform>();
         readonly List<(Transform t, float sign)> _jaws = new List<(Transform, float)>();
         readonly List<(Paint p, Color c)> _glowers = new List<(Paint, Color)>();
+
+        readonly List<Rider> _riders = new List<Rider>();
+        readonly CellSpine _spine = new CellSpine();
+        Vector3[] _restVerts, _verts;
+        bool _wasBent;
+
+        /// <summary>Off in the editor, where parts are placed against the unbent shape.</summary>
+        public bool Flexible = true;
 
         Genome _genome;
         Mesh _bodyMesh;
@@ -68,6 +87,27 @@ namespace LongMemory
                 BuildPart(gene, 1f);
                 if (gene.Mirrored) BuildPart(gene, -1f);
             }
+            PrepareBend();
+        }
+
+        /// <summary>Remembers the unbent shape, so each frame's bend starts from it.</summary>
+        void PrepareBend()
+        {
+            _spine.Fit(Rx, _genome.Length);
+            _restVerts = _bodyMesh.vertices;
+            _verts = (Vector3[])_restVerts.Clone();
+            // The mesh moves within its rest bounds plus the bend; give it room so it is never culled early.
+            var b = _bodyMesh.bounds;
+            b.Expand(new Vector3(Rx, Rx, 0f));
+            _bodyMesh.bounds = b;
+            _riders.Clear();
+            foreach (Transform t in _partsRoot)
+            {
+                if (t.name == "Membrane") continue;
+                var p = t.localPosition;
+                _riders.Add(new Rider { T = t, Rest = p, Z = p.z, Degrees = t.localEulerAngles.z });
+            }
+            _wasBent = false;
         }
 
         // ---- Geometry ---------------------------------------------------------------------
@@ -246,7 +286,7 @@ namespace LongMemory
             {
                 float rad = degrees * Mathf.Deg2Rad;
                 Vector2 tip = pos + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * tipReach * gene.Size;
-                _contacts.Add(new ContactPart { Kind = gene.Kind, LocalTip = tip });
+                _contacts.Add(new ContactPart { Kind = gene.Kind, LocalTip = tip, RestTip = tip });
             }
         }
 
@@ -285,6 +325,50 @@ namespace LongMemory
                 _flash = Mathf.Max(0f, _flash - dt * 6f);
                 _bodyPaint.Glow(new Color(1f, 0.9f, 0.88f) * _flash * 0.8f);
             }
+
+            if (Flexible)
+            {
+                _spine.Tick(dt, transform.eulerAngles.z, speed01);
+                Bend();
+            }
+        }
+
+        /// <summary>
+        /// A shove from outside (another cell, a rock). worldPoint is where it landed, worldVelocity how
+        /// hard and which way, in world units per second. The body gives there and springs back.
+        /// </summary>
+        public void Knock(Vector2 worldPoint, Vector2 worldVelocity)
+        {
+            if (!Flexible) return;
+            Vector2 local = transform.InverseTransformPoint(worldPoint);
+            Vector2 push = transform.InverseTransformVector(worldVelocity);
+            _spine.Knock(local, push, Time.deltaTime);
+        }
+
+        /// <summary>Lays the membrane, parts and contact tips along the spine's current bend.</summary>
+        void Bend()
+        {
+            bool bent = _spine.Bent;
+            // Once straight, leave everything at rest until the next bend.
+            if (!bent && !_wasBent) return;
+            _wasBent = bent;
+
+            for (int i = 0; i < _restVerts.Length; i++)
+            {
+                var r = _restVerts[i];
+                Vector2 m = _spine.Map(r);
+                _verts[i] = new Vector3(m.x, m.y, r.z);
+            }
+            _bodyMesh.vertices = _verts;
+
+            foreach (var rider in _riders)
+            {
+                if (rider.T == null) continue;
+                Vector2 m = _spine.Map(rider.Rest, out float turn);
+                rider.T.localPosition = new Vector3(m.x, m.y, rider.Z);
+                rider.T.localRotation = Quaternion.Euler(0f, 0f, rider.Degrees + turn);
+            }
+            foreach (var c in _contacts) c.LocalTip = _spine.Map(c.RestTip);
         }
 
         void OnDestroy()

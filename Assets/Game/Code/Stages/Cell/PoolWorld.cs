@@ -279,6 +279,11 @@ namespace LongMemory
                     float total = a.Radius + b.Radius;
                     a.transform.position -= (Vector3)(push * (b.Radius / total));
                     b.transform.position += (Vector3)(push * (a.Radius / total));
+                    // Bodies give where they touch: each is shoved by the other's closing speed.
+                    Vector2 contact = a.Position + delta / d * a.Radius * (a.Radius / total) * 2f;
+                    Vector2 closing = (b.Velocity - a.Velocity) + delta / d * (min - d) * SeparationPush;
+                    a.Bump(contact, closing * (b.Radius / total));
+                    b.Bump(contact, -closing * (a.Radius / total));
                 }
             }
         }
@@ -348,7 +353,12 @@ namespace LongMemory
                     if (!ob.Resolve(ref p, o.Radius * 0.8f, out Vector2 normal)) continue;
                     // Kill the velocity going into the rock so cells slide along it instead of grinding.
                     float into = Vector2.Dot(o.Velocity, normal);
-                    if (into < 0f) o.Velocity -= normal * into;
+                    if (into < 0f)
+                    {
+                        // The body gives where it meets the rock, harder the faster it hit.
+                        o.Bump(p - normal * o.Radius, -normal * into);
+                        o.Velocity -= normal * into;
+                    }
                     if (o.Ramming && ob.Strike(o, this) && o.IsPlayer) PlayerRammed?.Invoke(ob);
                 }
                 o.transform.position = new Vector3(p.x, p.y, o.transform.position.z);

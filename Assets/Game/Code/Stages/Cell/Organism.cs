@@ -42,6 +42,8 @@ namespace LongMemory
         const float RamWindow = 0.4f;
 
         float _dashTimer, _lastCooldown = DashCooldown, _ramTimer;
+        /// <summary>Degrees per second of turn from being knocked, fading quickly.</summary>
+        float _spin;
 
         public Vector2 Position => transform.position;
         public Vector2 Forward => transform.right;
@@ -118,12 +120,16 @@ namespace LongMemory
             transform.position = p;
 
             float speed01 = Mathf.Clamp01(Velocity.magnitude / (BaseSpeed * 1.5f));
+            float heading = transform.eulerAngles.z + _spin * dt;
+            _spin *= Mathf.Exp(-dt * 5f);
             if (Velocity.sqrMagnitude > 0.05f)
             {
                 float target = Mathf.Atan2(Velocity.y, Velocity.x) * Mathf.Rad2Deg;
-                float angle = Mathf.MoveTowardsAngle(transform.eulerAngles.z, target, (240f + Traits.Speed * 180f) * dt);
-                transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                // Long bodies come round a little more slowly; the bend shows the rest of the turn.
+                float reach = Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(1f, 2.2f, Genome.Length));
+                heading = Mathf.MoveTowardsAngle(heading, target, (240f + Traits.Speed * 180f) * reach * dt);
             }
+            transform.rotation = Quaternion.Euler(0f, 0f, heading);
             Body.Animate(dt, speed01, intent.Look);
         }
 
@@ -136,6 +142,18 @@ namespace LongMemory
             Body.Flash();
         }
 
+
+        /// <summary>
+        /// Something shoved this cell: worldPoint is where, worldVelocity how hard and which way. Its body
+        /// gives there, and an off-centre shove turns it a little, as a real knock would.
+        /// </summary>
+        public void Bump(Vector2 worldPoint, Vector2 worldVelocity)
+        {
+            Body.Knock(worldPoint, worldVelocity);
+            Vector2 arm = (worldPoint - Position) / Mathf.Max(0.01f, Radius);
+            float torque = arm.x * worldVelocity.y - arm.y * worldVelocity.x;
+            _spin = Mathf.Clamp(_spin + torque / Mathf.Max(0.01f, Radius) * 40f, -240f, 240f);
+        }
         public void Heal(float amount) => Vigor = Mathf.Min(MaxVigor, Vigor + amount);
     }
 }

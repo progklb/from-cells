@@ -235,6 +235,48 @@ namespace LongMemory.Tests
         }
     }
 
+    public class SpineTests
+    {
+        static CellSpine Long()
+        {
+            var s = new CellSpine();
+            s.Fit(1.8f, 2.2f);
+            s.Tick(0.016f, 0f, 0f);
+            return s;
+        }
+
+        [NUnit.Framework.Test]
+        public void TurningLeftCurlsTheBodyIntoTheTurn()
+        {
+            var s = Long();
+            for (int i = 0; i < 10; i++) s.Tick(0.016f, (i + 1) * 4f, 0f);
+            // Both ends sit on the inside (left, +y) of the middle, along the curve the head swam.
+            NUnit.Framework.Assert.Greater(s.Map(new UnityEngine.Vector2(1.8f, 0f)).y, s.Map(UnityEngine.Vector2.zero).y);
+            NUnit.Framework.Assert.Greater(s.Map(new UnityEngine.Vector2(-1.8f, 0f)).y, s.Map(UnityEngine.Vector2.zero).y);
+        }
+
+        [NUnit.Framework.Test]
+        public void AKnockBendsTheBodyWhereItLandsAndItSpringsBack()
+        {
+            var s = Long();
+            var head = new UnityEngine.Vector2(1.6f, 0f);
+            float rest = s.Map(head).y;
+            for (int i = 0; i < 5; i++) { s.Knock(head, new UnityEngine.Vector2(0f, -8f), 0.016f); s.Tick(0.016f, 0f, 0f); }
+            NUnit.Framework.Assert.Less(s.Map(head).y, rest - 0.01f, "the head gives the way it was pushed");
+            for (int i = 0; i < 300; i++) s.Tick(0.016f, 0f, 0f);
+            NUnit.Framework.Assert.AreEqual(rest, s.Map(head).y, 0.01f);
+        }
+
+        [NUnit.Framework.Test]
+        public void RoundCellsBarelyBend()
+        {
+            var round = new CellSpine();
+            round.Fit(1f, 1f);
+            var lng = Long();
+            NUnit.Framework.Assert.Less(round.Flex, lng.Flex * 0.5f);
+        }
+    }
+
     public class StandingTests
     {
         [NUnit.Framework.Test]
