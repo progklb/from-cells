@@ -10,6 +10,7 @@ namespace LongMemory
 
         RectTransform _top, _bottom;
         Text _caption;
+        HoldPrompt _prompt;
         Spring _open;
         float _target, _captionAlpha, _captionTarget;
 
@@ -26,7 +27,9 @@ namespace LongMemory
             _top = Bar(rt, new Vector2(0.5f, 1f));
             _bottom = Bar(rt, new Vector2(0.5f, 0f));
             _caption = Ui.Label(rt, "", 26, Palette.Text, TextAnchor.MiddleCenter);
-            _caption.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(1500f, 56f));
+            _caption.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1500f, 56f));
+            _prompt = HoldPrompt.Create(rt, 15);
+            ((RectTransform)_prompt.transform).Place(new Vector2(1f, 0f), new Vector2(-40f, 16f), new Vector2(400f, 24f));
             Apply();
         }
 
@@ -47,6 +50,14 @@ namespace LongMemory
         {
             _target = 0f;
             _captionTarget = 0f;
+            _prompt.Show(false);
+        }
+
+        /// <summary>Shows or hides "hold any key to continue" in the bottom bar, with its wheel charged this far.</summary>
+        public void Prompt(bool on, float progress = 0f)
+        {
+            _prompt.Show(on);
+            _prompt.SetProgress(progress);
         }
 
         public bool Closed => _target < 0.5f && _open.Value < 0.02f;

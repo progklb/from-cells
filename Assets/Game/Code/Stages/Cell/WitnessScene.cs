@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LongMemory
 {
     /// <summary>
     /// The moment the player learns that bodies change. Play pauses for you (not for the pool), the
-    /// camera drifts to a larger hunter taking a grazer, and three lines of caption make the point.
+    /// camera drifts to a larger hunter taking a grazer, and three lines of caption make the point. Each
+    /// caption stays until the player holds a key to continue (see <see cref="HoldToContinue"/>), and the
+    /// camera only returns once the last has been read.
     /// Afterwards the hunter is an ordinary wild cell again.
     /// </summary>
     public sealed class WitnessScene
@@ -18,6 +21,10 @@ namespace LongMemory
         readonly Letterbox _bars;
         readonly Organism _hunter, _prey;
         readonly Action _finished;
+        readonly Queue<string> _captions = new Queue<string>();
+        readonly HoldToContinue _hold = new HoldToContinue();
+        /// <summary>A caption is on screen and hasn't been read yet.</summary>
+        bool _waiting;
         Step _step;
         float _time;
 
@@ -67,12 +74,39 @@ namespace LongMemory
             var scene = new WitnessScene(world, bars, hunter, prey, finished);
             scene.Focus = player.Position;
             bars.Open();
-            bars.Caption("Something larger is feeding.");
+            scene.Say("Something larger is feeding.");
             return scene;
         }
 
-        public void Tick(float dt, Vector2 playerPos)
+        /// <summary>Queues a caption. It shows once the one before it has been read.</summary>
+        void Say(string text)
         {
+            _captions.Enqueue(text);
+            if (!_waiting) ShowNext();
+        }
+
+        void ShowNext()
+        {
+            _waiting = _captions.Count > 0;
+            _bars.Prompt(false);
+            if (!_waiting) return;
+            _bars.Caption(_captions.Dequeue());
+            _hold.Reset();
+        }
+
+        /// <summary>Holds the current caption until the player has held a key for it. Runs on real time.</summary>
+        void TickCaptions(float realDt, NoteInput input)
+        {
+            if (!_waiting) return;
+            bool read = _hold.Tick(realDt, input);
+            _bars.Prompt(_hold.Ready && !read, _hold.Progress);
+            if (read) ShowNext();
+        }
+
+        /// <summary>dt is game time, which drives the action; captions wait on real time and the player's input.</summary>
+        public void Tick(float dt, Vector2 playerPos, NoteInput input)
+        {
+            TickCaptions(Time.unscaledDeltaTime, input);
             _time += dt;
             Vector2 action = _hunter != null ? (_prey != null ? (_hunter.Position + _prey.Position) * 0.5f : _hunter.Position) : Focus;
 
@@ -86,7 +120,8 @@ namespace LongMemory
                     Weight = 1f;
                     if (_prey == null || _prey.Vigor <= 0f)
                     {
-                        _bars.Caption($"{HunterName} grew mandibles. Once, its line was as simple as yours.");
+                        Say($"{HunterName} grew mandibles. Once, its line was as simple as yours.");
+                        Say("What a body takes in, it can become.");
                         Next(Step.Feeding);
                     }
                     else if (_time > HuntLimit)
@@ -98,8 +133,8 @@ namespace LongMemory
                     break;
                 case Step.Feeding:
                     Weight = 1f;
-                    if (_time > FeedTime * 0.55f && _time - dt <= FeedTime * 0.55f) _bars.Caption("What a body takes in, it can become.");
-                    if (_time >= FeedTime) Next(Step.Return);
+                    // The hunter feeds for as long as the player is reading.
+                    if (_time >= FeedTime && !_waiting && _captions.Count == 0) Next(Step.Return);
                     break;
                 case Step.Return:
                     Weight = 1f - Ease.OutCubic(_time / ReturnTime);

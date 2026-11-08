@@ -574,7 +574,7 @@ namespace LongMemory
 
         void TickScene(float dt)
         {
-            _scene.Tick(dt, _player.Position);
+            _scene.Tick(dt, _player.Position, NoteInput.Read());
             if (_scene != null && !_scene.Done && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) _scene.Skip();
         }
 
