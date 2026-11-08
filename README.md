@@ -22,9 +22,10 @@ Press **`** (backquote) in the Editor or a development build to open the debug p
 The pool in brief: everything you eat is one of four nutrients (sugar, protein, minerals, lumen). Each
 part is built from its own mix, and parts must be discovered before you can build them. Filling the growth
 bar takes you up a size tier: the world scales, the water deepens, the body gains room for more genes, and
-new formations and life appear. Fill the fourth tier and the shore appears. Each world has one of eight
-pool biomes (basalt, glacial, kelp, vent, brine, bloom, trench, tidal), each with its own layout, food,
-crowding, danger and climate; they are defined in `Planet/BiomeProfile.cs`. On land, genes the line never
+new formations and life appear. Fill the fourth tier and the shore appears. Each world has one of thirteen
+pool biomes (basalt, glacial, kelp, vent, brine, bloom, trench, tidal, acid, silt, ice-locked, dead,
+crater), each with its own layout, food, crowding, danger and climate, and some with a rule of their own
+(corrosion, murk, frozen food, long memories); they are defined in `Planet/BiomeProfile.cs`. On land, genes the line never
 found in the water lie in ancient fossils under amber beacons.
 
 ## Controls

@@ -301,3 +301,24 @@ pixel. The devlog's *Try it* cell has the same view, with live meters for the th
   - **Trench:** cold and deep. Little grows, half again as many hunters, and vents come early as the
     warm places to feed. Leans to frost.
   - **Tidal:** currents and eddies from the very first size, carrying food (and you).
+
+### Five stranger worlds
+
+Each of these adds one rule of its own, set on its `BiomeProfile` (thirteen worlds in all):
+
+- **Acid:** the water takes 0.5 vigor a second, roughly doubling hunger; armour turns it aside (each
+  pair of carapace plates removes about a third). Living there adds strain to the planet, so moods
+  shorten and turn harsher the longer you stay. Leans to scorch.
+- **Silt:** you see about a third less, and a murk vignette in the world's colour closes in from the
+  screen edges (drawn under the panels). Hunters are a little more common. The Ocellus matters here.
+- **Ice-locked:** about two thirds of drifting food arrives frozen, shown as an ice shell around it.
+  Nothing can eat it until a scorch thaws the whole pool, a vent warms the water around it, or you
+  dash through it. Never during the first lessons. Vents appear from the shallows on.
+- **Dead pool:** three species instead of five, fewer cells overall, more food each, and every kill or
+  kindness moves a species twice as far. The species count is settled when the title screen is left,
+  so rerolling the world there gets the right number. The HUD blanks unused species rows.
+- **Crater:** three times the ancestral husks, so parts are found fast, but less food and more grit.
+
+Checked in play: the Silt murk, 160 frozen foods all thawing within four seconds of a scorch, Acid
+draining about double and raising strain, the Dead pool's three species carried through the shore,
+the fire and the record without errors, and Crater's extra husks.
