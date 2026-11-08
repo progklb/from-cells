@@ -25,7 +25,7 @@ namespace LongMemory
                 i.Jump = kb.spaceKey.wasPressedThisFrame;
             }
             var mouse = Mouse.current;
-            if (mouse != null) i.Attack = mouse.leftButton.wasPressedThisFrame;
+            if (mouse != null) i.Attack = mouse.leftButton.wasPressedThisFrame && !Ui.PointerOverUi;
             return i;
         }
     }

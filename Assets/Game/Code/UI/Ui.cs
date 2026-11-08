@@ -34,6 +34,9 @@ namespace LongMemory
             return (RectTransform)go.transform;
         }
 
+        /// <summary>The pointer is over a clickable UI element, so the click belongs to the UI, not the world.</summary>
+        public static bool PointerOverUi => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
         public static RectTransform Rect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));

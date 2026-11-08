@@ -72,6 +72,16 @@ namespace LongMemory
         /// <summary>Queues a notice that should be shown next, ahead of ordinary lessons (e.g. a discovery).</summary>
         public void Announce(Lesson lesson) => _urgent.Add(lesson);
 
+        /// <summary>Drops every note, shown or waiting. For skipping the tutorial.</summary>
+        public void Clear()
+        {
+            _pending.Clear();
+            _urgent.Clear();
+            if (_current != null) _note.Hide();
+            _current = null;
+            _quiet = Gap;
+        }
+
         /// <summary>
         /// Advances the guide. Pass real (unscaled) time, and whether the player pressed a key or button
         /// this frame (which, after the lock-out, means they've read the note).

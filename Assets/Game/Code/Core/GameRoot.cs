@@ -43,6 +43,9 @@ namespace LongMemory
             hud.Build(canvas, rig);
             _curtain = Ui.Rect("Curtain", canvas).gameObject.AddComponent<Curtain>();
             _curtain.Build();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            DevPanel.Create(canvas);
+#endif
 
             _ctx = new GameContext { Rig = rig, Hud = hud, UiRoot = canvas };
             NewSession(music);

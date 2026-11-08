@@ -32,7 +32,7 @@ namespace LongMemory
                 Vector2 world2 = _camera.ScreenToWorldPoint(mouse.position.ReadValue());
                 Vector2 toMouse = world2 - self.Position;
                 i.Look = toMouse.normalized;
-                if (mouse.leftButton.isPressed && toMouse.sqrMagnitude > 0.2f) i.Move = toMouse.normalized;
+                if (mouse.leftButton.isPressed && toMouse.sqrMagnitude > 0.2f && !Ui.PointerOverUi) i.Move = toMouse.normalized;
             }
             return i;
         }

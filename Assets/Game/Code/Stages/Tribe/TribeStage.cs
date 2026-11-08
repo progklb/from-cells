@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace LongMemory
 {
     /// <summary>The third chapter: a small tribe, a fire, and the descendants of everyone you ever met.</summary>
-    public sealed class TribeStage : Stage
+    public sealed partial class TribeStage : Stage, IDevControls
     {
         const int MemberCost = 15;
         const int SpearCost = 8, FluteCost = 8, BasketCost = 6;

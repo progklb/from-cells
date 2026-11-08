@@ -103,11 +103,8 @@ namespace LongMemory
             float dt = Time.unscaledDeltaTime;
             float t = Time.unscaledTime;
 
-            if (_hitStop > 0f)
-            {
-                _hitStop -= dt;
-                Time.timeScale = _hitStop > 0f ? 0.05f : TimeScaleWhenRunning;
-            }
+            if (_hitStop > 0f) _hitStop -= dt;
+            Time.timeScale = (_hitStop > 0f ? 0.05f : TimeScaleWhenRunning) * DevSettings.Speed;
 
             _trauma = Mathf.Max(0f, _trauma - dt * 1.6f);
             _pulse = Mathf.Max(0f, _pulse - dt * 2.2f);
@@ -130,7 +127,7 @@ namespace LongMemory
         public void SetTimeScale(float scale)
         {
             TimeScaleWhenRunning = scale;
-            if (_hitStop <= 0f) Time.timeScale = scale;
+            if (_hitStop <= 0f) Time.timeScale = scale * DevSettings.Speed;
         }
     }
 }

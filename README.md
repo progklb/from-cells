@@ -12,7 +12,7 @@ species you meet at the start are the same ones you face at the end, shaped by h
 2. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **Long Memory >
    Rebuild Main Scene**.
 
-Press **F9** in the Editor to skip the current stage.
+Press **`** (backquote) in the Editor or a development build to open the debug panel: god mode, infinite resources, game speed (¼× to 4×), next stage, and controls for each stage (nutrients, growth, discovery, skipping the tutorial and spawning in the pool; biomass and awakening on the shore; food, kin and settling rivals at the fire). **F9** still skips the current stage. Tools and tests can press any control by its label: `DevPanel.Instance.Run("Grow a size")`; `DevPanel.Instance.Controls()` lists them.
 
 The pool in brief: everything you eat is one of four nutrients (sugar, protein, minerals, lumen). Each
 part is built from its own mix, and parts must be discovered before you can build them. Filling the growth

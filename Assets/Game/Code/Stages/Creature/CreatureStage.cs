@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace LongMemory
 {
     /// <summary>The second chapter: walk out of the sea, and meet everything you've done so far.</summary>
-    public sealed class CreatureStage : Stage
+    public sealed partial class CreatureStage : Stage, IDevControls
     {
         const int AwakeningGoal = 110;
         const int BiomassGift = 25;

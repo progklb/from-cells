@@ -9,7 +9,7 @@ namespace LongMemory
     /// each deeper and stranger than the last. Parts are built from the nutrients you absorb, and the
     /// parts themselves have to be discovered. Fill the last tier and the shore appears.
     /// </summary>
-    public sealed class CellStage : Stage, IPoolLessons
+    public sealed partial class CellStage : Stage, IPoolLessons, IDevControls
     {
         const float PulseCooldown = 2.2f;
         const float PulseRange = 7f;
@@ -503,6 +503,11 @@ namespace LongMemory
 
         void OnDiscovered(PartKind kind)
         {
+            if (_devQuiet)
+            {
+                Ctx.Hud.Log($"DISCOVERY. {PartCatalog.Info(kind).CellName}.");
+                return;
+            }
             if (!CanEvolve)
             {
                 // Before the player knows bodies can change, discoveries wait to be announced together.
