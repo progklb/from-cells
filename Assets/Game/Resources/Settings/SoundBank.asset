@@ -1,0 +1,817 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d13f798177f08bb4c9a32775374cdc1a, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: LongMemory::LongMemory.SoundBank
+  Effects:
+  - Name: Pop
+    Sound: 0
+    Recipe:
+      Seconds: 0.12
+      Layers:
+      - Wave: 0
+        Level: 0.6
+        StartHz: 420
+        EndHz: 980
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.05
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Chomp
+    Sound: 1
+    Recipe:
+      Seconds: 0.16
+      Layers:
+      - Wave: 3
+        Level: 0.5
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 3
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 2
+        Level: 0.4
+        StartHz: 220
+        EndHz: 70
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 3
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Slurp
+    Sound: 2
+    Recipe:
+      Seconds: 0.24
+      Layers:
+      - Wave: 1
+        Level: 0.5
+        StartHz: 260
+        EndHz: 760
+        Slide: 1
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0.01
+        WarbleRate: 26
+        Envelope: 1
+        Attack: 0.1
+        Power: 1.4
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Hurt
+    Sound: 3
+    Recipe:
+      Seconds: 0.25
+      Layers:
+      - Wave: 2
+        Level: 0.3
+        StartHz: 310
+        EndHz: 110
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 3
+        Level: 0.25
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Thud
+    Sound: 4
+    Recipe:
+      Seconds: 0.2
+      Layers:
+      - Wave: 0
+        Level: 1
+        StartHz: 130
+        EndHz: 42
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Dash
+    Sound: 5
+    Recipe:
+      Seconds: 0.3
+      Layers:
+      - Wave: 3
+        Level: 0.4
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 0
+        Level: 0.25
+        StartHz: 180
+        EndHz: 620
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.02
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Pulse
+    Sound: 6
+    Recipe:
+      Seconds: 0.55
+      Layers:
+      - Wave: 0
+        Level: 0.3
+        StartHz: 523
+        EndHz: 523
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.04
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 0
+        Level: 0.21
+        StartHz: 659
+        EndHz: 659
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.04
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 0
+        Level: 0.15
+        StartHz: 784
+        EndHz: 784
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.04
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Levelup
+    Sound: 7
+    Recipe:
+      Seconds: 0.7
+      Layers:
+      - Wave: 1
+        Level: 0.45
+        StartHz: 523
+        EndHz: 523
+        Slide: 0
+        Steps:
+        - 523
+        - 659
+        - 784
+        - 1047
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 0.7
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Death
+    Sound: 8
+    Recipe:
+      Seconds: 0.8
+      Layers:
+      - Wave: 1
+        Level: 0.5
+        StartHz: 420
+        EndHz: 60
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.02
+        Power: 1.2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 3
+        Level: 0.1
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.02
+        Power: 1.2
+        FadeOut: 1
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Hatch
+    Sound: 9
+    Recipe:
+      Seconds: 0.45
+      Layers:
+      - Wave: 0
+        Level: 0.5
+        StartHz: 240
+        EndHz: 1100
+        Slide: 1
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.03
+        Power: 1.1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Place
+    Sound: 10
+    Recipe:
+      Seconds: 0.16
+      Layers:
+      - Wave: 0
+        Level: 0.6
+        StartHz: 600
+        EndHz: 300
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 0
+        Level: 0.1
+        StartHz: 1200
+        EndHz: 1200
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 0
+        Attack: 0.02
+        Power: 2
+        FadeOut: 1
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Remove
+    Sound: 11
+    Recipe:
+      Seconds: 0.18
+      Layers:
+      - Wave: 1
+        Level: 0.5
+        StartHz: 420
+        EndHz: 160
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: UiClick
+    Sound: 12
+    Recipe:
+      Seconds: 0.05
+      Layers:
+      - Wave: 0
+        Level: 0.4
+        StartHz: 1200
+        EndHz: 1200
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.05
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Step
+    Sound: 13
+    Recipe:
+      Seconds: 0.08
+      Layers:
+      - Wave: 0
+        Level: 0.7
+        StartHz: 150
+        EndHz: 70
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.02
+        Power: 3
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 3
+        Level: 0.25
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.02
+        Power: 3
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Whoosh
+    Sound: 14
+    Recipe:
+      Seconds: 0.9
+      Layers:
+      - Wave: 3
+        Level: 0.28
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 0
+        Level: 0.2
+        StartHz: 90
+        EndHz: 340
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Note
+    Sound: 15
+    Recipe:
+      Seconds: 0.45
+      Layers:
+      - Wave: 4
+        Level: 0.7
+        StartHz: 440
+        EndHz: 440
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 0
+        Attack: 0.02
+        Power: 2
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Fail
+    Sound: 16
+    Recipe:
+      Seconds: 0.4
+      Layers:
+      - Wave: 2
+        Level: 0.25
+        StartHz: 196
+        EndHz: 196
+        Slide: 0
+        Steps:
+        - 196
+        - 165
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 0.8
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Sparkle
+    Sound: 17
+    Recipe:
+      Seconds: 0.5
+      Layers:
+      - Wave: 0
+        Level: 0.3
+        StartHz: 1760
+        EndHz: 1760
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 3
+        FadeOut: 0
+        FlutterCentre: 0.6
+        FlutterDepth: 0.4
+        FlutterRate: 18
+        FlutterChops: 1
+      - Wave: 0
+        Level: 0.2
+        StartHz: 2637
+        EndHz: 2637
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 1
+        Attack: 0.01
+        Power: 3
+        FadeOut: 0
+        FlutterCentre: 0.6
+        FlutterDepth: 0.4
+        FlutterRate: 18
+        FlutterChops: 1
+  - Name: Shift
+    Sound: 18
+    Recipe:
+      Seconds: 1.6
+      Layers:
+      - Wave: 0
+        Level: 0.5
+        StartHz: 73
+        EndHz: 73
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 0
+        Level: 0.3
+        StartHz: 110
+        EndHz: 110
+        Slide: 0
+        Steps: []
+        VibratoHz: 3
+        VibratoRate: 0.8
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 3
+        Level: 0.05
+        StartHz: 0
+        EndHz: 0
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 1
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  - Name: Horn
+    Sound: 19
+    Recipe:
+      Seconds: 0.8
+      Layers:
+      - Wave: 1
+        Level: 0.35
+        StartHz: 147
+        EndHz: 147
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 0.4
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+      - Wave: 1
+        Level: 0.245
+        StartHz: 220
+        EndHz: 220
+        Slide: 0
+        Steps: []
+        VibratoHz: 0
+        VibratoRate: 0
+        Warble: 0
+        WarbleRate: 0
+        Envelope: 2
+        Attack: 0
+        Power: 0.4
+        FadeOut: 0
+        FlutterCentre: 1
+        FlutterDepth: 0
+        FlutterRate: 0
+        FlutterChops: 0
+  Bell:
+    Seconds: 2.4
+    Layers:
+    - Wave: 4
+      Level: 1
+      StartHz: 261.63
+      EndHz: 261.63
+      Slide: 0
+      Steps: []
+      VibratoHz: 0
+      VibratoRate: 0
+      Warble: 0
+      WarbleRate: 0
+      Envelope: 0
+      Attack: 0.02
+      Power: 2
+      FadeOut: 0
+      FlutterCentre: 1
+      FlutterDepth: 0
+      FlutterRate: 0
+      FlutterChops: 0
+  Pad:
+    Seconds: 8
+    Layers:
+    - Wave: 0
+      Level: 0.32
+      StartHz: 65.25
+      EndHz: 65.25
+      Slide: 0
+      Steps: []
+      VibratoHz: 0
+      VibratoRate: 0
+      Warble: 0
+      WarbleRate: 0
+      Envelope: 0
+      Attack: 0.02
+      Power: 2
+      FadeOut: 0
+      FlutterCentre: 1
+      FlutterDepth: 0
+      FlutterRate: 0
+      FlutterChops: 0
+    - Wave: 0
+      Level: 0.24
+      StartHz: 98
+      EndHz: 98
+      Slide: 0
+      Steps: []
+      VibratoHz: 0
+      VibratoRate: 0
+      Warble: 0
+      WarbleRate: 0
+      Envelope: 0
+      Attack: 0.02
+      Power: 2
+      FadeOut: 0
+      FlutterCentre: 0.6
+      FlutterDepth: 0.4
+      FlutterRate: 0.25
+      FlutterChops: 0
+    - Wave: 0
+      Level: 0.144
+      StartHz: 130.5
+      EndHz: 130.5
+      Slide: 0
+      Steps: []
+      VibratoHz: 0
+      VibratoRate: 0
+      Warble: 0
+      WarbleRate: 0
+      Envelope: 0
+      Attack: 0.02
+      Power: 2
+      FadeOut: 0
+      FlutterCentre: 0.7
+      FlutterDepth: -0.2
+      FlutterRate: 0.25
+      FlutterChops: 0
+  PadVolume: 0.16
+  BellVolumeMin: 0.08
+  BellVolumeMax: 0.2
+  Scale:
+  - 0
+  - 2
+  - 4
+  - 7
+  - 9
+  - 12
+  - 14
+  - 16
+  Mild:
+    Root: 0
+    Gap: 1
+  Bloom:
+    Root: 5
+    Gap: 0.55
+  Frost:
+    Root: -3
+    Gap: 1.5
+  Scorch:
+    Root: 1
+    Gap: 0.7

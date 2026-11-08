@@ -31,7 +31,10 @@ namespace Core
         public static float Env(float n, float attack = 0.02f, float power = 2f) =>
             n < attack ? n / attack : Mathf.Pow(1f - (n - attack) / (1f - attack), power);
 
-        static readonly System.Random NoiseRng = new System.Random(7);
+        static System.Random NoiseRng = new System.Random(7);
+
+        /// <summary>Restarts the noise sequence, so a sound with noise in it can be rendered identically twice.</summary>
+        public static void SeedNoise(int seed) => NoiseRng = new System.Random(seed);
         public static float Noise() => (float)NoiseRng.NextDouble() * 2f - 1f;
 
         /// <summary>Soft mallet-like note used by the music box and by species calls.</summary>
