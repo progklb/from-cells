@@ -306,7 +306,8 @@ pixel. The devlog's *Try it* cell has the same view, with live meters for the th
 
 Each of these adds one rule of its own, set on its `BiomeProfile` (thirteen worlds in all):
 
-- **Acid:** the water takes 0.5 vigor a second, roughly doubling hunger; armour turns it aside (each
+- **Acid:** a dark acid-green stain closes in from the screen edges (the same vignette as Silt's murk;
+  each world can set its own `Haze`). The water takes 0.5 vigor a second, roughly doubling hunger; armour turns it aside (each
   pair of carapace plates removes about a third). Living there adds strain to the planet, so moods
   shorten and turn harsher the longer you stay. Leans to scorch.
 - **Silt:** you see about a third less, and a murk vignette in the world's colour closes in from the

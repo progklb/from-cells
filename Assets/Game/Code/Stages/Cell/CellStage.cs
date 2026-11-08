@@ -109,13 +109,8 @@ namespace LongMemory
             _note.transform.SetAsFirstSibling();
             _bars = Letterbox.Create(Ctx.UiRoot);
             _bars.transform.SetAsFirstSibling();
-            // Silty water closes in around you, in the planet's own murky colour.
-            if (Biome.Sight < 1f)
-            {
-                Color silt = Color.Lerp(new Color(0.12f, 0.1f, 0.07f), Session.Planet.Tint * 0.35f, 0.4f);
-                silt.a = Mathf.Clamp01(0.92f * (1f - Biome.Sight) / 0.35f);
-                _murk = Murk.Create(Ctx.UiRoot, silt);
-            }
+            // Murky or caustic water closes in from the edges, in the world's own colour.
+            if (Biome.Haze.a > 0f) _murk = Murk.Create(Ctx.UiRoot, Biome.Haze);
             _guide = new PoolGuide(_note, Ctx.Hud);
             PoolLessons.Teach(_guide, this);
 

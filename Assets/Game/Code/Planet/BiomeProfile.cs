@@ -36,6 +36,8 @@ namespace LongMemory
         public float Strain;
         /// <summary>Multiplies how far you can see.</summary>
         public float Sight = 1f;
+        /// <summary>Colour closing in from the screen edges (alpha is its strength), or clear for open water.</summary>
+        public Color Haze = Color.clear;
         /// <summary>Share of loose food that drifts in frozen, inedible until a scorch or a vent thaws it.</summary>
         public float Frozen;
         /// <summary>How many grazing and hunting species share the planet.</summary>
@@ -111,6 +113,7 @@ namespace LongMemory
                 Biome = PoolBiome.Acid, Hue = 0.24f, Lean = Mood.Scorch,
                 Crystal = new Color(0.82f, 0.9f, 0.5f),
                 Food = 0.9f, Minerals = 1.5f, Corrosion = 0.5f, Strain = 0.0015f,
+                Haze = new Color(0.1f, 0.17f, 0.04f, 0.6f),
                 Blurb = "Acid pool. The water eats at everything soft; shells last, and the planet sours as you stay.",
                 Terrain = (o, tier) => { o.Kelp *= 0.4f; o.Rock += 0.2f; o.Ice += 0.1f; },
             },
@@ -119,6 +122,7 @@ namespace LongMemory
                 // Murk: you see less, so hunters are closer by the time you notice them.
                 Biome = PoolBiome.Silt, Hue = 0.09f,
                 Food = 1.1f, Sight = 0.65f, Hunters = 1.2f,
+                Haze = new Color(0.18f, 0.14f, 0.09f, 0.92f),
                 Blurb = "Silt pool. Murky and close. Whatever is out there sees you about when you see it.",
                 Terrain = (o, tier) => { o.Algae += 0.2f; o.Kelp += 0.15f; o.Rock *= 0.8f; },
             },
