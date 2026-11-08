@@ -409,6 +409,8 @@ namespace LongMemory
             });
         }
 
+        public override bool AllowPause => !_finished && _lab == null && _signal == null;
+
         public override void DevComplete()
         {
             if (_lab != null) return;

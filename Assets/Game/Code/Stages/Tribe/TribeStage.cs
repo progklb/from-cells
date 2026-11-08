@@ -532,6 +532,8 @@ namespace LongMemory
             Ctx.Rig.Pulse(0.7f);
         }
 
+        public override bool AllowPause => !_finished;
+
         public override void DevComplete()
         {
             _finished = true;

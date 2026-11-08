@@ -266,3 +266,14 @@ nodes following the head), grey is that spine at rest, green ties each part to t
 each leg's IK (hip, knee, foot) with red for a foot mid-step, and violet is tail chains. Lines are drawn
 after the camera renders, as camera-facing strips of constant pixel width, because GL lines are one
 pixel. The devlog's *Try it* cell has the same view, with live meters for the three springs.
+
+### A pause menu, and Infinite that gives back
+
+- **Pause:** Esc or P in any of the three chapters, but not during a cutscene or with the editor open.
+  Game time eases to a stop over about a third of a second while the world dims behind a panel with
+  Resume, music and effects volume sliders (saved between sessions), and Return to menu, which asks for
+  a second click before abandoning the run. While paused the stage reads no input; on resume time eases
+  back in. The menu runs before the stages each frame, so the Escape that skips a cutscene never also
+  pauses.
+- **Infinite** now puts the stage's currency aside when switched on and restores it when switched off,
+  keeping anything bought in between.

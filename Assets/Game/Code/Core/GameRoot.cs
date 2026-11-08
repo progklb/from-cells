@@ -43,6 +43,7 @@ namespace LongMemory
             hud.Build(canvas, rig);
             _curtain = Ui.Rect("Curtain", canvas).gameObject.AddComponent<Curtain>();
             _curtain.Build();
+            PauseMenu.Create(canvas);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DevPanel.Create(canvas);
 #endif
@@ -73,6 +74,20 @@ namespace LongMemory
         public void DevSkip()
         {
             if (_stage != null && !_curtain.Busy) _stage.DevComplete();
+        }
+
+        /// <summary>Abandons the current run and goes back to the title screen, through the curtain.</summary>
+        public void ReturnToTitle()
+        {
+            if (_stage == null || _curtain.Busy || _current == StageId.Title) return;
+            _curtain.Play(false, "", "", () =>
+            {
+                _ctx.Hud.ResetForStage();
+                Destroy(_stage.gameObject);
+                _stage = null;
+                NewSession(GetComponentInChildren<MusicBox>());
+                Enter(StageId.Title);
+            });
         }
 
         void Enter(StageId id)

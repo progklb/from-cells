@@ -139,6 +139,44 @@ namespace LongMemory
             return field;
         }
 
+        /// <summary>A draggable 0 to 1 slider: a thin track, a coloured fill, and a diamond handle.</summary>
+        public static Slider Slider(Transform parent, float value, Color fill, Action<float> onChanged)
+        {
+            var root = Rect("Slider", parent);
+            var hit = root.gameObject.AddComponent<Image>();
+            hit.color = Color.clear; // the whole row is grabbable, not just the thin track
+            var track = Image(root, new Color(0.13f, 0.18f, 0.27f), Rounded, "Track");
+            track.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            track.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            track.rectTransform.sizeDelta = new Vector2(0f, 6f);
+
+            var fillArea = Rect("Fill Area", root);
+            fillArea.anchorMin = new Vector2(0f, 0.5f);
+            fillArea.anchorMax = new Vector2(1f, 0.5f);
+            fillArea.sizeDelta = new Vector2(0f, 6f);
+            var f = Image(fillArea, fill, Rounded, "Fill");
+            f.rectTransform.sizeDelta = Vector2.zero;
+
+            var handleArea = Rect("Handle Area", root).Stretch();
+            handleArea.offsetMin = new Vector2(9f, 0f);
+            handleArea.offsetMax = new Vector2(-9f, 0f);
+            var handle = Image(handleArea, fill, null, "Handle");
+            handle.rectTransform.sizeDelta = new Vector2(14f, 14f);
+            handle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+
+            var s = root.gameObject.AddComponent<Slider>();
+            s.transition = Selectable.Transition.None;
+            s.fillRect = f.rectTransform;
+            s.handleRect = handle.rectTransform;
+            s.targetGraphic = handle;
+            s.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            s.minValue = 0f;
+            s.maxValue = 1f;
+            s.value = value;
+            s.onValueChanged.AddListener(v => onChanged?.Invoke(v));
+            return s;
+        }
+
         /// <summary>Thin track with a coloured fill, in the manner of a gauge.</summary>
         public static RectTransform Bar(Transform parent, Color fill)
         {

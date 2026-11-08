@@ -34,6 +34,7 @@ new formations and life appear. Fill the fourth tier and the shore appears.
 | **Shore** | WASD to move, LMB to attack, Space to jump, R to answer a call (then 1 2 3), Tab at the nest for the editor, hold RMB to orbit, wheel to zoom |
 | **Fire** | Drag LMB to select; RMB orders them to a camp, a bush, your fire or open ground; WASD to pan, Q and E to rotate, wheel to zoom; on the overview map LMB looks and RMB orders. Idle kin gather and spears guard the fire |
 | **Genome editor** | Select a gene, LMB on the body to attach, RMB to remove; scroll to sculpt girth on land |
+| **Any chapter** | Esc or P pauses (resume, music and effects volume, return to menu) |
 
 ## How the code is organised
 
