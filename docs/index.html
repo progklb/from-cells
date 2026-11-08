@@ -33,8 +33,8 @@
 <!-- ============================================================ STATS -->
 <section class="stats" aria-label="Project at a glance">
   <div class="stat"><b data-count="4">0</b><span>days</span></div>
-  <div class="stat"><b data-count="43">0</b><span>commits</span></div>
-  <div class="stat"><b data-count="158">0</b><span>screenshots</span></div>
+  <div class="stat"><b data-count="51">0</b><span>commits</span></div>
+  <div class="stat"><b data-count="169">0</b><span>screenshots</span></div>
   <div class="stat"><b data-count="3">0</b><span>chapters</span></div>
   <div class="stat"><b data-count="0" data-text="0">0</b><span>imported art</span></div>
 </section>
@@ -439,6 +439,30 @@
     </div>
   </article>
 
+  <!-- 18 -->
+  <article class="entry" id="layers">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 22:00</time>
+      <span class="logline">Reorganising. The line remembers where it put things.</span>
+    </header>
+    <h2><span class="num">18</span> Under the skin</h2>
+    <div class="prose">
+      <p>Seventeen chapters in, the code had grown into one big drawer. This milestone has nothing new to play, but it changes how everything after it gets built. The code is now in two layers, and anything worth tuning has moved out of the code into assets you can edit live.</p>
+    </div>
+    <div class="layers reveal">
+      <div class="layer"><h3>Core</h3><p>Generic, reusable, and knows nothing about this game: mesh builders, springs, particles, the synth, the interface toolkit and its theme, and settings assets. It's its own assembly with its own tests.</p></div>
+      <div class="arrow">uses</div>
+      <div class="layer game"><h3>Game</h3><p>From Cells itself: stages, genes, species, planets. It builds on Core, and Core never reaches back. The compiler enforces that.</p></div>
+    </div>
+    <div class="prose">
+      <p>Balance, colours and timings used to be numbers in the code. Now they live in assets edited in the Inspector, and changes show up immediately, even mid-game. Each of the thirteen pools is one asset now: its feeding, its dangers, its climate, and a short list of rules that shape its terrain. A fourteenth world is a new asset, with no code. Before the old code was deleted, every one of the 572 terrain values the assets produce was checked against it, and they all match.</p>
+    </div>
+    <div class="asset-pair">
+      <figure class="shot tall reveal"><img src="img/inspector_acid.jpg" alt="The Unity Inspector showing the Acid biome asset: blurb, hue, crystal and haze colours, feeding, life, hazards, climate lean and terrain rules" loading="lazy"><figcaption>The Acid pool, as an asset.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/world_acid_haze.jpg" alt="The acid pool in play, its edges stained green" loading="lazy"><figcaption>…and the world it makes. Corrosion 0.5, Haze dark green, Leans To Scorch.</figcaption></figure>
+    </div>
+  </article>
+
   <!-- END -->
   <section class="coda">
     <p class="coda-line"><span class="blink">▍</span>Generation 1 complete. The line continues.</p>
@@ -449,7 +473,7 @@
 
 <footer class="foot">
   <span>From Cells · working title</span>
-  <span>Every image on this page is an unedited in-game screenshot.</span>
+  <span>Every image on this page is an unretouched screenshot of the game or its editor.</span>
 </footer>
 
 <div class="lightbox" hidden><img alt=""><p></p><button aria-label="Close">×</button></div>
