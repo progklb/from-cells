@@ -41,7 +41,17 @@ namespace LongMemory
             return pick;
         }
 
-        /// <summary>Leaving the water, the line has seen enough of the world to try anything.</summary>
+        /// <summary>
+        /// Quietly learns every part the body carries (a metamorphosis can grow parts the line never found),
+        /// and leg pairs, which no walking line can be without.
+        /// </summary>
+        public void LearnCarried(Genome body)
+        {
+            foreach (var gene in body.Parts) _known.Add(gene.Kind);
+            _known.Add(PartKind.Cilia);
+        }
+
+        /// <summary>Learns every part at once, for the debug controls and tests.</summary>
         public void LearnEverything()
         {
             foreach (var k in PartCatalog.All) _known.Add(k);

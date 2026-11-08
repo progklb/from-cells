@@ -39,7 +39,7 @@ namespace LongMemory
 
         void Build(string title)
         {
-            _lab = new EvolutionLab(_ctx.Session);
+            _lab = new EvolutionLab(_ctx.Session, knows: _ctx.Session.Lineage.Knows);
             _lab.Changed += OnChanged;
             _floor = new FlatGround(0f);
             _pos = new Vector3(0f, 0f, SpotZ);

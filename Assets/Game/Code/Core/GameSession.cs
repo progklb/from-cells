@@ -25,7 +25,7 @@ namespace LongMemory
         {
             Rng = new System.Random(seed);
             Planet = PlanetIdentity.Generate(new System.Random(seed ^ 0x5f3759df));
-            Climate = new PlanetClimate(Rng);
+            Climate = new PlanetClimate(Rng, () => Planet.Profile.Lean);
             Species = new SpeciesRegistry(Chronicle);
             Species.Seed(Rng);
             Species.Befriended += _ => Lineage.Friendships++;
@@ -37,7 +37,6 @@ namespace LongMemory
         public string TurnOfTheAge()
         {
             Lineage.Forms.Add(Player.Clone());
-            Lineage.LearnEverything();
             // Whatever the pool's nutrients didn't become, the land receives as biomass.
             if (!Nutrients.IsEmpty)
             {
@@ -46,6 +45,8 @@ namespace LongMemory
             }
             string change = Metamorphosis.Apply(Player, Lineage.Instinct);
             Metamorphosis.EnsureMouth(Player);
+            // The line keeps what it found and whatever its body now carries; the rest is still out there to unearth.
+            Lineage.LearnCarried(Player);
             Species.EvolveAll(Rng, Climate.LastHarsh);
             Chronicle.Write(change);
             return change;

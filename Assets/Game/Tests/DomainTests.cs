@@ -233,6 +233,19 @@ namespace LongMemory.Tests
             NUnit.Framework.Assert.AreEqual(1, s.Lineage.Forms.Count);
             NUnit.Framework.Assert.IsTrue(s.Player.Has(PartKind.Filter) || s.Player.Has(PartKind.Jaw));
         }
+
+        [NUnit.Framework.Test]
+        public void TheLandKnowsOnlyWhatWasFoundCarriedOrNeededToWalk()
+        {
+            var s = new GameSession(1);
+            s.Lineage.Discover(PartKind.Eyespot);
+            s.TurnOfTheAge();
+            NUnit.Framework.Assert.IsTrue(s.Lineage.Knows(PartKind.Eyespot));
+            NUnit.Framework.Assert.IsTrue(s.Lineage.Knows(PartKind.Cilia), "legs are never a secret on land");
+            foreach (var gene in s.Player.Parts)
+                NUnit.Framework.Assert.IsTrue(s.Lineage.Knows(gene.Kind), $"the body carries an unknown {gene.Kind}");
+            NUnit.Framework.Assert.IsFalse(s.Lineage.KnowsEverything);
+        }
     }
 
     public class DevTests
@@ -446,7 +459,7 @@ namespace LongMemory.Tests
             s.TurnOfTheAge();
             Assert.AreEqual(5, s.Biomass);
             Assert.IsTrue(s.Nutrients.IsEmpty);
-            Assert.IsTrue(s.Lineage.KnowsEverything);
+            Assert.IsFalse(s.Lineage.KnowsEverything);
         }
     }
 
@@ -559,6 +572,39 @@ namespace LongMemory.Tests
                 Assert.That(p.Hue, Is.InRange(0f, 1f));
             }
             Assert.Greater(names.Count, 10);
+        }
+
+        [Test]
+        public void EveryBiomeHasItsOwnProfileAndRerollsReachThemAll()
+        {
+            var seen = new System.Collections.Generic.HashSet<PoolBiome>();
+            foreach (PoolBiome b in System.Enum.GetValues(typeof(PoolBiome)))
+            {
+                var profile = BiomeProfile.Of(b);
+                Assert.AreEqual(b, profile.Biome, $"{b} has no profile");
+                Assert.IsFalse(string.IsNullOrEmpty(profile.Blurb));
+                Assert.That(profile.Food, Is.GreaterThan(0f));
+                Assert.That(profile.Crowd, Is.GreaterThan(0f));
+            }
+            var rng = new System.Random(3);
+            var p = PlanetIdentity.Generate(rng);
+            for (int i = 0; i < 400; i++) { p.Reroll(rng); seen.Add(p.Biome); }
+            Assert.AreEqual(BiomeProfile.All.Length, seen.Count);
+        }
+
+        [Test]
+        public void AWorldThatLeansKeepsReturningToItsMood()
+        {
+            int Count(PlanetClimate climate)
+            {
+                int frost = 0;
+                climate.Shifted += m => { if (m == Mood.Frost) frost++; };
+                for (int i = 0; i < 20000; i++) climate.Tick(1f);
+                return frost;
+            }
+            int plain = Count(new PlanetClimate(new System.Random(5)));
+            int leaning = Count(new PlanetClimate(new System.Random(5), () => Mood.Frost));
+            Assert.Greater(leaning, plain * 1.3f);
         }
     }
 }

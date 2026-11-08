@@ -72,13 +72,19 @@ namespace LongMemory
         void Update() => _age += Time.deltaTime;
     }
 
-    /// <summary>A fossil in the rock: one of your dead, or the last of someone you wiped out.</summary>
+    /// <summary>
+    /// A fossil in the rock: one of your dead, the last of someone you wiped out, or an ancient form
+    /// older than your line that still holds an adaptation you never found.
+    /// </summary>
     public sealed class Fossil : MonoBehaviour
     {
         public string Epitaph { get; private set; }
         public Vector3 Position => transform.position;
 
-        public static Fossil Spawn(Transform parent, Vector3 at, string epitaph)
+        /// <summary>Ancient fossils teach the line a part it has not found yet.</summary>
+        public bool Ancient { get; private set; }
+
+        public static Fossil Spawn(Transform parent, Vector3 at, string epitaph, bool ancient = false)
         {
             var go = new GameObject("Fossil");
             go.transform.SetParent(parent, false);
@@ -86,6 +92,9 @@ namespace LongMemory
             go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             var f = go.AddComponent<Fossil>();
             f.Epitaph = epitaph;
+            f.Ancient = ancient;
+            // Ancient ones are marked in amber and stand taller, so they read as something to seek out.
+            Color mark = ancient ? Palette.Amber : Palette.Violet;
             // Half-buried ribs around a spine, in pale stone, with a faint marker so it can be found.
             var (spine, _) = Sculpt.Make("Spine", go.transform, Mesh3D.Box(), Materials.Flat, Palette.PaleStone, castShadow: true);
             spine.At(new Vector3(0f, 0.08f, 0f), new Vector3(0.14f, 0.14f, 1.8f));
@@ -99,9 +108,9 @@ namespace LongMemory
                     rib.transform.localRotation = Quaternion.Euler(0f, 0f, side * 28f);
                 }
             }
-            var (beacon, paint) = Sculpt.Make("Marker", go.transform, Mesh3D.Limb(), Materials.Flat, Palette.Violet);
-            beacon.At(new Vector3(0f, 0f, 0f), new Vector3(0.05f, 3.2f, 0.05f));
-            paint.Glow(Palette.Violet * 1.4f);
+            var (beacon, paint) = Sculpt.Make("Marker", go.transform, Mesh3D.Limb(), Materials.Flat, mark);
+            beacon.At(new Vector3(0f, 0f, 0f), new Vector3(0.05f, ancient ? 5f : 3.2f, 0.05f));
+            paint.Glow(mark * 1.4f);
             return f;
         }
     }

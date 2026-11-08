@@ -186,11 +186,28 @@ namespace LongMemory
                 if (Flat(f.Position, p) > FossilRange) continue;
                 _hud.Log("Fossil: " + f.Epitaph);
                 _session.Chronicle.Write("Unearthed: " + f.Epitaph);
+                if (f.Ancient) Unearth();
                 Fed(f.Position + Vector3.up, 5, 0f, Palette.Violet, false);
                 Sfx.Play(Sound.Sparkle, 0.7f);
                 UnityEngine.Object.Destroy(f.gameObject);
                 _fossils.RemoveAt(i);
             }
+        }
+
+        /// <summary>An ancient form teaches the line one adaptation it never found in the water.</summary>
+        void Unearth()
+        {
+            var learned = _session.Lineage.DiscoverAny(_session.Rng);
+            if (!learned.HasValue)
+            {
+                _hud.Log("Nothing in it your line doesn't already know.");
+                return;
+            }
+            string name = PartCatalog.Info(learned.Value).CreatureName;
+            _hud.Log($"DISCOVERY. {name}. Evolve it at the nest.");
+            _hud.Banner(name, "Remembered from the rock");
+            _session.Chronicle.Write($"The line remembered the {name.ToLowerInvariant()}.");
+            Sfx.Play(Sound.Levelup, 0.6f);
         }
 
         void Fed(Vector3 at, int biomass, float heal, Color color, bool plant)
