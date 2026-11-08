@@ -236,6 +236,7 @@ namespace LongMemory
             _menu.Readout(() => $"{(stage != null ? stage.GetType().Name.Replace("Stage", "") : "-"),-9} {_fps,4:0} fps  time ×{Time.timeScale:0.00}");
             _menu.Toggle("God mode", () => DevSettings.God, v => DevSettings.God = v);
             _menu.Toggle("Infinite", () => DevSettings.Infinite, v => DevSettings.Infinite = v);
+            _menu.Toggle("Skeletons", () => DevSettings.Skeletons, v => DevSettings.Skeletons = v);
             _menu.Choice("Speed", new[] { "¼", "½", "1", "2", "4" }, () => Array.IndexOf(Speeds, DevSettings.Speed), i => DevSettings.Speed = Speeds[i]);
             _menu.Button("Next stage", () => GameRoot.Instance.DevSkip());
             _menu.Button("Close panel", () => SetOpen(false));

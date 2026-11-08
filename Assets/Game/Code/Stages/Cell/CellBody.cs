@@ -331,6 +331,45 @@ namespace LongMemory
                 _spine.Tick(dt, transform.eulerAngles.z, speed01);
                 Bend();
             }
+            if (SkeletonOverlay.On) DrawSkeleton();
+        }
+
+        /// <summary>
+        /// The debug view of this body: the unbent midline (grey), the live spine with its joints (cyan),
+        /// each part's anchor tied to the spine (green), and the tips that can wound (red).
+        /// </summary>
+        void DrawSkeleton()
+        {
+            const int Stations = 9;
+            float joint = 0.06f * transform.lossyScale.x;
+            Vector3 W(Vector2 local) => transform.TransformPoint(new Vector3(local.x, local.y, -0.3f));
+
+            Vector3 restPrev = default, bentPrev = default;
+            for (int i = 0; i < Stations; i++)
+            {
+                float x = Mathf.Lerp(Rx, -Rx, i / (float)(Stations - 1));
+                Vector3 rest = W(new Vector2(x, 0f));
+                Vector3 bent = W(Flexible ? _spine.Map(new Vector2(x, 0f)) : new Vector2(x, 0f));
+                if (i > 0)
+                {
+                    SkeletonOverlay.Line(restPrev, rest, SkeletonOverlay.Rest);
+                    SkeletonOverlay.Line(bentPrev, bent, SkeletonOverlay.Bone);
+                }
+                SkeletonOverlay.Joint2D(bent, i == 0 ? joint * 1.6f : joint, SkeletonOverlay.Bone);
+                restPrev = rest;
+                bentPrev = bent;
+            }
+
+            foreach (var rider in _riders)
+            {
+                if (rider.T == null) continue;
+                Vector2 onSpine = new Vector2(Mathf.Clamp(rider.Rest.x, -Rx, Rx), 0f);
+                Vector3 from = W(Flexible ? _spine.Map(onSpine) : onSpine);
+                Vector3 at = W(rider.T.localPosition);
+                SkeletonOverlay.Line(from, at, SkeletonOverlay.Anchor);
+                SkeletonOverlay.Joint2D(at, joint * 0.7f, SkeletonOverlay.Anchor);
+            }
+            foreach (var c in _contacts) SkeletonOverlay.Joint2D(W(c.LocalTip), joint * 1.2f, SkeletonOverlay.Tip);
         }
 
         /// <summary>

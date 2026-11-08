@@ -12,6 +12,8 @@ namespace LongMemory
         public static bool Infinite;
         /// <summary>Multiplies the game's timescale, on top of hit-stop and slow motion.</summary>
         public static float Speed = 1f;
+        /// <summary>Draw every body's skeleton over the game (see <see cref="SkeletonOverlay"/>).</summary>
+        public static bool Skeletons;
 
         /// <summary>What "infinite" tops a currency up to.</summary>
         public const int Plenty = 999;
