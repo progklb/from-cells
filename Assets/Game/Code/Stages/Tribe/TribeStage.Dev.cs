@@ -5,6 +5,8 @@ namespace LongMemory
     /// <summary>The fire's debug controls: food, kin, and settling rival camps.</summary>
     public sealed partial class TribeStage
     {
+        readonly InfiniteStash<int> _devInfinite = new InfiniteStash<int>();
+
         public void BuildDevMenu(DevMenu menu)
         {
             menu.Header("The fire");
@@ -25,7 +27,7 @@ namespace LongMemory
                 _sim.Home.Integrity = TribeCamp.MaxIntegrity;
                 foreach (var u in _sim.Home.Units) u.Vigor = u.MaxVigor;
             }
-            if (DevSettings.Infinite) _sim.Food = Mathf.Max(_sim.Food, DevSettings.Plenty);
+            _devInfinite.Sustain(() => _sim.Food, v => _sim.Food = v, v => Mathf.Max(v, DevSettings.Plenty));
         }
 
         TribeCamp DevNextRival()

@@ -5,6 +5,8 @@ namespace LongMemory
     /// <summary>The shore's debug controls: biomass, awakening, and the player's life.</summary>
     public sealed partial class CreatureStage
     {
+        readonly InfiniteStash<int> _devInfinite = new InfiniteStash<int>();
+
         public void BuildDevMenu(DevMenu menu)
         {
             menu.Header("The shore");
@@ -22,7 +24,7 @@ namespace LongMemory
                 _player.Grace = Mathf.Max(_player.Grace, 0.2f);
                 _player.Vigor = _player.MaxVigor;
             }
-            if (DevSettings.Infinite) Session.Biomass = Mathf.Max(Session.Biomass, DevSettings.Plenty);
+            _devInfinite.Sustain(() => Session.Biomass, v => Session.Biomass = v, v => Mathf.Max(v, DevSettings.Plenty));
         }
     }
 }

@@ -8,6 +8,7 @@ namespace LongMemory
     {
         /// <summary>Set while a debug control teaches parts, so they are logged rather than announced one card each.</summary>
         bool _devQuiet;
+        readonly InfiniteStash<NutrientBag> _devInfinite = new InfiniteStash<NutrientBag>();
 
         public void BuildDevMenu(DevMenu menu)
         {
@@ -55,12 +56,11 @@ namespace LongMemory
                 _player.Grace = Mathf.Max(_player.Grace, 0.2f);
                 _player.Vigor = _player.MaxVigor;
             }
-            if (DevSettings.Infinite)
+            _devInfinite.Sustain(() => Session.Nutrients, b => Session.Nutrients = b, bag =>
             {
-                var bag = Session.Nutrients;
                 foreach (var n in NutrientBag.All) bag[n] = Mathf.Max(bag[n], DevSettings.Plenty);
-                Session.Nutrients = bag;
-            }
+                return bag;
+            });
         }
 
         /// <summary>Ends the tutorial: no more notes, the witness scene counts as seen, and the whole HUD shows.</summary>
