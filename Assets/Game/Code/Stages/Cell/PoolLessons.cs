@@ -122,7 +122,7 @@ namespace LongMemory
             {
                 Title = "Your body can change",
                 LiveBody = () => $"What you absorb is material for new parts. Protein, from the remains of other cells, is the richest of all. Your line already knows {(s.NewPartsKnown > 1 ? "several adaptations" : "one adaptation")}: TAB opens the genome editor to see {(s.NewPartsKnown > 1 ? "them" : "it")}.",
-                Reveal = HudPart.Wallet | HudPart.Log | HudPart.Tabs | HudPart.Readouts,
+                Reveal = HudPart.Wallet | HudPart.Log | HudPart.Readouts,
                 Ready = () => met && s.Witnessed && Calm(),
                 Learned = () => s.LabOpened,
                 MinTime = 4f,

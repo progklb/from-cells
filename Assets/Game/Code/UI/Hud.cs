@@ -8,7 +8,6 @@ namespace LongMemory
     public sealed class Hud : MonoBehaviour
     {
         const int LogLines = 6;
-        static readonly string[] StageTabs = { "1  Pool", "2  Shore", "3  Fire" };
 
         sealed class Floater
         {
@@ -20,10 +19,9 @@ namespace LongMemory
         readonly List<Floater> _floaters = new List<Floater>();
         readonly List<string> _log = new List<string>();
         readonly List<(Text name, Text state)> _speciesRows = new List<(Text, Text)>();
-        readonly List<(Image fill, Image border, Text label)> _tabs = new List<(Image, Image, Text)>();
 
         RectTransform _root, _vigorFill, _awakeFill, _strainFill;
-        GameObject _summary, _readouts, _logPanel, _tabStrip, _hintBack;
+        GameObject _summary, _readouts, _logPanel, _hintBack;
         Text _stageIndex, _title, _subtitle, _description, _biomass, _instinct, _mood, _shifts, _logText, _hint, _vigorValue, _awakeValue;
         Text _vigorName, _awakeName, _walletName, _bannerTitle, _bannerSub;
         HudPart _revealed = HudPart.All;
@@ -45,7 +43,6 @@ namespace LongMemory
             BuildSummary();
             BuildReadouts();
             BuildLog();
-            BuildTabs();
 
             var hintBack = Ui.Image(_root, new Color(Palette.Void.r, Palette.Void.g, Palette.Void.b, 0.72f), Ui.Rounded, "HintBack");
             hintBack.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(780f, 30f));
@@ -115,20 +112,6 @@ namespace LongMemory
             holder.gameObject.SetActive(false);
         }
 
-        void BuildTabs()
-        {
-            var strip = Ui.Rect("Tabs", _root).Place(new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(570f, 36f));
-            _tabStrip = strip.gameObject;
-            for (int i = 0; i < StageTabs.Length; i++)
-            {
-                var bg = Ui.Panel(strip, new Color(0.055f, 0.08f, 0.135f, 0.92f));
-                bg.rectTransform.Place(new Vector2(0f, 0f), new Vector2(i * 192f, 0f), new Vector2(184f, 36f));
-                var label = Ui.Label(bg.transform, StageTabs[i], 18, Palette.Dim, TextAnchor.MiddleCenter);
-                label.rectTransform.Stretch();
-                _tabs.Add((bg, bg.transform.GetChild(0).GetComponent<Image>(), label));
-            }
-        }
-
         public void Attach(GameSession session)
         {
             if (_session != null) _session.Species.Remarked -= Log;
@@ -166,7 +149,7 @@ namespace LongMemory
 
         void ApplyReveal()
         {
-            foreach (HudPart part in new[] { HudPart.Summary, HudPart.Vigor, HudPart.Growth, HudPart.Wallet, HudPart.Readouts, HudPart.Log, HudPart.Tabs, HudPart.Hint })
+            foreach (HudPart part in new[] { HudPart.Summary, HudPart.Vigor, HudPart.Growth, HudPart.Wallet, HudPart.Readouts, HudPart.Log, HudPart.Hint })
             {
                 bool on = _vitals && (_revealed & part) != 0;
                 foreach (var go in Group(part)) if (go != null) go.SetActive(on);
@@ -181,7 +164,6 @@ namespace LongMemory
             if ((parts & HudPart.Wallet) != 0) { yield return _walletName.gameObject; yield return _biomass.gameObject; }
             if ((parts & HudPart.Readouts) != 0) yield return _readouts;
             if ((parts & HudPart.Log) != 0) yield return _logPanel;
-            if ((parts & HudPart.Tabs) != 0) yield return _tabStrip;
             if ((parts & HudPart.Hint) != 0) yield return _hintBack;
         }
 
@@ -227,15 +209,10 @@ namespace LongMemory
         /// <summary>Sets the stage card. index is 1-based.</summary>
         public void SetStage(int index, string title, string description)
         {
-            _stageIndex.text = $"EVOLUTION  ·  {index:00} / {StageTabs.Length:00}";
+            // Only the chapter you are in: no tally of how many lie ahead, so each one arrives unannounced.
+            _stageIndex.text = $"EVOLUTION  ·  {index:00}";
             _title.text = title;
             _description.text = description;
-            for (int i = 0; i < _tabs.Count; i++)
-            {
-                bool active = i == index - 1;
-                _tabs[i].border.color = active ? Palette.Accent : Palette.Hairline;
-                _tabs[i].label.color = active ? Palette.Accent : Palette.Dim;
-            }
         }
 
         public void SetVigor(float value)
@@ -377,7 +354,6 @@ namespace LongMemory
         Wallet = 8,
         Readouts = 16,
         Log = 32,
-        Tabs = 64,
         Hint = 128,
         All = 255,
     }

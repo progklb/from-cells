@@ -15,19 +15,21 @@ namespace LongMemory
         EvolutionLab _lab;
         Func<PartInfo, string> _naming;
         Text _walletName, _biomassText, _bill, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
-        bool _pigmentAccent;
+        bool _pigmentAccent, _hideUnknown;
 
         public PartKind? Selected { get; private set; }
 
         public event Action Done;
 
         /// <summary>Creates the screen as a child of the given root.</summary>
-        public static LabScreen Create(RectTransform root, EvolutionLab lab, string title, string tip, Func<PartInfo, string> naming)
+        /// <param name="hideUnknown">Leave undiscovered genes out entirely, rather than showing a clue to each.</param>
+        public static LabScreen Create(RectTransform root, EvolutionLab lab, string title, string tip, Func<PartInfo, string> naming, bool hideUnknown = false)
         {
             var rt = Ui.Rect("LabScreen", root).Stretch();
             var s = rt.gameObject.AddComponent<LabScreen>();
             s._lab = lab;
             s._naming = naming;
+            s._hideUnknown = hideUnknown;
             s.Build(title, tip);
             lab.Changed += s.Refresh;
             s.Refresh();
@@ -60,6 +62,7 @@ namespace LongMemory
             c.Section("Genes");
             foreach (var kind in PartCatalog.All)
             {
+                if (_hideUnknown && !_lab.IsKnown(kind)) continue;
                 PartKind k = kind;
                 var button = c.Button("", () => Select(k), 68f);
                 var rt = button.transform;
@@ -157,7 +160,8 @@ namespace LongMemory
             foreach (var kind in PartCatalog.All)
             {
                 var info = PartCatalog.Info(kind);
-                var (border, name, cost) = _rows[kind];
+                if (!_rows.TryGetValue(kind, out var row)) continue;
+                var (border, name, cost) = row;
                 if (!_lab.IsKnown(kind))
                 {
                     // Undiscovered genes show only a clue, never their name or stats.

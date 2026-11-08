@@ -49,7 +49,7 @@ namespace LongMemory
             grid.position = new Vector3(0f, -0.02f, SpotZ);
 
             _ctx.Hud.ShowVitals(false);
-            _screen = LabScreen.Create(_ctx.UiRoot, _lab, title, "Select a gene, click the body to attach it  ·  right-click removes  ·  scroll sculpts girth  ·  hold RMB and drag to orbit", i => i.CreatureName);
+            _screen = LabScreen.Create(_ctx.UiRoot, _lab, title, "Select a gene, click the body to attach it  ·  right-click removes  ·  scroll sculpts girth  ·  hold RMB and drag to orbit", i => i.CreatureName, hideUnknown: true);
             _screen.transform.SetAsFirstSibling();
             _screen.Done += Close;
 
