@@ -209,8 +209,8 @@ First hand playtest: the notes came too fast and stacked up after the hunter sce
 rushed rather than read.
 
 - **The pool slows to a tenth of normal speed while a new note is read,** and stays slow until you press
-  any key or mouse button. Presses in the first 1.5 seconds don't count, so a note that arrives
-  mid-keypress isn't skipped unseen. After that, "any key to continue" fades in at the note's corner.
+  holds any key or mouse button for a second (see below). Presses in the first 1.5 seconds don't count, so a note that arrives
+  mid-keypress isn't skipped unseen. After that, "hold any key to continue" fades in at the note's corner.
   Notes are paced in real time, with 4 quiet seconds between them.
 - **The hunter scene no longer follows the first growth.** The core sequence is now: swim, eat, grow,
   vigor, then a *Taste the pool* checklist (sugar, minerals and lumen, each with what it looks like,
@@ -225,3 +225,29 @@ rushed rather than read.
   wait until all of this is done.
 - Protein (the fourth food) is introduced in that note, since eating it needs the mandibles the scene
   reveals.
+
+### Second playtest notes
+
+- **Editing is free until you commit.** The genome editor keeps a running bill of everything changed
+  since it opened: parts added (full price), parts the body already had taken off (half back), and net
+  steps of reshaping. Elongate twice and shorten once and you owe one step. *Undo all changes* puts the
+  body back at no cost, and only *Commit genome* pays. The wallet shows what will be left after commit,
+  and part prices are coloured against that.
+- **Notes need a one-second hold, not a tap.** After the lock-out, a fresh press has to be held while a
+  small wheel beside "hold any key to continue" charges; letting go drains it. A key that was already
+  down when the note arrived (steering) doesn't count. The same hold now moves the hunter scene's
+  captions on: each stays until read, and the hunter keeps feeding until the last one is.
+- **No hunters before the hunter scene.** While the guided pool is still teaching feeding and
+  befriending, random spawns are grazers only. The scene introduces the first hunter. Spawns named
+  explicitly (the scene, the debug panel) are unaffected. Jellies don't appear before size III anyway.
+- **Befriending shows its progress.** Every call (or kill) that changes how a species sees you rings
+  that lineage's members on screen, floats the change over the nearest ("+7% Kryith"), and brings up a
+  meter above the hint bar: species, attitude, a bar for how far through that attitude you are, and
+  "57% of the way to friendly". The percentage is the share of the way to the next attitude, so a
+  wary species needs about seven calls to become friendly. Crossing into a new attitude says so.
+- **Bodies bend.** A pool cell's midline is a few damped springs: a C curl, an S kink, and a swimming
+  wave from head to tail. Turning curls the body along the path its head took, swimming ripples it, and
+  collisions with cells or rocks bend it where they land (and nudge its heading). The membrane, parts
+  and part tips follow the bend, so spines and jaws hit where they appear to be. Long bodies are supple
+  and turn a little more slowly; round cells barely bend. The editor preview stays rigid so parts land
+  where you click. Not yet on land: the shore's creatures already have jointed spines.
