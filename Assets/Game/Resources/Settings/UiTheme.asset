@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57ecc2bd0c1d8dd45bd93c9f58c6255f, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: Core::Core.UiTheme
+  SansFonts:
+  - Segoe UI
+  - Helvetica Neue
+  - Arial
+  MonoFonts:
+  - Consolas
+  - Menlo
+  - Courier New
+  FontScale: 1
+  Backdrop: {r: 0.035, g: 0.05, b: 0.09, a: 1}
+  Panel: {r: 0.055, g: 0.08, b: 0.135, a: 0.9}
+  Control: {r: 0.08, g: 0.12, b: 0.19, a: 0.95}
+  Track: {r: 0.13, g: 0.18, b: 0.27, a: 1}
+  Hairline: {r: 0.17, g: 0.25, b: 0.36, a: 1}
+  Text: {r: 0.86, g: 0.89, b: 0.93, a: 1}
+  Body: {r: 0.78, g: 0.82, b: 0.87, a: 1}
+  Dim: {r: 0.52, g: 0.59, b: 0.68, a: 1}
+  Accent: {r: 0.33, g: 0.85, b: 0.88, a: 1}
+  Positive: {r: 0.25, g: 0.88, b: 0.62, a: 1}
+  LabelSize: 22
+  ButtonSize: 20
+  SectionSize: 16
+  RowSize: 18
+  BodySize: 19
+  PromptSize: 13
+  CaptionSize: 26
+  HoldPromptText: hold any key to continue
+  HoldLockOut: 1.5
+  HoldTime: 1
+  HoverScale: 1.015
+  LetterboxHeight: 110

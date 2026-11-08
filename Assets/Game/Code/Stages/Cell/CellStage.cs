@@ -111,7 +111,7 @@ namespace LongMemory
             _bars = Letterbox.Create(Ctx.UiRoot);
             _bars.transform.SetAsFirstSibling();
             // Murky or caustic water closes in from the edges, in the world's own colour.
-            if (Biome.Haze.a > 0f) _murk = Murk.Create(Ctx.UiRoot, Biome.Haze);
+            if (Biome.Haze.a > 0f) _murk = EdgeTint.Create(Ctx.UiRoot, Biome.Haze);
             _guide = new PoolGuide(_note, Ctx.Hud);
             PoolLessons.Teach(_guide, this);
 

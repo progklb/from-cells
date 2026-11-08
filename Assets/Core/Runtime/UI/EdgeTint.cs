@@ -1,20 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>
-    /// Murky water closing in from the edges of the screen: clear around you, thick at the borders.
-    /// Drawn under every panel, so it dims the world and never the instruments.
+    /// A colour closing in from the edges of the screen: clear in the middle, thick at the borders.
+    /// Created as the first child of its root, so it sits under every panel and tints only the world.
     /// </summary>
-    public static class Murk
+    public static class EdgeTint
     {
         const int Size = 128;
         static Sprite _sprite;
 
         public static Image Create(RectTransform root, Color color)
         {
-            var image = Ui.Image(root, color, Vignette(), "Murk");
+            var image = Ui.Image(root, color, Falloff(), "EdgeTint");
             image.rectTransform.Stretch();
             image.raycastTarget = false;
             image.transform.SetAsFirstSibling();
@@ -22,10 +22,10 @@ namespace LongMemory
         }
 
         /// <summary>A soft ring: transparent in the middle, rising to opaque at the corners.</summary>
-        static Sprite Vignette()
+        static Sprite Falloff()
         {
             if (_sprite != null) return _sprite;
-            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Murk" };
+            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "EdgeTint" };
             var pixels = new Color32[Size * Size];
             for (int y = 0; y < Size; y++)
             for (int x = 0; x < Size; x++)

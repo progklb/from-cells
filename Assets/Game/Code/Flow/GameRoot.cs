@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Core;
 
 namespace LongMemory
 {
@@ -38,6 +39,7 @@ namespace LongMemory
             _sun.shadowStrength = 0.75f;
             _sun.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
 
+            Ui.ClickSound = () => Sfx.Play(Sound.UiClick);
             var canvas = Ui.CreateCanvas(transform);
             var hud = Ui.Rect("Hud", canvas).gameObject.AddComponent<Hud>();
             hud.Build(canvas, rig);

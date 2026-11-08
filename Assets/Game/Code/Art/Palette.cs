@@ -1,17 +1,20 @@
 using UnityEngine;
+using Core;
 
 namespace LongMemory
 {
     /// <summary>The game's colour story: a dark void, matte natural tones, and sparing light.</summary>
     public static class Palette
     {
-        // Interface and light.
-        public static readonly Color Void = new Color(0.035f, 0.05f, 0.09f);
-        public static readonly Color PanelFill = new Color(0.055f, 0.08f, 0.135f, 0.9f);
-        public static readonly Color Hairline = new Color(0.17f, 0.25f, 0.36f);
-        public static readonly Color Text = new Color(0.86f, 0.89f, 0.93f);
-        public static readonly Color Dim = new Color(0.52f, 0.59f, 0.68f);
-        public static readonly Color Accent = new Color(0.33f, 0.85f, 0.88f);
+        // Interface: owned by the Core UI theme, so the toolkit and the game share one set of values.
+        public static Color Void => UiTheme.Instance.Backdrop;
+        public static Color PanelFill => UiTheme.Instance.Panel;
+        public static Color Hairline => UiTheme.Instance.Hairline;
+        public static Color Text => UiTheme.Instance.Text;
+        public static Color Dim => UiTheme.Instance.Dim;
+        public static Color Accent => UiTheme.Instance.Accent;
+
+        // Light.
         public static readonly Color Mint = new Color(0.25f, 0.88f, 0.62f);
         public static readonly Color Amber = new Color(0.95f, 0.62f, 0.3f);
         public static readonly Color Rose = new Color(1f, 0.36f, 0.45f);

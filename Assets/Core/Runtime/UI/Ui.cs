@@ -3,9 +3,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
-using Core;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>Code-first uGUI toolkit in the instrument-panel style. All sprites are generated.</summary>
     public static class Ui
@@ -13,8 +12,14 @@ namespace LongMemory
         static Font _sans, _mono;
         static Sprite _rounded, _border, _ring;
 
-        public static Font Sans => _sans ? _sans : _sans = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Helvetica Neue", "Arial" }, 32);
-        public static Font Mono => _mono ? _mono : _mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Menlo", "Courier New" }, 32);
+        public static Font Sans => _sans ? _sans : _sans = Font.CreateDynamicFontFromOSFont(Theme.SansFonts, 32);
+        public static Font Mono => _mono ? _mono : _mono = Font.CreateDynamicFontFromOSFont(Theme.MonoFonts, 32);
+
+        /// <summary>The current theme. Read on every use, so Inspector edits show on the next widget built.</summary>
+        public static UiTheme Theme => UiTheme.Instance;
+
+        /// <summary>Played on every button click; the game supplies its own sound.</summary>
+        public static Action ClickSound { get; set; }
 
         public static Sprite Rounded => _rounded ? _rounded : _rounded = MakeRounded(32, 8, 0f);
         public static Sprite Border => _border ? _border : _border = MakeRounded(32, 8, 2f);
@@ -78,20 +83,21 @@ namespace LongMemory
         /// <summary>A dark translucent panel with a hairline border.</summary>
         public static Image Panel(Transform parent, Color? fill = null, Color? border = null)
         {
-            var bg = Image(parent, fill ?? Palette.PanelFill, Rounded, "Panel");
-            var line = Image(bg.transform, border ?? Palette.Hairline, Border, "Border");
+            var bg = Image(parent, fill ?? Theme.Panel, Rounded, "Panel");
+            var line = Image(bg.transform, border ?? Theme.Hairline, Border, "Border");
             line.rectTransform.Stretch();
             return bg;
         }
 
-        public static Text Label(Transform parent, string text, int size = 22, Color? color = null, TextAnchor align = TextAnchor.UpperLeft, Font font = null)
+        /// <summary>A text label. A size of 0 takes the theme's label size; every size is scaled by the theme.</summary>
+        public static Text Label(Transform parent, string text, int size = 0, Color? color = null, TextAnchor align = TextAnchor.UpperLeft, Font font = null)
         {
             var rt = Rect("Label", parent);
             var t = rt.gameObject.AddComponent<Text>();
             t.font = font ?? Sans;
             t.text = text;
-            t.fontSize = size;
-            t.color = color ?? Palette.Text;
+            t.fontSize = Theme.Scaled(size > 0 ? size : Theme.LabelSize);
+            t.color = color ?? Theme.Text;
             t.alignment = align;
             t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -100,18 +106,18 @@ namespace LongMemory
             return t;
         }
 
-        public static Button Button(Transform parent, string text, Action onClick, int fontSize = 20, Color? textColor = null)
+        public static Button Button(Transform parent, string text, Action onClick, int fontSize = 0, Color? textColor = null)
         {
-            var bg = Panel(parent, new Color(0.08f, 0.12f, 0.19f, 0.95f));
+            var bg = Panel(parent, Theme.Control);
             bg.name = "Button";
             bg.raycastTarget = true;
-            var label = Label(bg.transform, text, fontSize, textColor, TextAnchor.MiddleCenter);
+            var label = Label(bg.transform, text, fontSize > 0 ? fontSize : Theme.ButtonSize, textColor, TextAnchor.MiddleCenter);
             label.rectTransform.Stretch(6f);
             var b = bg.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() =>
             {
-                Sfx.Play(Sound.UiClick);
+                ClickSound?.Invoke();
                 onClick?.Invoke();
             });
             bg.gameObject.AddComponent<UiHover>();
@@ -121,10 +127,10 @@ namespace LongMemory
         /// <summary>A single-line text field in the panel style.</summary>
         public static InputField Input(Transform parent, string text, int fontSize, Action<string> onChanged)
         {
-            var bg = Panel(parent, new Color(0.08f, 0.12f, 0.19f, 0.95f));
+            var bg = Panel(parent, Theme.Control);
             bg.name = "Input";
             bg.raycastTarget = true;
-            var label = Label(bg.transform, "", fontSize, Palette.Text, TextAnchor.MiddleCenter);
+            var label = Label(bg.transform, "", fontSize, Theme.Text, TextAnchor.MiddleCenter);
             label.rectTransform.Stretch(8f);
             label.supportRichText = false;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -133,8 +139,8 @@ namespace LongMemory
             field.textComponent = label;
             field.characterLimit = 22;
             field.lineType = InputField.LineType.SingleLine;
-            field.caretColor = Palette.Accent;
-            field.selectionColor = new Color(Palette.Accent.r, Palette.Accent.g, Palette.Accent.b, 0.3f);
+            field.caretColor = Theme.Accent;
+            field.selectionColor = new Color(Theme.Accent.r, Theme.Accent.g, Theme.Accent.b, 0.3f);
             field.text = text;
             field.onValueChanged.AddListener(v => onChanged?.Invoke(v));
             return field;
@@ -146,7 +152,7 @@ namespace LongMemory
             var root = Rect("Slider", parent);
             var hit = root.gameObject.AddComponent<Image>();
             hit.color = Color.clear; // the whole row is grabbable, not just the thin track
-            var track = Image(root, new Color(0.13f, 0.18f, 0.27f), Rounded, "Track");
+            var track = Image(root, Theme.Track, Rounded, "Track");
             track.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             track.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             track.rectTransform.sizeDelta = new Vector2(0f, 6f);
@@ -181,7 +187,7 @@ namespace LongMemory
         /// <summary>Thin track with a coloured fill, in the manner of a gauge.</summary>
         public static RectTransform Bar(Transform parent, Color fill)
         {
-            var track = Image(parent, new Color(0.13f, 0.18f, 0.27f), Rounded, "Track");
+            var track = Image(parent, Theme.Track, Rounded, "Track");
             var f = Image(track.transform, fill, Rounded, "Fill");
             var fillRect = f.rectTransform;
             fillRect.anchorMin = Vector2.zero;
@@ -264,10 +270,11 @@ namespace LongMemory
         }
 
         /// <summary>Wrapped paragraph; the caller says how many lines to reserve.</summary>
-        public Text Body(string text, int lines = 3, int size = 19, Color? color = null)
+        public Text Body(string text, int lines = 3, int size = 0, Color? color = null)
         {
+            if (size <= 0) size = Ui.Theme.BodySize;
             float h = size * 1.3f * lines;
-            var l = Ui.Label(_parent, text, size, color ?? new Color(0.78f, 0.82f, 0.87f));
+            var l = Ui.Label(_parent, text, size, color ?? Ui.Theme.Body);
             l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, h));
             _y -= h + 4f;
             return l;
@@ -277,21 +284,22 @@ namespace LongMemory
         public void Section(string text)
         {
             _y -= 6f;
-            var l = Ui.Label(_parent, text.ToUpperInvariant(), 16, Palette.Accent);
+            var l = Ui.Label(_parent, text.ToUpperInvariant(), Ui.Theme.SectionSize, Ui.Theme.Accent);
             l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, 22f));
             _y -= 23f;
-            var rule = Ui.Image(_parent, Palette.Hairline, null, "Rule");
+            var rule = Ui.Image(_parent, Ui.Theme.Hairline, null, "Rule");
             rule.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, 1f));
             _y -= 6f;
         }
 
         /// <summary>Dim label on the left, monospaced value on the right. Returns the value text.</summary>
-        public Text Row(string label, string value = "", Color? valueColor = null, int size = 18) => Row(label, out _, value, valueColor, size);
+        public Text Row(string label, string value = "", Color? valueColor = null, int size = 0) => Row(label, out _, value, valueColor, size);
 
-        public Text Row(string label, out Text name, string value = "", Color? valueColor = null, int size = 18)
+        public Text Row(string label, out Text name, string value = "", Color? valueColor = null, int size = 0)
         {
+            if (size <= 0) size = Ui.Theme.RowSize;
             float h = size * 1.3f;
-            var l = Ui.Label(_parent, label, size, Palette.Dim, TextAnchor.MiddleLeft);
+            var l = Ui.Label(_parent, label, size, Ui.Theme.Dim, TextAnchor.MiddleLeft);
             l.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, h));
             name = l;
             var v = Ui.Label(_parent, value, size, valueColor, TextAnchor.MiddleRight, Ui.Mono);
@@ -309,7 +317,7 @@ namespace LongMemory
             return fill;
         }
 
-        public Button Button(string text, Action onClick, float height = 42f, int size = 20, Color? textColor = null)
+        public Button Button(string text, Action onClick, float height = 42f, int size = 0, Color? textColor = null)
         {
             var b = Ui.Button(_parent, text, onClick, size, textColor);
             ((RectTransform)b.transform).Place(new Vector2(0.5f, 1f), new Vector2(0f, _y), new Vector2(_width, height));
@@ -324,7 +332,7 @@ namespace LongMemory
         Spring _scale = new Spring { Value = 1f };
         float _target = 1f;
 
-        public void OnPointerEnter(PointerEventData e) => _target = 1.015f;
+        public void OnPointerEnter(PointerEventData e) => _target = Ui.Theme.HoverScale;
         public void OnPointerExit(PointerEventData e) => _target = 1f;
         public void OnPointerDown(PointerEventData e) => _scale.Velocity -= 1.6f;
 

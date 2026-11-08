@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>The player's keys and mouse buttons this frame, as hold-to-continue needs them.</summary>
     public readonly struct NoteInput
@@ -44,10 +44,10 @@ namespace LongMemory
     /// </summary>
     public sealed class HoldToContinue
     {
-        /// <summary>Real seconds after the text appears during which input doesn't count.</summary>
-        public const float LockOut = 1.5f;
-        /// <summary>Real seconds a key must be held.</summary>
-        public const float HoldTime = 1f;
+        /// <summary>Real seconds after the text appears during which input doesn't count (from the theme).</summary>
+        public static float LockOut => UiTheme.Instance.HoldLockOut;
+        /// <summary>Real seconds a key must be held (from the theme).</summary>
+        public static float HoldTime => UiTheme.Instance.HoldTime;
 
         float _time, _hold;
         bool _armed;
@@ -86,27 +86,28 @@ namespace LongMemory
         float _alpha;
         bool _visible;
 
-        public static HoldPrompt Create(Transform parent, int size = 13, Color? color = null)
+        /// <summary>A size of 0 takes the theme's prompt size.</summary>
+        public static HoldPrompt Create(Transform parent, int size = 0, Color? color = null)
         {
             var rt = Ui.Rect("HoldPrompt", parent);
             var p = rt.gameObject.AddComponent<HoldPrompt>();
             p._group = rt.gameObject.AddComponent<CanvasGroup>();
             p._group.blocksRaycasts = false;
-            p.Build(rt, size, color ?? Palette.Accent);
+            p.Build(rt, size > 0 ? size : Ui.Theme.PromptSize, color ?? Ui.Theme.Accent);
             return p;
         }
 
         void Build(RectTransform rt, int size, Color color)
         {
-            var label = Ui.Label(rt, "hold any key to continue", size, color, TextAnchor.MiddleRight);
+            var label = Ui.Label(rt, Ui.Theme.HoldPromptText, size, color, TextAnchor.MiddleRight);
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = Vector2.zero;
             label.rectTransform.offsetMax = new Vector2(-(Wheel + 8f), 0f);
-            var track = Ui.Image(rt, Palette.Hairline, Ui.Ring, "WheelTrack");
+            var track = Ui.Image(rt, Ui.Theme.Hairline, Ui.Ring, "WheelTrack");
             track.rectTransform.Place(new Vector2(1f, 0.5f), Vector2.zero, new Vector2(Wheel, Wheel));
             track.rectTransform.pivot = new Vector2(1f, 0.5f);
-            _wheel = Ui.Image(track.transform, Palette.Mint, Ui.Ring, "Wheel");
+            _wheel = Ui.Image(track.transform, Ui.Theme.Positive, Ui.Ring, "Wheel");
             _wheel.rectTransform.Stretch();
             _wheel.type = Image.Type.Filled;
             _wheel.fillMethod = Image.FillMethod.Radial360;

@@ -1,13 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
-using Core;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>Cinema bars with a caption line. Used whenever the game takes the camera away from the player.</summary>
     public sealed class Letterbox : MonoBehaviour
     {
-        const float BarHeight = 110f;
 
         RectTransform _top, _bottom;
         Text _caption;
@@ -27,7 +25,7 @@ namespace LongMemory
         {
             _top = Bar(rt, new Vector2(0.5f, 1f));
             _bottom = Bar(rt, new Vector2(0.5f, 0f));
-            _caption = Ui.Label(rt, "", 26, Palette.Text, TextAnchor.MiddleCenter);
+            _caption = Ui.Label(rt, "", Ui.Theme.CaptionSize, Ui.Theme.Text, TextAnchor.MiddleCenter);
             _caption.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1500f, 56f));
             _prompt = HoldPrompt.Create(rt, 15);
             ((RectTransform)_prompt.transform).Place(new Vector2(1f, 0f), new Vector2(-40f, 16f), new Vector2(400f, 24f));
@@ -36,13 +34,13 @@ namespace LongMemory
 
         static RectTransform Bar(RectTransform parent, Vector2 anchor)
         {
-            var img = Ui.Image(parent, Palette.Void, null, "Bar");
+            var img = Ui.Image(parent, Ui.Theme.Backdrop, null, "Bar");
             img.raycastTarget = true;
             var r = img.rectTransform;
             r.anchorMin = new Vector2(0f, anchor.y);
             r.anchorMax = new Vector2(1f, anchor.y);
             r.pivot = anchor;
-            r.sizeDelta = new Vector2(0f, BarHeight);
+            r.sizeDelta = new Vector2(0f, Ui.Theme.LetterboxHeight);
             return r;
         }
 
@@ -81,9 +79,10 @@ namespace LongMemory
         void Apply()
         {
             float v = Mathf.Clamp01(_open.Value);
-            _top.anchoredPosition = new Vector2(0f, (1f - v) * BarHeight);
-            _bottom.anchoredPosition = new Vector2(0f, -(1f - v) * BarHeight);
-            _caption.color = new Color(Palette.Text.r, Palette.Text.g, Palette.Text.b, _captionAlpha * v);
+            _top.anchoredPosition = new Vector2(0f, (1f - v) * Ui.Theme.LetterboxHeight);
+            _bottom.anchoredPosition = new Vector2(0f, -(1f - v) * Ui.Theme.LetterboxHeight);
+            var text = Ui.Theme.Text;
+            _caption.color = new Color(text.r, text.g, text.b, _captionAlpha * v);
         }
     }
 }
