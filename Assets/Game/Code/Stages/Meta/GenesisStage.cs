@@ -47,7 +47,7 @@ namespace LongMemory
         {
             Ctx.Rig.Perspective(36f);
             Ctx.Hud.ShowVitals(false);
-            _bursts = Bursts.Create(transform);
+            _bursts = Bursts.Create(transform, Materials.Shard);
             _impactNormal = new Vector3(-0.62f, 0.38f, -0.68f).normalized;
             _impactPoint = _impactNormal * PlanetRadius;
             _asteroidFrom = CamWide + (SunPos - CamWide) * 0.42f;

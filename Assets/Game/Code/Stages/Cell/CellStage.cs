@@ -76,7 +76,7 @@ namespace LongMemory
             _scale.Value = 1f;
 
             _backdrop = PoolBackdrop.Create(transform, Ctx);
-            _bursts = Bursts.Create(transform);
+            _bursts = Bursts.Create(transform, Materials.Shard);
             _life = new GameObject("Life").transform;
             _life.SetParent(transform, false);
 

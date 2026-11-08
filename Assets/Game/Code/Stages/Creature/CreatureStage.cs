@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Core;
 
 namespace LongMemory
 {
@@ -50,7 +51,7 @@ namespace LongMemory
             _field = new WorldField(seed);
             Scenery.Build(transform, _field, seed);
             _void = Scenery.BuildVoid(transform, -9f);
-            _bursts = Bursts.Create(transform);
+            _bursts = Bursts.Create(transform, Materials.Shard);
             _life = new GameObject("Life").transform;
             _life.SetParent(transform, false);
 

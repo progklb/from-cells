@@ -56,7 +56,7 @@ namespace LongMemory
             _field = new WorldField(Session.WorldSeed);
             Scenery.Build(transform, _field, Session.WorldSeed);
             _void = Scenery.BuildVoid(transform, -9f);
-            _bursts = Bursts.Create(transform);
+            _bursts = Bursts.Create(transform, Materials.Shard);
             _life = new GameObject("Life").transform;
             _life.SetParent(transform, false);
 

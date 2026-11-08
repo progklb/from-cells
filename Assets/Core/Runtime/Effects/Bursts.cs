@@ -1,22 +1,22 @@
 using UnityEngine;
 
-namespace LongMemory
+namespace Core
 {
-    /// <summary>One shared particle system, used for every puff, splat and sparkle in a stage.</summary>
+    /// <summary>One shared particle system, used for every puff, splat and sparkle in a scene, drawn with a material of the caller's choosing.</summary>
     public sealed class Bursts : MonoBehaviour
     {
         ParticleSystem _ps;
 
-        public static Bursts Create(Transform parent)
+        public static Bursts Create(Transform parent, Material material)
         {
             var go = new GameObject("Bursts");
             go.transform.SetParent(parent, false);
             var b = go.AddComponent<Bursts>();
-            b.Init();
+            b.Init(material);
             return b;
         }
 
-        void Init()
+        void Init(Material material)
         {
             _ps = gameObject.AddComponent<ParticleSystem>();
             _ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -49,7 +49,7 @@ namespace LongMemory
             limit.limit = 0f;
 
             var r = GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = Materials.Shard;
+            r.sharedMaterial = material;
             r.renderMode = ParticleSystemRenderMode.Billboard;
             r.sortingFudge = -20f;
             _ps.Play();
