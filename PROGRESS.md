@@ -257,3 +257,12 @@ rushed rather than read.
 The game is now called *From Cells* (title screen, product name, editor menu, docs). The code
 namespace and shader names stay `LongMemory`: they are internal, and renaming them would touch every
 file for no player-visible gain. The species-remember-you premise lives on in the tagline.
+
+### Seeing the bones
+
+The debug panel has a **Skeletons** toggle that draws every body's structure over the game, through
+the flesh, in all three chapters. Cyan is the live spine (the pool's springs, or the land's chain of
+nodes following the head), grey is that spine at rest, green ties each part to the spine, orange is
+each leg's IK (hip, knee, foot) with red for a foot mid-step, and violet is tail chains. Lines are drawn
+after the camera renders, as camera-facing strips of constant pixel width, because GL lines are one
+pixel. The devlog's *Try it* cell has the same view, with live meters for the three springs.

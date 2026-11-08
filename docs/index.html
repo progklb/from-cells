@@ -33,8 +33,8 @@
 <!-- ============================================================ STATS -->
 <section class="stats" aria-label="Project at a glance">
   <div class="stat"><b data-count="4">0</b><span>days</span></div>
-  <div class="stat"><b data-count="29">0</b><span>commits</span></div>
-  <div class="stat"><b data-count="126">0</b><span>screenshots</span></div>
+  <div class="stat"><b data-count="32">0</b><span>commits</span></div>
+  <div class="stat"><b data-count="131">0</b><span>screenshots</span></div>
   <div class="stat"><b data-count="3">0</b><span>chapters</span></div>
   <div class="stat"><b data-count="0" data-text="0">0</b><span>imported art</span></div>
 </section>
@@ -301,6 +301,13 @@
         <span class="play-title">Try it</span>
         <span>Move to steer · click near the cell to knock it</span>
         <label class="play-length">Length <input type="range" min="0" max="100" value="85" aria-label="Body length"></label>
+        <button class="play-toggle" type="button" aria-pressed="false">Skeleton</button>
+      </div>
+      <div class="play-readout" hidden>
+        <div class="spring"><span>C curl</span><em><i></i></em><b>+0.00</b></div>
+        <div class="spring"><span>S kink</span><em><i></i></em><b>+0.00</b></div>
+        <div class="spring"><span>Wave</span><em><i></i></em><b>+0.00</b></div>
+        <p class="legend"><span class="k-bone">spine</span><span class="k-rest">at rest</span><span class="k-tie">part ties</span><span class="k-tail">tail chain</span></p>
       </div>
     </div>
     <p class="caption-center">A small JavaScript version of the same spine model, running in your browser.</p>
@@ -331,6 +338,31 @@
       <figure class="title-card current reveal" style="--i:4"><img src="img/title_from_cells.jpg" alt="From Cells title screen" loading="lazy"><figcaption><b>From Cells</b><span>Nov 8, 17:26</span></figcaption></figure>
     </div>
     <p class="caption-center">Every title screen so far.</p>
+  </article>
+
+  <!-- 14 -->
+  <article class="entry" id="bones">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 18:16</time>
+      <span class="logline">X-RAY. Every body, drawn as its skeleton.</span>
+    </header>
+    <h2><span class="num">14</span> Seeing the bones</h2>
+    <div class="prose">
+      <p>A new switch in the debug panel draws every creature's skeleton over the game, straight through the flesh. The colours mean the same thing in every chapter:</p>
+      <ul class="points">
+        <li><b>Cyan:</b> the live spine and its joints. In the pool it's the three springs; on land it's a chain of nodes that follows the head.</li>
+        <li><b>Grey:</b> the same spine at rest, so you can see how far it has bent.</li>
+        <li><b>Green:</b> where each part is tied to the spine.</li>
+        <li><b>Orange:</b> legs, solved hip to knee to foot each frame. A foot turns <b>red</b> while it's mid-step, with a line back to where it lifted off.</li>
+        <li><b>Violet:</b> tail chains, each link trailing the one before.</li>
+      </ul>
+      <p>The cell in <a href="#bend">Try it</a> above has the same switch: press <em>Skeleton</em> and turn it hard to watch the curl spring take up the turn.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/skeleton_pool.jpg" alt="Pool cells with their spines and part ties drawn over them" loading="lazy"><figcaption>The pool: a long cell mid-turn, spine arched away from its grey rest line.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/skeleton_shore.jpg" alt="A land creature with its leg IK drawn in orange and red" loading="lazy"><figcaption>The shore: hips, knees and feet. Red feet are mid-step.</figcaption></figure>
+    </div>
+    <figure class="shot wide reveal"><img src="img/skeleton_shore_far.jpg" alt="A legless creature slithering, with wild creatures' legs drawn in the distance" loading="lazy"><figcaption>A lineage with no legs slithers on its spine alone, while wild creatures stride behind it.</figcaption></figure>
   </article>
 
   <!-- END -->

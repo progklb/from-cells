@@ -104,7 +104,7 @@
       this.spin += clamp((px * vy - py * vx) * 0.6, -6, 6);
     }
 
-    draw(ctx, scale, palette) {
+    draw(ctx, scale, palette, xray = false) {
       const sp = this.spine;
       ctx.save();
       ctx.translate(this.x, this.y);
@@ -112,6 +112,8 @@
       ctx.scale(scale, scale);
       ctx.lineJoin = "round"; ctx.lineCap = "round";
       const P = (x, y) => sp.map(x, y);
+      // With the skeleton showing, the flesh turns to a faint x-ray so the bones read through it.
+      if (xray) ctx.globalAlpha = 0.3;
 
       // Tail: a flagellum trailing from the rear, swimming harder at speed.
       // Near the body it follows the spine; past the spine's reach it carries on in the spine's last direction.
@@ -168,7 +170,50 @@
       gem(ctx, P(-0.55 * this.rx, -0.32 * this.ry), 0.07, 5, shade(palette.body, 0.55), 0.1);
       ctx.fillStyle = palette.eye;
       for (const s of [1, -1]) { const e = P(0.55 * this.rx, 0.24 * this.ry * s); ctx.beginPath(); ctx.arc(e[0], e[1], 0.07, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      if (xray) this.drawSkeleton(ctx, scale, tail);
       ctx.restore();
+    }
+
+    /**
+     * The same view as the game's Skeletons toggle: the unbent midline (grey), the live spine and its
+     * joints (cyan), how far each station has moved (faint), every part's tie to the spine (green), and
+     * the tail chain (violet).
+     */
+    drawSkeleton(ctx, scale, tail) {
+      const sp = this.spine, px = 1 / scale, stations = 9;
+      const joint = (x, y, r, color) => {
+        ctx.fillStyle = "#090d17"; ctx.strokeStyle = color; ctx.lineWidth = 1.6 * px;
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.lineTo(x, y - r); ctx.closePath(); ctx.fill(); ctx.stroke();
+      };
+      const line = (pts, color, width, dash) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width * px; ctx.setLineDash(dash ? dash.map(d => d * px) : []);
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      const rest = [], bent = [];
+      for (let i = 0; i < stations; i++) {
+        const x = lerp(this.rx, -this.rx, i / (stations - 1));
+        rest.push([x, 0]); bent.push(sp.map(x, 0));
+      }
+      line(rest, "rgba(133,151,173,0.7)", 1.5, [5, 4]);
+      for (let i = 0; i < stations; i++) line([rest[i], bent[i]], "rgba(84,217,224,0.35)", 1);
+
+      // Ties from the spine to each part: mouth, nucleus, organelle, eyes and the cilia rows.
+      const ties = [[this.rx * 1.02, 0], [-0.18 * this.rx, 0], [-0.55 * this.rx, -0.32 * this.ry], [0.55 * this.rx, 0.24 * this.ry], [0.55 * this.rx, -0.24 * this.ry]];
+      for (const side of [1, -1]) for (const along of [0.24, 0.48, 0.72]) ties.push(this.rim(along, side));
+      for (const [x, y] of ties) {
+        const from = sp.map(clamp(x, -this.rx, this.rx), 0), to = sp.map(x, y);
+        line([from, to], "rgba(64,224,158,0.8)", 1.3);
+        joint(to[0], to[1], 3 * px, "#40e09e");
+      }
+
+      line(tail, "rgba(158,115,242,0.95)", 1.6);
+      for (let i = 0; i < tail.length; i += 4) joint(tail[i][0], tail[i][1], 2.6 * px, "#9e73f2");
+
+      line(bent, "#54d9e0", 2.4);
+      bent.forEach((p, i) => joint(p[0], p[1], (i === 0 ? 6 : 4) * px, "#54d9e0"));
     }
   }
 
@@ -211,6 +256,14 @@
         const slider = canvas.parentElement.querySelector(".play-length input");
         if (slider) slider.addEventListener("input", () => this.cell.setLength(lerp(0.95, 2.2, slider.value / 100)));
         this.cell.setLength(lerp(0.95, 2.2, 0.85));
+        // The skeleton toggle, with live meters for the three springs.
+        const box = canvas.parentElement, toggle = box.querySelector(".play-toggle"), readout = box.querySelector(".play-readout");
+        if (toggle) toggle.addEventListener("click", () => {
+          this.xray = !this.xray;
+          toggle.setAttribute("aria-pressed", this.xray);
+          readout.hidden = !this.xray;
+        });
+        if (readout) this.meters = [...readout.querySelectorAll(".spring")].map(el => ({ fill: el.querySelector("i"), value: el.querySelector("b") }));
       }
       new IntersectionObserver(es => { this.visible = es[0].isIntersecting; if (this.visible) this.kick(); }).observe(canvas);
       this.last = performance.now();
@@ -234,6 +287,17 @@
           spin: Math.random() * 6, drift: (Math.random() - 0.5) * 6,
         });
       }
+    }
+    /** Curl and kink pull either way, so their bars grow from the middle; the swim wave only grows. */
+    showSprings() {
+      const sp = this.cell.spine;
+      const springs = [[sp.curl.value, 0.62, true], [sp.kink.value, 0.35, true], [sp.swim, 0.07, false]];
+      springs.forEach(([v, max, signed], i) => {
+        const m = this.meters[i], k = clamp(v / max, -1, 1);
+        if (signed) { m.fill.style.left = (k < 0 ? 50 + k * 50 : 50) + "%"; m.fill.style.width = Math.abs(k) * 50 + "%"; }
+        else { m.fill.style.left = "0"; m.fill.style.width = Math.abs(k) * 100 + "%"; }
+        m.value.textContent = (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+      });
     }
     local(e) { const r = this.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
     onMove(e) { this.pointer = this.local(e); this.lastMove = this.time; }
@@ -304,7 +368,8 @@
         const k = 1 - b.age / b.life; ctx.fillStyle = `rgba(219,227,237,${k})`;
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 8); ctx.fillRect(-2, -2, 4, 4); ctx.restore();
       }
-      this.cell.draw(ctx, s, PALETTE);
+      this.cell.draw(ctx, s, PALETTE, this.xray);
+      if (this.xray && this.meters) this.showSprings();
     }
   }
 

@@ -262,6 +262,34 @@ figcaption { font-size: 14px; color: var(--dim); margin-top: 10px; line-height: 
 .play-title { color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; }
 .play-length { margin-left: auto; display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 .play-length input { accent-color: var(--accent); width: 110px; }
+.play-toggle {
+  pointer-events: auto; cursor: pointer;
+  font: 500 11px var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--dim); background: rgba(9, 13, 23, 0.8);
+  border: 1px solid var(--hairline); border-radius: 3px; padding: 5px 10px;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.play-toggle:hover { color: var(--text); border-color: var(--accent); }
+.play-toggle[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px -2px rgba(84, 217, 224, 0.6); }
+.play-readout {
+  position: absolute; left: 12px; bottom: 12px; width: 230px;
+  padding: 10px 12px; font: 11px var(--mono); color: var(--dim);
+  background: rgba(9, 13, 23, 0.82); border: 1px solid var(--hairline); border-radius: 4px;
+  pointer-events: none;
+}
+.play-readout[hidden] { display: none; }
+.spring { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 6px; }
+.spring b { font-weight: 500; color: var(--text); text-align: right; }
+.spring em { position: relative; height: 6px; background: rgba(43, 64, 92, 0.6); border-radius: 3px; overflow: hidden; }
+.spring em::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--dim); }
+.spring:last-of-type em::after { display: none; }
+.spring i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 2px; margin-right: 5px; vertical-align: middle; }
+.k-bone::before { background: var(--accent); }
+.k-rest::before { background: var(--dim); }
+.k-tie::before { background: var(--mint); }
+.k-tail::before { background: var(--violet); }
 
 /* ---------------------------------------------------------------- title wall */
 .titles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 32px; perspective: 1000px; }
