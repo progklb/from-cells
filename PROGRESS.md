@@ -208,9 +208,9 @@ Honest caveats:
 First hand playtest: the notes came too fast and stacked up after the hunter scene, so they were
 rushed rather than read.
 
-- **The pool slows to a tenth of normal speed while a new note is read,** and stays slow until you press
-  holds any key or mouse button for a second (see below). Presses in the first 1.5 seconds don't count, so a note that arrives
-  mid-keypress isn't skipped unseen. After that, "hold any key to continue" fades in at the note's corner.
+- **The pool slows to a tenth of normal speed while a new note is read,** and stays slow until you
+  hold any key or mouse button for a second (see below). Presses in the first 1.5 seconds don't count,
+  so a note that arrives mid-keypress isn't skipped unseen. After that, "hold any key to continue" fades in at the note's corner.
   Notes are paced in real time, with 4 quiet seconds between them.
 - **The hunter scene no longer follows the first growth.** The core sequence is now: swim, eat, grow,
   vigor, then a *Taste the pool* checklist (sugar, minerals and lumen, each with what it looks like,

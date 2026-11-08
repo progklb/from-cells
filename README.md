@@ -6,6 +6,11 @@ An evolution game about a planet where every species remembers what you did to i
 You begin as a cell in a pool, walk out of the sea as an animal, and end around a fire with a tribe. The
 species you meet at the start are the same ones you face at the end, shaped by how you treated them.
 
+**Devlog:** the development history in screenshots lives in [`docs/`](docs/index.html) and is published
+with GitHub Pages at <https://progklb.github.io/cell/> once Pages is enabled (Settings → Pages → deploy
+from a branch → `main`, folder `/docs`). New milestones go in `docs/index.html`, with screenshots copied
+into `docs/img` as JPEGs; the originals in `Screenshots/` are never moved or changed.
+
 ## Running it
 
 1. Open the project in Unity 6000.3.17f1.
