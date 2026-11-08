@@ -20,7 +20,8 @@ namespace LongMemory
         const float DashCost = 3f;
         const float WildDamage = 0.45f;
         const float HatchGrace = 3f;
-        const float WitnessDelay = 2.2f;
+        /// <summary>Real play between the first peace signal and the hunter scene: time to try signalling more.</summary>
+        const float WitnessDelay = 20f;
         const float MinViewZoom = 0.6f, MaxViewZoom = 2.4f, ZoomStep = 1.12f;
         const float MaxFoodCrowding = 3f, MaxWildCrowding = 1.6f;
         /// <summary>How slow the pool runs while a new field note is read.</summary>
@@ -194,7 +195,7 @@ namespace LongMemory
             bool notesVisible = _scene == null && _hatch == null;
             _note.gameObject.SetActive(notesVisible);
             // Notes are paced in real time, and wait while a cutscene has the screen.
-            if (notesVisible) _guide.Tick(Time.unscaledDeltaTime);
+            if (notesVisible) _guide.Tick(Time.unscaledDeltaTime, AnyInputThisFrame());
 
             if (_hatch != null) TickHatch(dt);
             else if (_dead) TickRespawn(dt);
@@ -209,8 +210,8 @@ namespace LongMemory
         }
 
         /// <summary>
-        /// While a new note is being read the pool eases down to a crawl, so there's time to take it in
-        /// without anything being missed, then eases back up.
+        /// While a new note is up the pool eases down to a crawl and stays there until the player
+        /// presses something (after a short lock-out), then eases back up.
         /// </summary>
         void TickReadingTime()
         {
@@ -239,6 +240,15 @@ namespace LongMemory
         {
             _hatch.Tick(dt);
             if (_hatch != null && AnyKeyPressed()) _hatch.Skip();
+        }
+
+        /// <summary>Any key or mouse button pressed this frame: the player is ready to play on.</summary>
+        static bool AnyInputThisFrame()
+        {
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            return (kb != null && kb.anyKey.wasPressedThisFrame)
+                || (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame));
         }
 
         static bool AnyKeyPressed()
@@ -672,15 +682,14 @@ namespace LongMemory
         public bool Befriended => _befriended;
         public bool Tasted(Nutrient n) => _tasted.Contains(n);
 
-        public string KnownParts
+        public int NewPartsKnown
         {
             get
             {
-                var names = new List<string>();
+                int n = 0;
                 foreach (var k in Session.Lineage.Known)
-                    if (System.Array.IndexOf(PartCatalog.Innate, k) < 0) names.Add(PartCatalog.Info(k).CellName);
-                names.Sort();
-                return names.Count > 0 ? string.Join(", ", names) : "nothing new yet";
+                    if (System.Array.IndexOf(PartCatalog.Innate, k) < 0) n++;
+                return n;
             }
         }
 
@@ -688,8 +697,6 @@ namespace LongMemory
         {
             if (_witnessed || _scene != null || _witnessTimer >= 0f) return;
             _witnessTimer = WitnessDelay;
-            // Nothing should end this generation in the beat before the scene.
-            if (_player != null) _player.Grace = Mathf.Max(_player.Grace, WitnessDelay + 0.5f);
         }
 
         /// <summary>Scatters the foods the line hasn't tasted just beyond the edge of the view, ahead of it.</summary>

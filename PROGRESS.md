@@ -208,18 +208,19 @@ Honest caveats:
 First hand playtest: the notes came too fast and stacked up after the hunter scene, so they were
 rushed rather than read.
 
-- **The pool slows to a tenth of normal speed while a new note is read.** Reading time is worked out
-  from the note's length (3 to 8 seconds of real time). After that the pool eases back up. A note can't be
-  ticked off before its reading time is over. Notes are paced in real time, with 4 quiet seconds
-  between them.
+- **The pool slows to a tenth of normal speed while a new note is read,** and stays slow until you press
+  any key or mouse button. Presses in the first 1.5 seconds don't count, so a note that arrives
+  mid-keypress isn't skipped unseen. After that, "any key to continue" fades in at the note's corner.
+  Notes are paced in real time, with 4 quiet seconds between them.
 - **The hunter scene no longer follows the first growth.** The core sequence is now: swim, eat, grow,
   vigor, then a *Taste the pool* checklist (sugar, minerals and lumen, each with what it looks like,
   ticked off as eaten). Then a persistent *Others* note asks you to signal peace (E) to another cell.
-  The note stays up until you do it, and doing it starts the hunter scene. While you are still learning
+  The note stays up until you do it. The hunter scene follows 20 seconds later, leaving time to try
+  signalling on more cells. While you are still learning
   your foods, minerals and lumen spawn more often, and the checklist scatters some just past the edge
   of the view.
-- **After the scene, one note instead of a burst of cards.** *Your body can change* lists everything the
-  line knows (mandibles and earlier discoveries) and stays up until you press Tab. Discovery cards
+- **After the scene, one note instead of a burst of cards.** *Your body can change* says the line already
+  knows several adaptations and stays up until you press Tab; the editor shows which. Discovery cards
   resume once the editor has been seen. Situational notes (currents, ice, husks, bells, vents, mood)
   wait until all of this is done.
 - Protein (the fourth food) is introduced in that note, since eating it needs the mandibles the scene

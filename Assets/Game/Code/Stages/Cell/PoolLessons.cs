@@ -31,8 +31,8 @@ namespace LongMemory
         Mood Mood { get; }
         /// <summary>Whether the line has eaten this nutrient yet.</summary>
         bool Tasted(Nutrient n);
-        /// <summary>Names of the parts the line knows beyond the ones it was born with.</summary>
-        string KnownParts { get; }
+        /// <summary>How many parts the line knows beyond the ones it was born with.</summary>
+        int NewPartsKnown { get; }
         /// <summary>Puts a few of each untasted food within reach, so the checklist can't stall.</summary>
         void OfferFoods();
         /// <summary>Starts the scene in which the player sees a body that has changed.</summary>
@@ -73,7 +73,7 @@ namespace LongMemory
                 Body = "The green motes are sugars. Your filter mouth takes them in: swim through them.",
                 Reveal = HudPart.Hint,
                 Ready = () => swum && Calm(),
-                Learned = () => s.Eaten >= 4,
+                Learned = () => s.Tasted(Nutrient.Sugar),
                 MaxTime = 40f,
                 Shown = () => fed = true,
             });
@@ -82,7 +82,7 @@ namespace LongMemory
                 Title = "Grow",
                 Body = "Everything you eat feeds your growth. Fill the bar and your line grows larger.",
                 Reveal = HudPart.Summary | HudPart.Growth,
-                Ready = () => fed && s.Eaten >= 4 && Calm(),
+                Ready = () => fed && s.Tasted(Nutrient.Sugar) && Calm(),
                 MinTime = 6f,
                 Shown = () => grown = true,
             });
@@ -121,7 +121,7 @@ namespace LongMemory
             guide.Add(new Lesson
             {
                 Title = "Your body can change",
-                LiveBody = () => $"What you absorb is material for new parts. Protein, from the remains of other cells, is the richest of all. Your line already knows: {s.KnownParts}. TAB opens the genome editor.",
+                LiveBody = () => $"What you absorb is material for new parts. Protein, from the remains of other cells, is the richest of all. Your line already knows {(s.NewPartsKnown > 1 ? "several adaptations" : "one adaptation")}: TAB opens the genome editor to see {(s.NewPartsKnown > 1 ? "them" : "it")}.",
                 Reveal = HudPart.Wallet | HudPart.Log | HudPart.Tabs | HudPart.Readouts,
                 Ready = () => met && s.Witnessed && Calm(),
                 Learned = () => s.LabOpened,
