@@ -347,3 +347,4 @@ figcaption { font-size: 14px; color: var(--dim); margin-top: 10px; line-height: 
   .reveal { opacity: 1; transform: none; }
   .logline { clip-path: none; }
 }
+.pair + .prose, .trio + .prose { margin-top: 32px; }
