@@ -168,7 +168,7 @@ life, growing through the pool, lessons that arrive one at a time) and kept the 
   world scale springs up with a slight overshoot. Speeds, ranges, food and new life all scale, so you
   never feel slower. A bigger body has room for more genes, which gives you the points to spend.
   Earlier formations stay at their old size, so the world visibly falls away beneath you.
-- **The first growth unlocks evolution with a cutscene.** The bars close, the camera drifts to a larger
+- **Witnessing a hunter unlocks evolution with a cutscene.** The bars close, the camera drifts to a larger
   hunter catching a grazer, and three captions make the point. Until then the editor is locked and
   discoveries are quietly saved, then announced together.
 - **Field notes** teach one idea at a time and reveal the HUD piece by piece. The situational ones (vent,
@@ -202,3 +202,25 @@ Honest caveats:
   texture and a grab of transparent objects, which this renderer setup doesn't provide cheaply.
 - **Finlets and jellies are pool-only.** They aren't species with a memory, so they won't follow you to
   land the way the five named lineages do.
+
+### Pacing the field notes
+
+First hand playtest: the notes came too fast and stacked up after the hunter scene, so they were
+rushed rather than read.
+
+- **The pool slows to a tenth of normal speed while a new note is read.** Reading time is worked out
+  from the note's length (3 to 8 seconds of real time). After that the pool eases back up. A note can't be
+  ticked off before its reading time is over. Notes are paced in real time, with 4 quiet seconds
+  between them.
+- **The hunter scene no longer follows the first growth.** The core sequence is now: swim, eat, grow,
+  vigor, then a *Taste the pool* checklist (sugar, minerals and lumen, each with what it looks like,
+  ticked off as eaten). Then a persistent *Others* note asks you to signal peace (E) to another cell.
+  The note stays up until you do it, and doing it starts the hunter scene. While you are still learning
+  your foods, minerals and lumen spawn more often, and the checklist scatters some just past the edge
+  of the view.
+- **After the scene, one note instead of a burst of cards.** *Your body can change* lists everything the
+  line knows (mandibles and earlier discoveries) and stays up until you press Tab. Discovery cards
+  resume once the editor has been seen. Situational notes (currents, ice, husks, bells, vents, mood)
+  wait until all of this is done.
+- Protein (the fourth food) is introduced in that note, since eating it needs the mandibles the scene
+  reveals.

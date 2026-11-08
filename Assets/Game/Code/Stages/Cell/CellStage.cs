@@ -23,6 +23,8 @@ namespace LongMemory
         const float WitnessDelay = 2.2f;
         const float MinViewZoom = 0.6f, MaxViewZoom = 2.4f, ZoomStep = 1.12f;
         const float MaxFoodCrowding = 3f, MaxWildCrowding = 1.6f;
+        /// <summary>How slow the pool runs while a new field note is read.</summary>
+        const float ReadingTimeScale = 0.1f;
 
         PoolWorld _world;
         PoolTerrain _terrain;
@@ -42,7 +44,7 @@ namespace LongMemory
         Spring _scale;
         readonly List<PartKind> _unannounced = new List<PartKind>();
 
-        float _pulseTimer, _foodTimer, _wildTimer, _respawn, _zoom = CameraBaseSize, _viewZoom = 1f, _hintTimer, _witnessTimer = -1f;
+        float _pulseTimer, _foodTimer, _wildTimer, _respawn, _zoom = CameraBaseSize, _viewZoom = 1f, _hintTimer, _witnessTimer = -1f, _timeScale = 1f;
         int _hintStep, _zOrder;
         bool _dead, _finished, _witnessed, _terrainSeeded;
         Vector2 _camera, _respawnAt, _lastPos;
@@ -50,7 +52,8 @@ namespace LongMemory
         // Things the field notes wait for.
         float _travelled;
         int _eaten, _moodShifts;
-        bool _pulsed, _labOpened, _dashed;
+        bool _pulsed, _befriended, _labOpened, _dashed;
+        readonly HashSet<Nutrient> _tasted = new HashSet<Nutrient>();
 
         bool Guided => Session.Guidance;
         bool CanEvolve => !Guided || _witnessed;
@@ -109,6 +112,7 @@ namespace LongMemory
         void OnDestroy()
         {
             if (Session == null) return;
+            if (Ctx != null && Ctx.Rig != null) Ctx.Rig.SetTimeScale(1f);
             Session.Climate.Shifted -= OnMoodShift;
             Session.Lineage.Discovered -= OnDiscovered;
             Session.Species.Befriended -= OnBefriended;
@@ -180,14 +184,17 @@ namespace LongMemory
         {
             Session.Climate.Tick(Time.deltaTime);
             _backdrop.Tick(Ctx.Rig.Camera);
+            TickReadingTime();
             if (_lab != null || _finished) return;
 
             float dt = Time.deltaTime;
             TickScale(dt);
             _world.Tick(dt, SlowFor);
             HandleSpawning(dt);
-            _note.gameObject.SetActive(_scene == null && _hatch == null);
-            _guide.Tick(dt);
+            bool notesVisible = _scene == null && _hatch == null;
+            _note.gameObject.SetActive(notesVisible);
+            // Notes are paced in real time, and wait while a cutscene has the screen.
+            if (notesVisible) _guide.Tick(Time.unscaledDeltaTime);
 
             if (_hatch != null) TickHatch(dt);
             else if (_dead) TickRespawn(dt);
@@ -199,6 +206,20 @@ namespace LongMemory
             UpdateCamera(dt);
             UpdateHud(dt);
             if (_shore != null && !_dead && _player != null) TickShore();
+        }
+
+        /// <summary>
+        /// While a new note is being read the pool eases down to a crawl, so there's time to take it in
+        /// without anything being missed, then eases back up.
+        /// </summary>
+        void TickReadingTime()
+        {
+            bool reading = _guide.Reading && _lab == null && !_finished && _scene == null && _hatch == null && !_dead;
+            float target = reading ? ReadingTimeScale : 1f;
+            float rate = reading ? 5f : 2.5f;
+            _timeScale = Mathf.Lerp(_timeScale, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * rate));
+            if (Mathf.Abs(_timeScale - target) < 0.01f) _timeScale = target;
+            Ctx.Rig.SetTimeScale(_timeScale);
         }
 
         float SlowFor(Organism o) => 1f - Session.Climate.Frost * 0.4f * Mathf.Clamp01(1f - o.Traits.FrostGuard);
@@ -284,6 +305,7 @@ namespace LongMemory
             foreach (var o in _world.Organisms)
             {
                 if (o == _player || Vector2.Distance(o.Position, _player.Position) > range) continue;
+                _befriended = true;
                 o.Calm = 2f + charm * 2f;
                 o.Body.Jelly.Punch(0.5f);
                 _bursts.Rise(o.Position, 3, Palette.Accent, Vector3.up * 2f * _world.Scale, 0.28f * o.Radius);
@@ -321,7 +343,11 @@ namespace LongMemory
                 // Food grows at its usual distance from you, even when zooming out has put that on screen.
                 Vector2 at = c + Random.insideUnitCircle.normalized * Random.Range(ring / crowding, ring + 12f * _world.Scale);
                 float roll = Random.value;
-                var kind = roll < 0.06f ? FoodKind.Mineral : roll < 0.06f + (_growth.Index >= 1 ? 0.06f : 0.015f) ? FoodKind.Lumen : FoodKind.Plant;
+                // While the line is still learning its foods, the rarer ones turn up more often.
+                bool learning = Guided && !_witnessed;
+                float mineral = learning ? 0.09f : 0.06f;
+                float lumen = _growth.Index >= 1 ? 0.06f : learning ? 0.04f : 0.015f;
+                var kind = roll < mineral ? FoodKind.Mineral : roll < mineral + lumen ? FoodKind.Lumen : FoodKind.Plant;
                 _world.SpawnFood(kind, at, TierScale);
             }
 
@@ -398,6 +424,12 @@ namespace LongMemory
         void OnPlayerAte(Food food)
         {
             _eaten++;
+            if (_tasted.Add(food.Nutrient) && _tasted.Count > 1)
+            {
+                // A first taste of something new.
+                Sfx.Play(Sound.Sparkle, 0.6f, 1.2f);
+                ExpandingRing.Spawn(transform, food.Position, 3f * _world.Scale, Palette.ForNutrient(food.Nutrient));
+            }
             if (food.Kind == FoodKind.Plant) Session.Lineage.PlantsEaten++;
             if (food.Kind == FoodKind.Meat) Session.Lineage.MeatEaten++;
             _discovery.Ate(food);
@@ -434,11 +466,9 @@ namespace LongMemory
             Ctx.Hud.Banner($"SIZE  {tier.Numeral}", tier.Name.ToUpperInvariant());
             Ctx.Hud.Log(tier.Arrival);
             _discovery.Grew(index);
-            if (index == 1)
-            {
-                if (Guided) _witnessTimer = WitnessDelay;
-                else _discovery.Witnessed();
-            }
+            // With field notes, the witness scene waits for the player to have tasted the pool and
+            // signalled peace (see PoolLessons). Without them it simply happens here.
+            if (index == 1 && !Guided) _discovery.Witnessed();
             _hintTimer = 0f;
         }
 
@@ -467,6 +497,12 @@ namespace LongMemory
             {
                 // Before the player knows bodies can change, discoveries wait to be announced together.
                 _unannounced.Add(kind);
+                return;
+            }
+            if (Guided && !_labOpened)
+            {
+                // "Your body can change" lists everything known so far; no separate card until the editor has been seen.
+                Ctx.Hud.Log($"DISCOVERY. {PartCatalog.Info(kind).CellName}.");
                 return;
             }
             Announce(kind);
@@ -515,33 +551,17 @@ namespace LongMemory
         void OnWitnessed()
         {
             _scene = null;
-            _witnessed = true;
             if (_player != null)
             {
                 _player.Brain = new PlayerCellBrain(Ctx.Rig.Camera);
                 _player.Grace = 1f;
             }
+            // Mandibles join whatever the line learned before it knew it could change. They're all
+            // listed in one note ("Your body can change"), not a card each.
             _discovery.Witnessed();
-            // Everything the line learned before it knew it could change is announced now.
-            _unannounced.Remove(PartKind.Jaw);
-            Announce(PartKind.Jaw);
-            if (_unannounced.Count > 0)
-            {
-                var names = new List<string>();
-                foreach (var k in _unannounced)
-                {
-                    names.Add(PartCatalog.Info(k).CellName);
-                    Ctx.Hud.Log($"DISCOVERY. {PartCatalog.Info(k).CellName}.");
-                }
-                _guide.Announce(new Lesson
-                {
-                    Header = "Already in your line",
-                    Accent = Palette.Amber,
-                    Title = $"{names.Count} more adaptation{(names.Count == 1 ? "" : "s")}",
-                    Body = $"Your line learned these before it knew it could change: {string.Join(", ", names)}. Their costs are in the editor.",
-                    MinTime = 6f,
-                });
-            }
+            _witnessed = true;
+            Sfx.Play(Sound.Sparkle, 0.7f);
+            foreach (var k in _unannounced) Ctx.Hud.Log($"DISCOVERY. {PartCatalog.Info(k).CellName}.");
             _unannounced.Clear();
             _hintTimer = 0f;
         }
@@ -649,6 +669,56 @@ namespace LongMemory
         public float Travelled => _travelled;
         public int Eaten => _eaten;
         public bool Pulsed => _pulsed;
+        public bool Befriended => _befriended;
+        public bool Tasted(Nutrient n) => _tasted.Contains(n);
+
+        public string KnownParts
+        {
+            get
+            {
+                var names = new List<string>();
+                foreach (var k in Session.Lineage.Known)
+                    if (System.Array.IndexOf(PartCatalog.Innate, k) < 0) names.Add(PartCatalog.Info(k).CellName);
+                names.Sort();
+                return names.Count > 0 ? string.Join(", ", names) : "nothing new yet";
+            }
+        }
+
+        public void RequestWitness()
+        {
+            if (_witnessed || _scene != null || _witnessTimer >= 0f) return;
+            _witnessTimer = WitnessDelay;
+            // Nothing should end this generation in the beat before the scene.
+            if (_player != null) _player.Grace = Mathf.Max(_player.Grace, WitnessDelay + 0.5f);
+        }
+
+        /// <summary>Scatters the foods the line hasn't tasted just beyond the edge of the view, ahead of it.</summary>
+        public void OfferFoods()
+        {
+            if (_player == null) return;
+            float aspect = Ctx.Rig.Camera.aspect;
+            Vector2 heading = _player.Velocity.sqrMagnitude > 0.5f ? _player.Velocity.normalized : Random.insideUnitCircle.normalized;
+            float edge = _zoom * Mathf.Min(aspect, 1.6f) * 1.05f;
+
+            Vector2 Spot(float turn)
+            {
+                Vector2 dir = Quaternion.Euler(0f, 0f, turn) * heading;
+                Vector2 at = _player.Position + dir * edge;
+                for (int i = 0; i < 6 && _world.IsBlocked(at, 2f * _world.Scale); i++) at += dir * 3f * _world.Scale;
+                return at;
+            }
+
+            if (!Tasted(Nutrient.Mineral))
+            {
+                Vector2 at = Spot(-35f);
+                for (int i = 0; i < 6; i++) _world.SpawnFood(FoodKind.Mineral, at + Random.insideUnitCircle * 2.5f * _world.Scale, TierScale);
+            }
+            if (!Tasted(Nutrient.Lumen))
+            {
+                Vector2 at = Spot(35f);
+                for (int i = 0; i < 5; i++) _world.SpawnFood(FoodKind.Lumen, at + Random.insideUnitCircle * 3f * _world.Scale, TierScale);
+            }
+        }
         public bool LabOpened => _labOpened;
         public bool Dashed => _dashed;
         public bool Witnessed => _witnessed;

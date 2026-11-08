@@ -25,7 +25,7 @@ new formations and life appear. Fill the fourth tier and the shore appears.
 | --- | --- |
 | **Title** | Type a name for your world or press New to roll another; toggle field notes; Enter to begin |
 | **Intro** | Space, Esc or Enter skips the impact cinematic and the hatching |
-| **Pool** | WASD or hold LMB to swim, Shift (or Space) to dash once you have jets, E to signal peace, Tab for the genome editor (with field notes on, from the first growth), wheel to zoom, Esc skips a cutscene |
+| **Pool** | WASD or hold LMB to swim, Shift (or Space) to dash once you have jets, E to signal peace, Tab for the genome editor (with field notes on, once you have seen a hunter feed), wheel to zoom, Esc skips a cutscene |
 | **Shore** | WASD to move, LMB to attack, Space to jump, R to answer a call (then 1 2 3), Tab at the nest for the editor, hold RMB to orbit, wheel to zoom |
 | **Fire** | Drag LMB to select; RMB orders them to a camp, a bush, your fire or open ground; WASD to pan, Q and E to rotate, wheel to zoom; on the overview map LMB looks and RMB orders. Idle kin gather and spears guard the fire |
 | **Genome editor** | Select a gene, LMB on the body to attach, RMB to remove; scroll to sculpt girth on land |

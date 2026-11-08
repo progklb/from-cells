@@ -24,7 +24,7 @@ namespace LongMemory
         public static FieldNote Create(RectTransform root)
         {
             var rt = Ui.Rect("FieldNote", root);
-            rt.Place(new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(680f, 138f));
+            rt.Place(new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(680f, 162f));
             var n = rt.gameObject.AddComponent<FieldNote>();
             n._rt = rt;
             n.Build();
@@ -41,7 +41,7 @@ namespace LongMemory
             _title = Ui.Label(_rt, "", 26, Palette.Text);
             _title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(640f, 36f));
             _body = Ui.Label(_rt, "", 18, new Color(0.78f, 0.82f, 0.87f));
-            _body.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(640f, 60f));
+            _body.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(640f, 84f));
             Apply();
         }
 
@@ -57,6 +57,12 @@ namespace LongMemory
             _target = 1f;
             _slide.Velocity += 0.5f;
             Sfx.Play(Sound.Note, 0.35f, 1.5f, 0f);
+        }
+
+        /// <summary>Replaces the body text in place, e.g. a checklist ticking itself off.</summary>
+        public void SetBody(string body)
+        {
+            if (_body.text != body) _body.text = body;
         }
 
         /// <summary>The lesson was learned: flash the border and leave.</summary>
