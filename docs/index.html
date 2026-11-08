@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Cells · Devlog</title>
+<meta name="description" content="The development log of From Cells, an evolution game where every species remembers what you did to it. From the first cell to the fire, in screenshots.">
+<meta property="og:title" content="From Cells · Devlog">
+<meta property="og:description" content="An evolution game where every species remembers what you did to it. Four days of development, in screenshots.">
+<meta property="og:image" content="img/title_from_cells.jpg">
+<meta name="theme-color" content="#090d17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='13' ry='9' fill='%2354d9e0'/%3E%3Ccircle cx='12' cy='16' r='3' fill='%23090d17'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================ HERO -->
+<header class="hero" id="top">
+  <canvas class="swim" data-mode="hero" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="kicker">Devlog · Generation 1</p>
+    <h1 class="wordmark"><span>FROM</span><span>CELLS</span></h1>
+    <p class="tagline">Evolution, as remembered by everything you did it to.</p>
+    <p class="hero-note">An evolution game in three chapters: the pool, the shore and the fire. Every species you meet remembers you, and its descendants remember too. This is how it came together, one screenshot at a time.</p>
+  </div>
+  <a class="scroll-cue" href="#log"><span>Scroll</span><i></i></a>
+  <p class="hero-hint">The cell follows your cursor. Turn it sharply.</p>
+</header>
+
+<!-- ============================================================ STATS -->
+<section class="stats" aria-label="Project at a glance">
+  <div class="stat"><b data-count="4">0</b><span>days</span></div>
+  <div class="stat"><b data-count="43">0</b><span>commits</span></div>
+  <div class="stat"><b data-count="158">0</b><span>screenshots</span></div>
+  <div class="stat"><b data-count="3">0</b><span>chapters</span></div>
+  <div class="stat"><b data-count="0" data-text="0">0</b><span>imported art</span></div>
+</section>
+
+<!-- ============================================================ TIMELINE -->
+<main class="log" id="log">
+  <div class="lineage" aria-hidden="true"><div class="lineage-fill"></div></div>
+
+  <!-- 01 -->
+  <article class="entry" id="gloop">
+    <header class="stamp">
+      <span class="day">Day 1</span><time>Nov 5 · 21:10</time>
+      <span class="logline">FIRST CELL. A pool, a genome, a planet with opinions.</span>
+    </header>
+    <h2><span class="num">01</span> A planet that keeps receipts</h2>
+    <div class="prose">
+      <p>The idea started simple: evolve a creature from a single cell in a pool to a tribe around a fire. The twist was that <em>the other species keep score</em>. The lineages you hunt in the pool are the same named species you meet on land and then face as rival tribes. Their genomes adapt to what you did to them.</p>
+      <p>The first playable build went bright and bubbly. It was called <strong>Grudge &amp; Gloop</strong>, and the planet itself was a googly-eyed character called Old Mumu, whose moods were the weather.</p>
+    </div>
+    <figure class="shot wide reveal"><img src="img/gg_title.jpg" alt="Grudge and Gloop title screen: bubbly green lettering on a teal background" loading="lazy"><figcaption>The very first title screen. Everything you see is generated in code: no imported art, then or now.</figcaption></figure>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/gg_pool.jpg" alt="Cartoon cells in a teal pool" loading="lazy"><figcaption>The first pool. Cells were soft, round and very friendly-looking.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/gg_editor.jpg" alt="Bubbly genome editor with a large cartoon cell" loading="lazy"><figcaption>The first genome editor: pick a part, click the membrane.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 02 -->
+  <article class="entry" id="pivot">
+    <header class="stamp">
+      <span class="day">Day 1</span><time>Nov 5 · 21:22</time>
+      <span class="logline rose">EXTINCTION. Grudge &amp; Gloop: last build consumed by its successor.</span>
+    </header>
+    <h2><span class="num">02</span> The pivot</h2>
+    <div class="prose">
+      <p>Twelve minutes later, the cartoon was gone. The art direction moved to something darker and cleaner: flat-shaded facets, a deep void, and UI that reads like an instrument panel. The cartoon tone had been working against the game's best idea. A species holding a grudge across generations is more interesting when it isn't played for laughs.</p>
+      <p>Old Mumu became a planet readout and a timestamped event log. The game was renamed <strong>Long Memory</strong>, after its premise.</p>
+    </div>
+    <div class="compare reveal" style="--pos:50%">
+      <img src="img/lm_pool.jpg" alt="The pool after the restyle: dark, faceted, technical" loading="lazy">
+      <div class="compare-top"><img src="img/gg_pool.jpg" alt="The pool before the restyle: bright and cartoonish" loading="lazy"></div>
+      <div class="compare-handle" aria-hidden="true"><i></i></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after the restyle">
+      <span class="tag left">Before</span><span class="tag right">After</span>
+    </div>
+    <p class="caption-center">Drag to compare. Same pool, same code, twelve minutes apart.</p>
+    <blockquote class="logquote"><span>LOG</span> EXTINCTION. Thalix: last individual consumed by your line.</blockquote>
+    <p class="prose small">The kind of line the event log was made for: colder than a mascot, and much more fitting.</p>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/lm_title.jpg" alt="Long Memory title screen" loading="lazy"><figcaption>Long Memory's first title screen.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/lm_editor.jpg" alt="Dark genome editor with gene list and trait panel" loading="lazy"><figcaption>The editor became a panel of genes and traits. Cells gained cut-stone facets, lit from one side.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 03 -->
+  <article class="entry" id="shore">
+    <header class="stamp">
+      <span class="day">Day 1</span><time>Nov 5 · 21:31</time>
+      <span class="logline">LANDFALL. Your line breathes air.</span>
+    </header>
+    <h2><span class="num">03</span> Crawling out</h2>
+    <div class="prose">
+      <p>There's no "convert cell to creature" step. A gene is just a kind of part plus a position on the body, and each chapter reads the same genome in its own way. <em>Cilia in the pool become legs on land.</em></p>
+      <p>The creature rig is a tube around a spine that follows the head. Feet plant in the world and step when they're left behind, solved with two-bone IK, and nothing in it knows how many legs there are. A lineage that never evolved cilia arrives on land as a snake and slithers until it does.</p>
+    </div>
+    <figure class="shot wide reveal"><img src="img/land_first.jpg" alt="A six-legged faceted creature walking across sandy terraces" loading="lazy"><figcaption>First steps. One of the first frames of the procedural rig, walking with its tail trailing behind.</figcaption></figure>
+    <div class="trio">
+      <figure class="shot reveal"><img src="img/land_editor.jpg" alt="3D genome editor with a spiky creature" loading="lazy"><figcaption>The same editor, now in 3D. Scroll sculpts the body's girth.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/land_fight.jpg" alt="Two creatures fighting on grassy terraces" loading="lazy"><figcaption>A species hunted in the pool arrives with spines and plating.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/land_signal.jpg" alt="Signal exchange panel over a pink creature" loading="lazy"><figcaption>Signal exchange: each species has its own call. Grudges make it longer.</figcaption></figure>
+    </div>
+    <blockquote class="logquote amber"><span>LOG</span> They remember the pool. They attack on sight.</blockquote>
+    <p class="prose small">The first time this line appeared in testing, it summed up the whole game.</p>
+  </article>
+
+  <!-- 04 -->
+  <article class="entry" id="fire">
+    <header class="stamp">
+      <span class="day">Day 1</span><time>Nov 5 · 21:51</time>
+      <span class="logline">SETTLEMENT. Rival camps descend from species you know.</span>
+    </header>
+    <h2><span class="num">04</span> Around the fire</h2>
+    <div class="prose">
+      <p>The third chapter is a tribe. The rival camps are descended from species you already have history with. Flutes win a wary camp over and spears burn it down, and which way you go depends on what your line did two chapters earlier.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/fire_camp.jpg" alt="Tribe camps with tents on green terraces" loading="lazy"><figcaption>Camps, kin and a minimap.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/fire_war.jpg" alt="A war party marching through a snowy landscape" loading="lazy"><figcaption>A war party marching through a frost mood.</figcaption></figure>
+    </div>
+    <figure class="shot wide reveal"><img src="img/ending_first.jpg" alt="Ending screen titled What you did with the place, listing your line's history" loading="lazy"><figcaption>The first ending: <em>What you did with the place.</em> A summary of every species your line touched.</figcaption></figure>
+  </article>
+
+  <!-- 05 -->
+  <article class="entry" id="moods">
+    <header class="stamp">
+      <span class="day">Day 1</span><time>Nov 5 · 21:53</time>
+      <span class="logline amber">SCORCH. The planet's mood turns.</span>
+    </header>
+    <h2><span class="num">05</span> A planet with moods</h2>
+    <div class="prose">
+      <p>The climate is a set of global shader values. When the planet turns to frost, snow settles on anything that faces the sky, your creature's back included, without any per-object code. Scorch reddens the pool; bloom fills it with food.</p>
+    </div>
+    <div class="trio">
+      <figure class="shot reveal"><img src="img/mood_scorch.jpg" alt="The pool tinted red-orange during a scorch mood" loading="lazy"><figcaption>Scorch, in the pool.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/mood_land.jpg" alt="A creature on bright green terraces" loading="lazy"><figcaption>Mild, on the shore.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/mood_frost.jpg" alt="The tribe stage with frost settling" loading="lazy"><figcaption>Frost, at the fire.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 06 -->
+  <article class="entry" id="playtest">
+    <header class="stamp">
+      <span class="day">Day 2</span><time>Nov 6 · 06:28</time>
+      <span class="logline rose">FAULT. The editor never worked for a player.</span>
+    </header>
+    <h2><span class="num">06</span> First hands on</h2>
+    <div class="prose">
+      <p>The first real playtest found what scripted testing couldn't. The pool's genome editor had never worked for a player: in the frame it opened, the stage took the camera back, so you were clicking your frozen cell while the real preview sat off-screen. Automated tests had called the code directly, which is exactly why they passed.</p>
+      <p>On land, the water and the terraces shared a plane and flickered against each other. The fix was one line.</p>
+    </div>
+    <div class="compare reveal" style="--pos:50%">
+      <img src="img/fix_water_after.jpg" alt="Water sitting cleanly below the terrace" loading="lazy">
+      <div class="compare-top"><img src="img/fix_water_before.jpg" alt="Water fighting with the terrace surface" loading="lazy"></div>
+      <div class="compare-handle" aria-hidden="true"><i></i></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Drag to compare the water before and after the fix">
+      <span class="tag left">Before</span><span class="tag right">After</span>
+    </div>
+    <p class="caption-center">Water lowered between two terraces. Look at the shoreline.</p>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/fix_editor_before.jpg" alt="Editor open but showing the pool instead of the cell preview" loading="lazy"><figcaption>Before: the editor is open, but you're looking at the pool.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/fix_editor_after.jpg" alt="Editor showing the cell preview with a part attached" loading="lazy"><figcaption>After: the preview, with a flagellum just attached.</figcaption></figure>
+    </div>
+    <figure class="shot wide reveal"><img src="img/pool_zoom.jpg" alt="The pool zoomed far out, cells tiny in a dark field" loading="lazy"><figcaption>The mouse wheel now zooms. Pull back and the pool goes on.</figcaption></figure>
+  </article>
+
+  <!-- 07 -->
+  <article class="entry" id="readable">
+    <header class="stamp">
+      <span class="day">Day 2</span><time>Nov 6 · 08:21</time>
+      <span class="logline">TRUST. The fire explains itself.</span>
+    </header>
+    <h2><span class="num">07</span> Making the fire readable</h2>
+    <div class="prose">
+      <p>The tribe stage worked, but it didn't explain itself. Flute progress wasn't shown anywhere, failed crafts only made a sound, and idle kin stood still until ordered. Each camp gained a trust bar, walls and a roster; kin got tool badges; and idle hands found work.</p>
+    </div>
+    <div class="trio">
+      <figure class="shot reveal"><img src="img/tribe_trust.jpg" alt="A camp with a trust bar filling" loading="lazy"><figcaption>Trust, made visible.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/tribe_allied.jpg" alt="An allied camp" loading="lazy"><figcaption>An allied camp.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/tribe_frost.jpg" alt="Mixed tribe under frost" loading="lazy"><figcaption>A mixed tribe under frost.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 08 -->
+  <article class="entry" id="rebuild">
+    <header class="stamp">
+      <span class="day">Day 3</span><time>Nov 7 · 23:40</time>
+      <span class="logline">IMPACT. Debris settling on a new world.</span>
+    </header>
+    <h2><span class="num">08</span> The pool, rebuilt</h2>
+    <div class="prose">
+      <p>The pool was rebuilt from the ground up. Every run now rolls a planet with a name, a colour cast and a pool type (basalt, glacial, kelp or vent), shown as a small faceted globe you can rename or reroll.</p>
+      <p>Then a new opening: an object crosses the sun, strikes the planet, and the camera follows the debris down into the water, where the first cell breaks out of the last fragment.</p>
+    </div>
+    <figure class="shot wide reveal"><img src="img/planet_title.jpg" alt="Title screen with a faceted planet globe and a name field" loading="lazy"><figcaption>Your world, named and rolled at the title screen.</figcaption></figure>
+
+    <div class="flipbook reveal" data-interval="1500" aria-label="The opening sequence, frame by frame">
+      <img src="img/genesis_1.jpg" alt="An object approaching a planet" loading="lazy">
+      <img src="img/genesis_2.jpg" alt="Impact on the planet's surface" loading="lazy">
+      <img src="img/genesis_3.jpg" alt="Debris spraying from the impact" loading="lazy">
+      <img src="img/genesis_card.jpg" alt="Title card: The Pool" loading="lazy">
+      <img src="img/genesis_4.jpg" alt="Debris fragments sinking into the pool" loading="lazy">
+      <img src="img/genesis_5.jpg" alt="The first cell hatched among the fragments" loading="lazy">
+      <div class="flip-meta"><span class="flip-label">Genesis</span><span class="flip-ticks"></span></div>
+    </div>
+    <p class="caption-center">"An object on a long, cold orbit." The opening, frame by frame.</p>
+
+    <div class="prose">
+      <p>Underneath, the pool changed too. Food is now four nutrients (sugar, protein, minerals and lumen), and every part has its own recipe. Parts are <em>discovered</em> rather than listed: your first wound teaches jets, minerals teach carapace, a friendship teaches the photophore. Growing is the level-up. There are four size tiers, and on each one the world falls away beneath you.</p>
+      <p>And evolution has to be <em>seen</em> before it's possible. Watching a larger hunter take a grazer unlocks the editor.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/size_two.jpg" alt="Size II banner as the player cell grows" loading="lazy"><figcaption>Size II. The world scale springs up with a slight overshoot.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/witness_second.jpg" alt="Letterboxed cutscene: What a body takes in, it can become" loading="lazy"><figcaption>"What a body takes in, it can become."</figcaption></figure>
+    </div>
+    <div class="gallery">
+      <figure class="shot reveal"><img src="img/pool_vent.jpg" alt="A glowing thermal vent" loading="lazy"><figcaption>Thermal vents scald but shed minerals.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/pool_jelly.jpg" alt="A violet stinging jelly with trailing tendrils" loading="lazy"><figcaption>Stinging bells.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/pool_shoal.jpg" alt="A school of small finlets" loading="lazy"><figcaption>Schools of finlets.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/pool_kelp.jpg" alt="Kelp stands growing sugar" loading="lazy"><figcaption>Kelp grows sugar.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 09 -->
+  <article class="entry" id="pacing">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 08:34</time>
+      <span class="logline">SLOW. One idea at a time.</span>
+    </header>
+    <h2><span class="num">09</span> Slowing down</h2>
+    <div class="prose">
+      <p>The first hand playtest of the new pool hit information overload. Field notes appeared and vanished too fast to read, and a hunter attacked while you were still learning to eat. Now a new note slows the pool to a tenth of normal speed, and it stays slow until you're ready. The hunter scene waits until you've tasted every food and tried making a friend.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/notes_taste.jpg" alt="Field note: Taste the pool, a checklist of foods" loading="lazy"><figcaption>"Taste the pool": a checklist that ticks itself off as you eat.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/notes_prompt.jpg" alt="A field note with a continue prompt" loading="lazy"><figcaption>One note at a time, in slow motion.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 10 -->
+  <article class="entry" id="debug">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 13:58</time>
+      <span class="logline">TOOLS. A panel behind the backquote key.</span>
+    </header>
+    <h2><span class="num">10</span> Under the hood</h2>
+    <div class="prose">
+      <p>A debug panel for testing: god mode, infinite resources, game speed, skip to the next chapter, and per-chapter controls. Every button can also be pressed by name from a script, which is how the later changes were verified.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/debug_pool.jpg" alt="Debug panel open over the pool" loading="lazy"><figcaption>The pool's controls: nutrients, growth, parts, spawning.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/debug_fire.jpg" alt="Debug panel open over the tribe stage" loading="lazy"><figcaption>The fire's: kin, spears, allies, conquest.</figcaption></figure>
+    </div>
+    <figure class="shot outtake reveal"><img src="img/debug_red.jpg" alt="The debug panel painted bright red over a snowy landscape" loading="lazy"><figcaption><span class="badge">Outtake</span> The HUD was showing through the panel. Painting the panel bright red proved the cause was a slightly translucent sprite, not draw order.</figcaption></figure>
+  </article>
+
+  <!-- 11 -->
+  <article class="entry" id="feedback">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 16:54</time>
+      <span class="logline mint">Kryith: tolerance established.</span>
+    </header>
+    <h2><span class="num">11</span> Is it working?</h2>
+    <div class="prose">
+      <p>The second playtest asked for clearer feedback, and for the game to forgive experimenting.</p>
+      <ul class="points">
+        <li><b>Edits are free until you commit.</b> The editor keeps a running bill. Elongate twice and shorten once and you owe one step.</li>
+        <li><b>Hold, don't tap.</b> Notes and cutscene captions wait for a one-second hold, with a small wheel that charges, so nothing gets clicked away by accident.</li>
+        <li><b>Befriending shows its progress.</b> Each call rings the whole lineage on screen and shows how far you are toward the next attitude.</li>
+        <li><b>No hunters until you've learned the basics.</b></li>
+      </ul>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/befriend_meter.jpg" alt="Standing meter: Morane, wary, plus 7 percent, 57 percent of the way to friendly" loading="lazy"><figcaption>"+7%. 57% of the way to friendly."</figcaption></figure>
+      <figure class="shot reveal"><img src="img/befriend_friendly.jpg" alt="Standing meter: Kryith, now friendly towards your line" loading="lazy"><figcaption>A few calls later: friendly.</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/lab_bill.jpg" alt="Genome editor showing changes cost and nutrients left after commit" loading="lazy"><figcaption>"Changes cost 4S." Nothing is paid until you commit.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/witness_hold.jpg" alt="Cutscene caption with a hold to continue prompt" loading="lazy"><figcaption>The hunter keeps feeding until you've read the last caption.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 12 -->
+  <article class="entry" id="bend">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 17:08</time>
+      <span class="logline">SPINE. Bodies give where they're knocked.</span>
+    </header>
+    <h2><span class="num">12</span> Bones, of a sort</h2>
+    <div class="prose">
+      <p>Long cells used to turn as one rigid shape spinning around a point, and they felt fake when bumped. Now each cell has a flexible midline made of three damped springs: a <em>C</em> that curls the body into a turn, an <em>S</em> that kinks it where it's knocked, and a wave that ripples from head to tail as it swims. The membrane, every part and every spine tip follow the bend, so a spine hits where it appears to be.</p>
+    </div>
+    <div class="playground reveal">
+      <canvas class="swim" data-mode="play" aria-label="Interactive cell: it follows your pointer, and clicking knocks it"></canvas>
+      <div class="play-ui">
+        <span class="play-title">Try it</span>
+        <span>Move to steer · click near the cell to knock it</span>
+        <label class="play-length">Length <input type="range" min="0" max="100" value="85" aria-label="Body length"></label>
+        <button class="play-toggle" type="button" aria-pressed="false">Skeleton</button>
+      </div>
+      <div class="play-readout" hidden>
+        <div class="spring"><span>C curl</span><em><i></i></em><b>+0.00</b></div>
+        <div class="spring"><span>S kink</span><em><i></i></em><b>+0.00</b></div>
+        <div class="spring"><span>Wave</span><em><i></i></em><b>+0.00</b></div>
+        <p class="legend"><span class="k-bone">spine</span><span class="k-rest">at rest</span><span class="k-tie">part ties</span><span class="k-tail">tail chain</span></p>
+      </div>
+    </div>
+    <p class="caption-center">A small JavaScript version of the same spine model, running in your browser.</p>
+    <div class="flipbook reveal" data-interval="1100" aria-label="A long cell turning, frame by frame">
+      <img src="img/bend_1.jpg" alt="A long cell swimming straight" loading="lazy">
+      <img src="img/bend_2.jpg" alt="A long cell starting to curl" loading="lazy">
+      <img src="img/bend_3.jpg" alt="A long cell curled hard into a turn" loading="lazy">
+      <div class="flip-meta"><span class="flip-label">In game</span><span class="flip-ticks"></span></div>
+    </div>
+    <p class="caption-center">In the game: a full-length cell turning at quarter speed.</p>
+  </article>
+
+  <!-- 13 -->
+  <article class="entry" id="name">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 17:27</time>
+      <span class="logline accent">RENAMED. Long Memory is now From Cells.</span>
+    </header>
+    <h2><span class="num">13</span> From Cells</h2>
+    <div class="prose">
+      <p>A new working title that tells the long story from the first membrane up. The memory stays in the tagline, and in every species you meet.</p>
+    </div>
+    <div class="titles">
+      <figure class="title-card reveal" style="--i:0"><img src="img/gg_title.jpg" alt="Grudge and Gloop title" loading="lazy"><figcaption><b>Grudge &amp; Gloop</b><span>Nov 5, 21:02</span></figcaption></figure>
+      <figure class="title-card reveal" style="--i:1"><img src="img/lm_title.jpg" alt="Long Memory title, first version" loading="lazy"><figcaption><b>Long Memory</b><span>Nov 5, 21:18</span></figcaption></figure>
+      <figure class="title-card reveal" style="--i:2"><img src="img/title_three.jpg" alt="Long Memory title with cells drifting" loading="lazy"><figcaption><b>Long Memory</b><span>Nov 5, 21:55</span></figcaption></figure>
+      <figure class="title-card reveal" style="--i:3"><img src="img/planet_title.jpg" alt="Long Memory title with a planet" loading="lazy"><figcaption><b>Long Memory</b><span>Nov 7, 23:20</span></figcaption></figure>
+      <figure class="title-card current reveal" style="--i:4"><img src="img/title_from_cells.jpg" alt="From Cells title screen" loading="lazy"><figcaption><b>From Cells</b><span>Nov 8, 17:26</span></figcaption></figure>
+    </div>
+    <p class="caption-center">Every title screen so far.</p>
+  </article>
+
+  <!-- 14 -->
+  <article class="entry" id="bones">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 18:16</time>
+      <span class="logline">X-RAY. Every body, drawn as its skeleton.</span>
+    </header>
+    <h2><span class="num">14</span> Seeing the bones</h2>
+    <div class="prose">
+      <p>A new switch in the debug panel draws every creature's skeleton over the game, straight through the flesh. The colours mean the same thing in every chapter:</p>
+      <ul class="points">
+        <li><b>Cyan:</b> the live spine and its joints. In the pool it's the three springs; on land it's a chain of nodes that follows the head.</li>
+        <li><b>Grey:</b> the same spine at rest, so you can see how far it has bent.</li>
+        <li><b>Green:</b> where each part is tied to the spine.</li>
+        <li><b>Orange:</b> legs, solved hip to knee to foot each frame. A foot turns <b>red</b> while it's mid-step, with a line back to where it lifted off.</li>
+        <li><b>Violet:</b> tail chains, each link trailing the one before.</li>
+      </ul>
+      <p>The cell in <a href="#bend">Try it</a> above has the same switch: press <em>Skeleton</em> and turn it hard to watch the curl spring take up the turn.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/skeleton_pool.jpg" alt="Pool cells with their spines and part ties drawn over them" loading="lazy"><figcaption>The pool: a long cell mid-turn, spine arched away from its grey rest line.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/skeleton_shore.jpg" alt="A land creature with its leg IK drawn in orange and red" loading="lazy"><figcaption>The shore: hips, knees and feet. Red feet are mid-step.</figcaption></figure>
+    </div>
+    <figure class="shot wide reveal"><img src="img/skeleton_shore_far.jpg" alt="A legless creature slithering, with wild creatures' legs drawn in the distance" loading="lazy"><figcaption>A lineage with no legs slithers on its spine alone, while wild creatures stride behind it.</figcaption></figure>
+  </article>
+
+  <!-- 15 -->
+  <article class="entry" id="pause">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 18:55</time>
+      <span class="logline">STILL. The pool holds its breath.</span>
+    </header>
+    <h2><span class="num">15</span> A moment's rest</h2>
+    <div class="prose">
+      <p>Press Escape and the world doesn't just stop: time eases down to stillness over a third of a second while the pool dims behind a panel. From there you can resume, set the music and effects volumes (they're remembered), or go back to the title. Leaving asks twice, because a run is a lineage.</p>
+    </div>
+    <figure class="shot wide reveal"><img src="img/pause_menu.jpg" alt="The pause menu over a dimmed pool: Resume, music and effects sliders, Return to menu" loading="lazy"><figcaption>Time holds still.</figcaption></figure>
+  </article>
+
+  <!-- 16 -->
+  <article class="entry" id="worlds">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 20:25</time>
+      <span class="logline">Brine, Bloom, Trench, Tidal. Four more ways to begin.</span>
+    </header>
+    <h2><span class="num">16</span> Other waters</h2>
+    <div class="prose">
+      <p>Players loved that every planet rolls its own kind of pool, and asked for more. Each pool was a handful of layout tweaks, so it became a profile. A profile sets what the pool is built from, how much food drifts and how much of it is mineral or light, how crowded and how dangerous the pool is, and which mood the planet keeps drifting back to. Then came four new worlds, each tilting the balance a different way:</p>
+      <ul class="points">
+        <li><b>Brine.</b> Pink salt towers and thin pickings, but minerals everywhere. You can afford new parts long before you can afford to grow.</li>
+        <li><b>Bloom.</b> A plankton boom: food and light in every direction, and a third more cells came to share it.</li>
+        <li><b>Trench.</b> Cold and deep. Little grows and much hunts, and the thermal vents arrive early, the only warm places to eat.</li>
+        <li><b>Tidal.</b> The water never rests. From the very first size, currents carry food in, and you along with it.</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/world_brine.jpg" alt="A brine pool: pink salt crystals, pale rock and scattered white mineral grit" loading="lazy"><figcaption>Brine: salt crystals, and grit where food should be.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/world_bloom.jpg" alt="A bloom pool crowded with cells, plant food and glowing lumen" loading="lazy"><figcaption>Bloom: rich, bright and crowded.</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/world_trench.jpg" alt="A dark trench pool with a glowing thermal vent, a boulder and a hunter nearby" loading="lazy"><figcaption>Trench: a vent's warmth, and something already watching it.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/world_tidal.jpg" alt="A tidal pool streaked with current lines between rocks" loading="lazy"><figcaption>Tidal: current streaks from the first moment.</figcaption></figure>
+    </div>
+    <div class="prose">
+      <p>The same playtest asked for fewer spoilers. The Pool / Shore / Fire tabs along the bottom of the screen are gone, so the next chapter arrives unannounced. On land, the editor used to list every gene, because leaving the water taught all of them. Now the line keeps only what it found. Everything else lies inland in ancient fossils under amber beacons, and touching one gives a gene back.</p>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/land_known_only.jpg" alt="The land genome editor listing only four genes" loading="lazy"><figcaption>Four genes found in the water, so four genes on land. Nothing hints at the rest.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/land_fossil.jpg" alt="On the shore, the banner 'Jaws, remembered from the rock' fades over the landscape" loading="lazy"><figcaption>Remembered from the rock.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- 17 -->
+  <article class="entry" id="stranger">
+    <header class="stamp">
+      <span class="day">Day 4</span><time>Nov 8 · 21:00</time>
+      <span class="logline">Acid. Silt. Ice. Silence. Debris.</span>
+    </header>
+    <h2><span class="num">17</span> Stranger waters</h2>
+    <div class="prose">
+      <p>The four new worlds only shifted the balance. The next five each change one rule of the pool, making thirteen in all:</p>
+      <ul class="points">
+        <li><b>Acid.</b> The water eats at you every second, about doubling your hunger, unless you grow a shell. Staying also wears on the planet, so its moods shorten and turn harsh.</li>
+        <li><b>Silt.</b> Murk closes in from the edges of the screen. You see about a third less, so whatever hunts you is close by the time you notice it.</li>
+        <li><b>Ice-locked.</b> Food everywhere, two thirds of it frozen solid. It thaws when the planet scorches or a vent warms the water, or you can dash through it and crack it yourself.</li>
+        <li><b>Dead pool.</b> Three species instead of five, and they remember everything twice as hard. One kill counts like two.</li>
+        <li><b>Crater.</b> Impact debris and old husks everywhere. You find new parts fast, but there's less to eat between them.</li>
+      </ul>
+    </div>
+    <figure class="shot wide reveal"><img src="img/world_icelocked.jpg" alt="A cell surrounded by food locked inside pale ice shells" loading="lazy"><figcaption>Ice-locked: dinner, under glass. A scorch frees it all at once.</figcaption></figure>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/world_silt.jpg" alt="A cell in murky brown water, the edges of the screen fading to silt" loading="lazy"><figcaption>Silt: the world ends a little closer than it should.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/world_acid_haze.jpg" alt="An acid pool, its edges stained a dark sickly green; the strain bar has begun to fill" loading="lazy"><figcaption>Acid: a green stain at the edges, and a strain bar that only goes one way.</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure class="shot reveal"><img src="img/world_dead.jpg" alt="A sparse pool; the 'They remember' panel lists only three species" loading="lazy"><figcaption>Dead pool: three names, and none of them forget.</figcaption></figure>
+      <figure class="shot reveal"><img src="img/world_crater.jpg" alt="A crater pool with an ancestral husk, lumen and a passing shoal" loading="lazy"><figcaption>Crater: husks to learn from. The log has just named a Toxin Gland.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- END -->
+  <section class="coda">
+    <p class="coda-line"><span class="blink">▍</span>Generation 1 complete. The line continues.</p>
+    <p class="coda-sub">Next up: more playtesting, more pool, and the long walk to the fire.</p>
+    <a class="top-link" href="#top">Back to the first cell ↑</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>From Cells · working title</span>
+  <span>Every image on this page is an unedited in-game screenshot.</span>
+</footer>
+
+<div class="lightbox" hidden><img alt=""><p></p><button aria-label="Close">×</button></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -14,20 +14,22 @@ namespace LongMemory
         readonly Dictionary<PartKind, (Image border, Text name, Text cost)> _rows = new Dictionary<PartKind, (Image, Text, Text)>();
         EvolutionLab _lab;
         Func<PartInfo, string> _naming;
-        Text _biomassText, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
-        bool _pigmentAccent;
+        Text _walletName, _biomassText, _bill, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
+        bool _pigmentAccent, _hideUnknown;
 
         public PartKind? Selected { get; private set; }
 
         public event Action Done;
 
         /// <summary>Creates the screen as a child of the given root.</summary>
-        public static LabScreen Create(RectTransform root, EvolutionLab lab, string title, string tip, Func<PartInfo, string> naming)
+        /// <param name="hideUnknown">Leave undiscovered genes out entirely, rather than showing a clue to each.</param>
+        public static LabScreen Create(RectTransform root, EvolutionLab lab, string title, string tip, Func<PartInfo, string> naming, bool hideUnknown = false)
         {
             var rt = Ui.Rect("LabScreen", root).Stretch();
             var s = rt.gameObject.AddComponent<LabScreen>();
             s._lab = lab;
             s._naming = naming;
+            s._hideUnknown = hideUnknown;
             s.Build(title, tip);
             lab.Changed += s.Refresh;
             s.Refresh();
@@ -55,12 +57,14 @@ namespace LongMemory
             var c = new Column(panel.transform, 398f);
             c.Heading("GENOME EDITOR", 15, Palette.Accent);
             c.Heading(title, 34);
-            _biomassText = c.Row("Biomass available", "", Palette.Mint, 20);
+            _biomassText = c.Row(_lab.Pricing.WalletLabel, out _walletName, "", Palette.Mint, 20);
+            _bill = c.Row("Changes cost", "", Palette.Amber, 18);
             c.Section("Genes");
             foreach (var kind in PartCatalog.All)
             {
+                if (_hideUnknown && !_lab.IsKnown(kind)) continue;
                 PartKind k = kind;
-                var button = c.Button("", () => Select(k), 76f);
+                var button = c.Button("", () => Select(k), 68f);
                 var rt = button.transform;
                 var name = button.GetComponentInChildren<Text>();
                 name.alignment = TextAnchor.UpperLeft;
@@ -105,19 +109,34 @@ namespace LongMemory
             }
             c.Gap(112f);
 
-            c.Section($"Shape ({EvolutionLab.ReshapeCost} biomass each)");
+            c.Section($"Shape ({_lab.Pricing.ReshapeText})");
             c.Button("Elongate", () => _lab.Stretch(0.15f));
             c.Button("Shorten", () => _lab.Stretch(-0.15f));
             c.Button("Thicken", () => _lab.Fatten(0.1f));
             c.Button("Thin", () => _lab.Fatten(-0.1f));
 
-            var done = Ui.Button(panel.transform, "Commit genome", () => Done?.Invoke(), 24, Palette.Mint);
+            var undo = Ui.Button(panel.transform, "Undo all changes", () => _lab.Revert(), 18);
+            ((RectTransform)undo.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(318f, 44f));
+
+            var done = Ui.Button(panel.transform, "Commit genome", Commit, 24, Palette.Mint);
             ((RectTransform)done.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(318f, 64f));
             done.transform.GetChild(0).GetComponent<Image>().color = Palette.Mint;
         }
 
+        /// <summary>Pays for the changes and closes. Until now every edit was only a preview.</summary>
+        void Commit()
+        {
+            _lab.Commit();
+            Done?.Invoke();
+        }
+
         void Select(PartKind kind)
         {
+            if (!_lab.IsKnown(kind))
+            {
+                Sfx.Play(Sound.Fail, 0.5f);
+                return;
+            }
             Selected = Selected == kind ? (PartKind?)null : kind;
             Refresh();
         }
@@ -137,14 +156,24 @@ namespace LongMemory
 
         void Refresh()
         {
+            var bill = _lab.Bill;
             foreach (var kind in PartCatalog.All)
             {
                 var info = PartCatalog.Info(kind);
+                if (!_rows.TryGetValue(kind, out var row)) continue;
+                var (border, name, cost) = row;
+                if (!_lab.IsKnown(kind))
+                {
+                    // Undiscovered genes show only a clue, never their name or stats.
+                    border.color = new Color(Palette.Hairline.r, Palette.Hairline.g, Palette.Hairline.b, 0.45f);
+                    name.text = $"<color=#{Hex(Palette.Dim)}>Undiscovered</color>\n<size=15><color=#{Hex(Palette.Dim)}><i>{info.Clue}</i></color></size>";
+                    cost.text = "";
+                    continue;
+                }
                 bool afford = _lab.CanAfford(kind) && !_lab.IsFull;
-                var (border, name, cost) = _rows[kind];
                 border.color = Selected == kind ? Palette.Accent : Palette.Hairline;
                 name.text = $"<color=#{Hex(afford ? Palette.Text : Palette.Dim)}>{_naming(info)}</color>\n<size=15><color=#{Hex(Palette.Dim)}>{info.Blurb}</color></size>";
-                cost.text = info.Cost.ToString();
+                cost.text = _lab.Pricing.PriceText(kind, bill);
                 cost.color = afford ? Palette.Mint : Palette.Rose;
             }
 
@@ -160,8 +189,11 @@ namespace LongMemory
             _heat.text = Whole(t.HeatGuard * 100f) + "%";
             _diet.text = t.EatsPlants && t.EatsMeat ? "omnivore" : t.EatsPlants ? "plants" : t.EatsMeat ? "meat" : "none";
             _diet.color = !t.EatsPlants && !t.EatsMeat ? Palette.Rose : Palette.Text;
-            _genes.text = $"{_lab.Genome.Parts.Count} / {Genome.MaxParts}";
-            _biomassText.text = _lab.Biomass.ToString();
+            _genes.text = $"{_lab.Genome.Parts.Count} / {_lab.Capacity}";
+            // The wallet shows what will be left once the changes are paid for.
+            _biomassText.text = _lab.Pricing.WalletText(bill);
+            _bill.text = bill.IsEmpty ? "nothing yet" : _lab.Pricing.BillText(bill);
+            _walletName.text = bill.IsEmpty ? _lab.Pricing.WalletLabel : "Left after commit";
         }
 
         static string Whole(float v) => Mathf.RoundToInt(v).ToString();

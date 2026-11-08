@@ -21,6 +21,9 @@ namespace LongMemory
 
         protected void Finish() => Finished?.Invoke();
 
+        /// <summary>Whether the pause menu may open now. Only the playable chapters allow it, and not mid-cutscene.</summary>
+        public virtual bool AllowPause => false;
+
         /// <summary>Lets dev tools skip ahead. Stages may override to leave state sensible.</summary>
         public virtual void DevComplete() => Finish();
     }

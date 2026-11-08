@@ -20,8 +20,9 @@ namespace LongMemory
         Bursts _bursts;
         Transform _ghost;
         System.Action _onDone;
+        int _capacity;
 
-        public static CellLab Open(Transform parent, GameContext ctx, Bursts bursts, System.Action onDone)
+        public static CellLab Open(Transform parent, GameContext ctx, Bursts bursts, int capacity, System.Action onDone)
         {
             var go = new GameObject("CellLab");
             go.transform.SetParent(parent, false);
@@ -29,16 +30,20 @@ namespace LongMemory
             lab._ctx = ctx;
             lab._bursts = bursts;
             lab._onDone = onDone;
+            lab._capacity = capacity;
             lab.Build();
             return lab;
         }
 
         void Build()
         {
-            _lab = new EvolutionLab(_ctx.Session);
+            var lineage = _ctx.Session.Lineage;
+            _lab = new EvolutionLab(_ctx.Session, new NutrientPricing(_ctx.Session), _capacity, lineage.Knows);
             transform.position = Spot;
             transform.localScale = Vector3.one * PreviewScale;
             _preview = CellBody.Create(transform, _ctx.Session.Player, false);
+            // Parts are placed against the unbent shape, so the preview holds still.
+            _preview.Flexible = false;
             _lab.Changed += OnChanged;
 
             _ctx.Hud.ShowVitals(false);
@@ -92,7 +97,7 @@ namespace LongMemory
         void Place(float along, Vector2 rim)
         {
             var kind = _screen.Selected.Value;
-            bool axial = along < 0.08f || along > 0.92f || kind == PartKind.Toxin || kind == PartKind.Lure;
+            bool axial = along < 0.08f || along > 0.92f || kind == PartKind.Toxin || kind == PartKind.Lure || kind == PartKind.Jet;
             float snapped = axial && along < 0.08f ? 0f : axial && along > 0.92f ? 1f : along;
             var gene = new PartGene(kind, snapped, axial ? 1f : 0f, 1f, !axial);
             if (_lab.TryAdd(gene))

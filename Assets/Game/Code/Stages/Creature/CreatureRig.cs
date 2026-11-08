@@ -28,6 +28,8 @@ namespace LongMemory
             public float Along, Side, Length;
             public int Group;
             public Vector3 Foot, StepFrom, StepTo;
+            /// <summary>The solved joints, kept for the skeleton view.</summary>
+            public Vector3 Hip, Knee;
             public float StepT = 1f;
             public Transform Thigh, Shin, FootBlock;
         }
@@ -290,6 +292,13 @@ namespace LongMemory
                     }
                     break;
                 }
+                case PartKind.Jet:
+                {
+                    Piece(holder, Mesh3D.Ball(), Color.Lerp(main, Palette.PaleStone, 0.35f), new Vector3(0f, 0.05f, 0f), new Vector3(0.2f, 0.14f, 0.2f));
+                    var (_, p) = Piece(holder, Mesh3D.Cone(), Color.Lerp(accent, Palette.PaleStone, 0.3f), new Vector3(0f, 0.1f, 0f), new Vector3(0.16f, 0.22f, 0.16f));
+                    _glowers.Add((p, Palette.Accent * 0.5f));
+                    break;
+                }
                 case PartKind.Lure:
                 {
                     Piece(holder, Mesh3D.Limb(), main, Vector3.zero, new Vector3(0.09f, 0.7f, 0.09f));
@@ -335,6 +344,7 @@ namespace LongMemory
             UpdateTails(speed01, dt);
             UpdateMounted();
             AnimateDetails(dt);
+            if (SkeletonOverlay.On) DrawSkeleton();
         }
 
         void UpdateFrames(float speed01)
@@ -482,10 +492,59 @@ namespace LongMemory
             Vector3 foot = hip + dir * dist;
 
             float width = 0.2f * _scale;
+            leg.Hip = hip;
+            leg.Knee = knee;
             Place(leg.Thigh, hip, knee, width * 1.25f);
             Place(leg.Shin, knee, foot, width);
             leg.FootBlock.position = foot + Vector3.up * 0.04f;
             leg.FootBlock.rotation = Quaternion.LookRotation(frame.Forward, Vector3.up);
+        }
+
+        /// <summary>
+        /// The debug view of this body: the follow-the-head spine nodes (grey) and the smoothed frames the
+        /// skin is built on (cyan, with their width in green); each leg's hip, knee and foot from the IK
+        /// (orange), its resting target, and the step in flight (red); tail chains (violet); and where each
+        /// mounted part is tied to the spine (green).
+        /// </summary>
+        void DrawSkeleton()
+        {
+            float joint = 0.05f * _scale;
+            for (int i = 0; i < Nodes; i++)
+            {
+                var f = _frames[i];
+                if (i > 0)
+                {
+                    SkeletonOverlay.Line(_spine[i - 1], _spine[i], SkeletonOverlay.Rest);
+                    SkeletonOverlay.Line(_frames[i - 1].Center, f.Center, SkeletonOverlay.Bone);
+                }
+                SkeletonOverlay.Joint3D(f.Center, i == 0 ? joint * 1.8f : joint, SkeletonOverlay.Bone);
+                SkeletonOverlay.Line(f.Center - f.Right * f.Radius, f.Center + f.Right * f.Radius, SkeletonOverlay.Anchor * new Color(1f, 1f, 1f, 0.5f));
+            }
+
+            foreach (var leg in _legs)
+            {
+                SkeletonOverlay.Line(Sample(leg.Along).Center, leg.Hip, SkeletonOverlay.Anchor);
+                SkeletonOverlay.Line(leg.Hip, leg.Knee, SkeletonOverlay.Limb);
+                SkeletonOverlay.Line(leg.Knee, leg.Foot, SkeletonOverlay.Limb);
+                SkeletonOverlay.Joint3D(leg.Hip, joint, SkeletonOverlay.Limb);
+                SkeletonOverlay.Joint3D(leg.Knee, joint, SkeletonOverlay.Limb);
+                SkeletonOverlay.Joint3D(leg.Foot, joint * 1.3f, leg.StepT < 1f ? SkeletonOverlay.Tip : SkeletonOverlay.Limb);
+                Vector3 rest = RestFor(leg, 0f, out _);
+                SkeletonOverlay.Joint3D(rest, joint * 0.8f, SkeletonOverlay.Rest);
+                if (leg.StepT < 1f) SkeletonOverlay.Line(leg.StepFrom, leg.Foot, SkeletonOverlay.Tip);
+            }
+
+            foreach (var tail in _tails)
+            {
+                SkeletonOverlay.Polyline(tail.Points, SkeletonOverlay.Chain);
+                foreach (var p in tail.Points) SkeletonOverlay.Joint3D(p, joint * 0.7f, SkeletonOverlay.Chain);
+            }
+
+            foreach (var m in _mounted)
+            {
+                if (m.Holder == null) continue;
+                SkeletonOverlay.Line(Sample(m.Gene.Along).Center, m.Holder.position, SkeletonOverlay.Anchor);
+            }
         }
 
         static void Place(Transform limb, Vector3 from, Vector3 to, float width)

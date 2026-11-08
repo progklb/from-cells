@@ -163,9 +163,54 @@ namespace LongMemory.Tests
             var s = new GameSession(1) { Biomass = 30 };
             var lab = new EvolutionLab(s);
             NUnit.Framework.Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            NUnit.Framework.Assert.AreEqual(30, s.Biomass, "nothing is paid before commit");
+            lab.Commit();
             NUnit.Framework.Assert.AreEqual(10, s.Biomass);
             lab.RemoveAt(s.Player.Parts.Count - 1);
+            lab.Commit();
             NUnit.Framework.Assert.AreEqual(20, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void TryingAndTakingBackChangesIsFree()
+        {
+            var s = new GameSession(1) { Biomass = 30 };
+            var lab = new EvolutionLab(s);
+            lab.Stretch(EvolutionLab.LengthStep);
+            lab.Stretch(EvolutionLab.LengthStep);
+            lab.Stretch(-EvolutionLab.LengthStep);
+            lab.Fatten(EvolutionLab.GirthStep);
+            lab.Fatten(-EvolutionLab.GirthStep);
+            lab.TryAdd(new PartGene(PartKind.Jaw, 0f));
+            lab.RemoveAt(s.Player.Parts.Count - 1);
+            NUnit.Framework.Assert.AreEqual(1, lab.Bill.ReshapeSteps, "only the net step of length is owed");
+            lab.Commit();
+            NUnit.Framework.Assert.AreEqual(30 - BiomassPricing.ReshapeCost, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void RevertRestoresTheBodyAndCostsNothing()
+        {
+            var s = new GameSession(1) { Biomass = 30 };
+            float length = s.Player.Length;
+            int parts = s.Player.Parts.Count;
+            var lab = new EvolutionLab(s);
+            lab.Stretch(EvolutionLab.LengthStep);
+            lab.TryAdd(new PartGene(PartKind.Jaw, 0f));
+            lab.Revert();
+            lab.Commit();
+            NUnit.Framework.Assert.AreEqual(length, s.Player.Length);
+            NUnit.Framework.Assert.AreEqual(parts, s.Player.Parts.Count);
+            NUnit.Framework.Assert.AreEqual(30, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void PendingChangesCountAgainstWhatCanBeAfforded()
+        {
+            var s = new GameSession(1) { Biomass = 25 };
+            var lab = new EvolutionLab(s);
+            NUnit.Framework.Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            NUnit.Framework.Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)), "the first jaw is already spoken for");
         }
 
         [NUnit.Framework.Test]
@@ -187,6 +232,110 @@ namespace LongMemory.Tests
             s.TurnOfTheAge();
             NUnit.Framework.Assert.AreEqual(1, s.Lineage.Forms.Count);
             NUnit.Framework.Assert.IsTrue(s.Player.Has(PartKind.Filter) || s.Player.Has(PartKind.Jaw));
+        }
+
+        [NUnit.Framework.Test]
+        public void TheLandKnowsOnlyWhatWasFoundCarriedOrNeededToWalk()
+        {
+            var s = new GameSession(1);
+            s.Lineage.Discover(PartKind.Eyespot);
+            s.TurnOfTheAge();
+            NUnit.Framework.Assert.IsTrue(s.Lineage.Knows(PartKind.Eyespot));
+            NUnit.Framework.Assert.IsTrue(s.Lineage.Knows(PartKind.Cilia), "legs are never a secret on land");
+            foreach (var gene in s.Player.Parts)
+                NUnit.Framework.Assert.IsTrue(s.Lineage.Knows(gene.Kind), $"the body carries an unknown {gene.Kind}");
+            NUnit.Framework.Assert.IsFalse(s.Lineage.KnowsEverything);
+        }
+    }
+
+    public class DevTests
+    {
+        [NUnit.Framework.Test]
+        public void InfiniteResourcesAreReturnedWhenSwitchedOff()
+        {
+            int held = 12;
+            var stash = new InfiniteStash<int>();
+            try
+            {
+                DevSettings.Infinite = true;
+                stash.Sustain(() => held, v => held = v, v => System.Math.Max(v, DevSettings.Plenty));
+                NUnit.Framework.Assert.AreEqual(DevSettings.Plenty, held);
+                held -= 50; // spent while infinite
+                DevSettings.Infinite = false;
+                stash.Sustain(() => held, v => held = v, v => System.Math.Max(v, DevSettings.Plenty));
+                NUnit.Framework.Assert.AreEqual(12, held, "back to what it was before");
+            }
+            finally { DevSettings.Infinite = false; }
+        }
+    }
+
+    public class SpineTests
+    {
+        static CellSpine Long()
+        {
+            var s = new CellSpine();
+            s.Fit(1.8f, 2.2f);
+            s.Tick(0.016f, 0f, 0f);
+            return s;
+        }
+
+        [NUnit.Framework.Test]
+        public void TurningLeftCurlsTheBodyIntoTheTurn()
+        {
+            var s = Long();
+            for (int i = 0; i < 10; i++) s.Tick(0.016f, (i + 1) * 4f, 0f);
+            // Both ends sit on the inside (left, +y) of the middle, along the curve the head swam.
+            NUnit.Framework.Assert.Greater(s.Map(new UnityEngine.Vector2(1.8f, 0f)).y, s.Map(UnityEngine.Vector2.zero).y);
+            NUnit.Framework.Assert.Greater(s.Map(new UnityEngine.Vector2(-1.8f, 0f)).y, s.Map(UnityEngine.Vector2.zero).y);
+        }
+
+        [NUnit.Framework.Test]
+        public void AKnockBendsTheBodyWhereItLandsAndItSpringsBack()
+        {
+            var s = Long();
+            var head = new UnityEngine.Vector2(1.6f, 0f);
+            float rest = s.Map(head).y;
+            for (int i = 0; i < 5; i++) { s.Knock(head, new UnityEngine.Vector2(0f, -8f), 0.016f); s.Tick(0.016f, 0f, 0f); }
+            NUnit.Framework.Assert.Less(s.Map(head).y, rest - 0.01f, "the head gives the way it was pushed");
+            for (int i = 0; i < 300; i++) s.Tick(0.016f, 0f, 0f);
+            NUnit.Framework.Assert.AreEqual(rest, s.Map(head).y, 0.01f);
+        }
+
+        [NUnit.Framework.Test]
+        public void RoundCellsBarelyBend()
+        {
+            var round = new CellSpine();
+            round.Fit(1f, 1f);
+            var lng = Long();
+            NUnit.Framework.Assert.Less(round.Flex, lng.Flex * 0.5f);
+        }
+    }
+
+    public class StandingTests
+    {
+        [NUnit.Framework.Test]
+        public void ChangesAreShownAsAShareOfTheWayToTheNextAttitude()
+        {
+            // Wary spans -0.25 to 0.25, so a kindness of 0.05 is a tenth of the way to friendly.
+            NUnit.Framework.Assert.AreEqual(0.1f, Species.BandShare(0f, 0.05f), 1e-4f);
+            NUnit.Framework.Assert.AreEqual(-0.1f, Species.BandShare(0f, -0.05f), 1e-4f);
+            var s = new Species("Test", Niche.Grazer, new Genome(), 1) { Kinship = 0f };
+            NUnit.Framework.Assert.AreEqual(0.5f, s.BandProgress, 1e-4f);
+            NUnit.Framework.Assert.AreEqual(Attitude.Friendly, s.Next);
+        }
+
+        [NUnit.Framework.Test]
+        public void KindnessAndKillsReportTheShift()
+        {
+            var session = new GameSession(1);
+            var s = session.Species.All[0];
+            float before = float.NaN;
+            session.Species.Shifted += (sp, k) => before = k;
+            float start = s.Kinship;
+            session.Species.RecordKindness(s, 0.05f);
+            NUnit.Framework.Assert.AreEqual(start, before, 1e-5f);
+            session.Species.RecordKill(s);
+            NUnit.Framework.Assert.AreEqual(start + 0.05f, before, 1e-5f);
         }
     }
 
@@ -241,6 +390,241 @@ namespace LongMemory.Tests
                 var shore = f.FindShore();
                 NUnit.Framework.Assert.IsFalse(f.IsWater(shore.x, shore.z), $"seed {seed}");
             }
+        }
+    }
+}
+
+namespace LongMemory.Tests
+{
+    public class NutrientTests
+    {
+        [Test]
+        public void PoolPartsChargeTheirOwnNutrientsAndRefundHalf()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(10, 0, 4) };
+            s.Lineage.Discover(PartKind.Jaw);
+            var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            lab.Commit();
+            Assert.AreEqual(new NutrientBag(5, 0, 2), s.Nutrients);
+            lab.RemoveAt(s.Player.Parts.Count - 1);
+            lab.Commit();
+            Assert.AreEqual(new NutrientBag(7, 0, 3), s.Nutrients);
+        }
+
+        [Test]
+        public void SugarAloneCannotBuildMineralParts()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(99) };
+            s.Lineage.LearnEverything();
+            var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
+            Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Shell, 0.5f)));
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Cilia, 0.5f)));
+        }
+
+        [Test]
+        public void UndiscoveredPartsCannotBeBuilt()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(50, 50, 50, 50) };
+            var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
+            Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Eyespot, 0.3f)));
+            s.Lineage.Discover(PartKind.Eyespot);
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Eyespot, 0.3f)));
+        }
+
+        [Test]
+        public void CapacityLimitsGenesBelowTheGlobalCap()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(99) };
+            var lab = new EvolutionLab(s, new NutrientPricing(s), capacity: 4, knows: s.Lineage.Knows);
+            while (lab.TryAdd(new PartGene(PartKind.Flagellum, 1f))) { }
+            Assert.AreEqual(4, s.Player.Parts.Count);
+        }
+
+        [Test]
+        public void EveryPartHasAPoolPriceAndAClue()
+        {
+            foreach (var k in PartCatalog.All)
+            {
+                var info = PartCatalog.Info(k);
+                Assert.Greater(info.PoolCost.Total, 0, k.ToString());
+                Assert.IsFalse(string.IsNullOrEmpty(info.Clue), k.ToString());
+            }
+        }
+
+        [Test]
+        public void LeftoverNutrientsBecomeBiomassOnLand()
+        {
+            var s = new GameSession(1) { Nutrients = new NutrientBag(6, 4) };
+            s.TurnOfTheAge();
+            Assert.AreEqual(5, s.Biomass);
+            Assert.IsTrue(s.Nutrients.IsEmpty);
+            Assert.IsFalse(s.Lineage.KnowsEverything);
+        }
+    }
+
+    public class DiscoveryTests
+    {
+        [Test]
+        public void ALineStartsKnowingOnlyItsInnateParts()
+        {
+            var l = new Lineage();
+            Assert.IsTrue(l.Knows(PartKind.Filter));
+            Assert.IsTrue(l.Knows(PartKind.Flagellum));
+            Assert.IsFalse(l.Knows(PartKind.Jet));
+            Assert.IsFalse(l.KnowsEverything);
+        }
+
+        [Test]
+        public void DiscoveringTwiceRaisesOnce()
+        {
+            var l = new Lineage();
+            int raised = 0;
+            l.Discovered += _ => raised++;
+            Assert.IsTrue(l.Discover(PartKind.Shell));
+            Assert.IsFalse(l.Discover(PartKind.Shell));
+            Assert.AreEqual(1, raised);
+        }
+
+        [Test]
+        public void RandomDiscoveryRunsOutCleanly()
+        {
+            var l = new Lineage();
+            var rng = new System.Random(4);
+            int found = 0;
+            while (l.DiscoverAny(rng).HasValue) found++;
+            Assert.AreEqual(PartCatalog.All.Length - PartCatalog.Innate.Length, found);
+            Assert.IsTrue(l.KnowsEverything);
+        }
+
+        [Test]
+        public void WildHuntersAlwaysHaveJets()
+        {
+            var g = GenomeFactory.CreateWild(new System.Random(3), Niche.Hunter, "Test");
+            Assert.IsTrue(g.ComputeTraits().CanDash);
+            Assert.IsFalse(GenomeFactory.CreatePlayerStart().ComputeTraits().CanDash);
+        }
+    }
+
+    public class GrowthTests
+    {
+        [Test]
+        public void GrowthCarriesOverIntoTheNextTier()
+        {
+            var g = new PoolGrowth();
+            int grew = -1;
+            g.Grew += i => grew = i;
+            g.Add(PoolGrowth.Tiers[0].Need + 5);
+            Assert.AreEqual(1, g.Index);
+            Assert.AreEqual(1, grew);
+            Assert.AreEqual(5f, g.Progress, 0.001f);
+        }
+
+        [Test]
+        public void TheFinalTierMaturesOnceAndStops()
+        {
+            var g = new PoolGrowth();
+            int matured = 0;
+            g.Matured += () => matured++;
+            g.Add(10000);
+            g.Add(10000);
+            Assert.IsTrue(g.IsFinal);
+            Assert.IsTrue(g.IsMature);
+            Assert.AreEqual(1, matured);
+        }
+
+        [Test]
+        public void TiersGetBiggerRoomierAndHungrier()
+        {
+            for (int i = 1; i < PoolGrowth.Tiers.Length; i++)
+            {
+                Assert.Greater(PoolGrowth.Tiers[i].Scale, PoolGrowth.Tiers[i - 1].Scale);
+                Assert.Greater(PoolGrowth.Tiers[i].Capacity, PoolGrowth.Tiers[i - 1].Capacity);
+                Assert.Greater(PoolGrowth.Tiers[i].Need, PoolGrowth.Tiers[i - 1].Need);
+            }
+            Assert.LessOrEqual(PoolGrowth.Tiers[PoolGrowth.Tiers.Length - 1].Capacity, Genome.MaxParts);
+        }
+
+        [Test]
+        public void DeathNeverCostsATier()
+        {
+            var g = new PoolGrowth();
+            g.Add(PoolGrowth.Tiers[0].Need + 10);
+            g.Setback(0.3f);
+            Assert.AreEqual(1, g.Index);
+            Assert.AreEqual(7f, g.Progress, 0.001f);
+        }
+    }
+
+    public class PlanetTests
+    {
+        [Test]
+        public void PlanetsGetNamesAndRerollsChangeThem()
+        {
+            var rng = new System.Random(9);
+            var p = PlanetIdentity.Generate(rng);
+            Assert.IsFalse(string.IsNullOrEmpty(p.Name));
+            var names = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < 20; i++)
+            {
+                p.Reroll(rng);
+                names.Add(p.Name);
+                Assert.That(p.Hue, Is.InRange(0f, 1f));
+            }
+            Assert.Greater(names.Count, 10);
+        }
+
+        [Test]
+        public void EveryBiomeHasItsOwnProfileAndRerollsReachThemAll()
+        {
+            var seen = new System.Collections.Generic.HashSet<PoolBiome>();
+            foreach (PoolBiome b in System.Enum.GetValues(typeof(PoolBiome)))
+            {
+                var profile = BiomeProfile.Of(b);
+                Assert.AreEqual(b, profile.Biome, $"{b} has no profile");
+                Assert.IsFalse(string.IsNullOrEmpty(profile.Blurb));
+                Assert.That(profile.Food, Is.GreaterThan(0f));
+                Assert.That(profile.Crowd, Is.GreaterThan(0f));
+            }
+            var rng = new System.Random(3);
+            var p = PlanetIdentity.Generate(rng);
+            for (int i = 0; i < 400; i++) { p.Reroll(rng); seen.Add(p.Biome); }
+            Assert.AreEqual(BiomeProfile.All.Length, seen.Count);
+        }
+
+        [Test]
+        public void ADeadPoolHasFewerSpeciesWhoRememberHarder()
+        {
+            var plain = new GameSession(4);
+            plain.Planet.Biome = PoolBiome.Basalt;
+            plain.SettleWorld();
+            var dead = new GameSession(4);
+            dead.Planet.Biome = PoolBiome.Dead;
+            dead.SettleWorld();
+            Assert.AreEqual(5, plain.Species.All.Count);
+            Assert.AreEqual(3, dead.Species.All.Count);
+
+            var a = plain.Species.All[0];
+            var b = dead.Species.All[0];
+            float a0 = a.Kinship, b0 = b.Kinship;
+            plain.Species.RecordKindness(a, 0.1f);
+            dead.Species.RecordKindness(b, 0.1f);
+            Assert.AreEqual((a.Kinship - a0) * 2f, b.Kinship - b0, 0.001f);
+        }
+
+        [Test]
+        public void AWorldThatLeansKeepsReturningToItsMood()
+        {
+            int Count(PlanetClimate climate)
+            {
+                int frost = 0;
+                climate.Shifted += m => { if (m == Mood.Frost) frost++; };
+                for (int i = 0; i < 20000; i++) climate.Tick(1f);
+                return frost;
+            }
+            int plain = Count(new PlanetClimate(new System.Random(5)));
+            int leaning = Count(new PlanetClimate(new System.Random(5), () => Mood.Frost));
+            Assert.Greater(leaning, plain * 1.3f);
         }
     }
 }

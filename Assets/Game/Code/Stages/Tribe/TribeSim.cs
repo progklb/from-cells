@@ -499,7 +499,7 @@ namespace LongMemory
             _rig.Pulse(0.25f);
         }
 
-        void Conquer(TribeCamp camp)
+        public void Conquer(TribeCamp camp)
         {
             camp.State = CampState.Conquered;
             camp.Extinguish();
@@ -515,7 +515,7 @@ namespace LongMemory
             RivalResolved?.Invoke(camp);
         }
 
-        void Ally(TribeCamp camp)
+        public void Ally(TribeCamp camp)
         {
             camp.State = CampState.Allied;
             _hud.Log($"{camp.Species.Name}: alliance sworn.");

@@ -1,44 +1,73 @@
 using System;
+using System.Collections.Generic;
 
 namespace LongMemory
 {
     /// <summary>
     /// Rules of the genome editor, independent of how it's displayed. Both the pool's
-    /// 2D editor and the land's 3D editor spend biomass through this one class.
+    /// 2D editor and the land's 3D editor go through this one class; only the pricing,
+    /// the gene capacity and the set of known parts differ.
+    /// Edits are free to try: the editor keeps a running <see cref="Bill"/> of what changed since
+    /// it opened, and only <see cref="Commit"/> pays it. Taking a change back takes it off the bill.
     /// </summary>
     public sealed class EvolutionLab
     {
         public const float MinLength = 0.9f, MaxLength = 2.2f;
         public const float MinGirth = 0.35f, MaxGirth = 1.6f;
-        public const int ReshapeCost = 2;
+        public const float LengthStep = 0.15f, GirthStep = 0.1f;
 
         readonly GameSession _session;
+        readonly Func<PartKind, bool> _knows;
+        /// <summary>The body as it was when the editor opened (or was last committed).</summary>
+        Genome _before;
+        /// <summary>Net thickening steps since then; thinning counts down.</summary>
+        int _girthSteps;
 
-        public EvolutionLab(GameSession session) => _session = session;
+        public EvolutionLab(GameSession session, IGenePricing pricing = null, int capacity = Genome.MaxParts, Func<PartKind, bool> knows = null)
+        {
+            _session = session;
+            Pricing = pricing ?? new BiomassPricing(session);
+            Capacity = Math.Min(capacity, Genome.MaxParts);
+            _knows = knows ?? (_ => true);
+            _before = Genome.Clone();
+        }
 
         public Genome Genome => _session.Player;
         public int Biomass => _session.Biomass;
+        public IGenePricing Pricing { get; }
+        /// <summary>How many genes this body has room for. In the pool it grows with size.</summary>
+        public int Capacity { get; }
 
         /// <summary>Raised after any change to the genome so that views can rebuild.</summary>
         public event Action Changed;
 
-        public bool CanAfford(PartKind kind) => Biomass >= PartCatalog.Info(kind).Cost;
-        public bool IsFull => Genome.Parts.Count >= Genome.MaxParts;
+        /// <summary>Everything changed since the editor opened, priced but not yet paid.</summary>
+        public GeneBill Bill => BillFor(Genome, _girthSteps);
+        public bool HasChanges => !Bill.IsEmpty;
+
+        public bool IsKnown(PartKind kind) => _knows(kind);
+        public bool IsFull => Genome.Parts.Count >= Capacity;
+
+        /// <summary>True if adding one of these would keep the whole bill payable.</summary>
+        public bool CanAfford(PartKind kind)
+        {
+            var trial = Genome.Clone();
+            trial.Parts.Add(new PartGene(kind, 0.5f));
+            return Pricing.CanPay(BillFor(trial, _girthSteps));
+        }
 
         public bool TryAdd(PartGene gene)
         {
-            if (IsFull || !CanAfford(gene.Kind)) return false;
-            _session.Biomass -= PartCatalog.Info(gene.Kind).Cost;
+            if (IsFull || !IsKnown(gene.Kind) || !CanAfford(gene.Kind)) return false;
             Genome.Parts.Add(gene);
             Changed?.Invoke();
             return true;
         }
 
-        /// <summary>Removing refunds half, so experimenting is cheap but not free.</summary>
+        /// <summary>A part added in this session comes off the bill; one the body already had refunds half on commit.</summary>
         public void RemoveAt(int index)
         {
             if (index < 0 || index >= Genome.Parts.Count) return;
-            _session.Biomass += PartCatalog.Info(Genome.Parts[index].Kind).Cost / 2;
             Genome.Parts.RemoveAt(index);
             Changed?.Invoke();
         }
@@ -46,8 +75,10 @@ namespace LongMemory
         public bool Stretch(float delta)
         {
             float next = UnityEngine.Mathf.Clamp(Genome.Length + delta, MinLength, MaxLength);
-            if (UnityEngine.Mathf.Approximately(next, Genome.Length) || Biomass < ReshapeCost) return false;
-            _session.Biomass -= ReshapeCost;
+            if (UnityEngine.Mathf.Approximately(next, Genome.Length)) return false;
+            var trial = Genome.Clone();
+            trial.Length = next;
+            if (!Pricing.CanPay(BillFor(trial, _girthSteps))) return false;
             Genome.Length = next;
             Changed?.Invoke();
             return true;
@@ -55,9 +86,17 @@ namespace LongMemory
 
         public bool Fatten(float delta)
         {
-            if (Biomass < ReshapeCost) return false;
-            _session.Biomass -= ReshapeCost;
-            for (int i = 0; i < Genome.Girth.Length; i++) Genome.Girth[i] = Clamped(Genome.Girth[i] + delta);
+            int steps = _girthSteps + Math.Sign(delta);
+            if (!Pricing.CanPay(BillFor(Genome, steps))) return false;
+            bool moved = false;
+            for (int i = 0; i < Genome.Girth.Length; i++)
+            {
+                float g = Clamped(Genome.Girth[i] + delta);
+                moved |= !UnityEngine.Mathf.Approximately(g, Genome.Girth[i]);
+                Genome.Girth[i] = g;
+            }
+            if (!moved) return false;
+            _girthSteps = steps;
             Changed?.Invoke();
             return true;
         }
@@ -79,6 +118,33 @@ namespace LongMemory
             Genome.Primary = primary;
             Genome.Secondary = secondary;
             Changed?.Invoke();
+        }
+
+        /// <summary>Pays the bill and makes the current body the new starting point.</summary>
+        public void Commit()
+        {
+            Pricing.Pay(Bill);
+            _before = Genome.Clone();
+            _girthSteps = 0;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Puts the body back as it was when the editor opened. Nothing is charged.</summary>
+        public void Revert()
+        {
+            Genome.Length = _before.Length;
+            Genome.Girth = (float[])_before.Girth.Clone();
+            Genome.Parts = new List<PartGene>(_before.Parts);
+            Genome.Primary = _before.Primary;
+            Genome.Secondary = _before.Secondary;
+            _girthSteps = 0;
+            Changed?.Invoke();
+        }
+
+        GeneBill BillFor(Genome now, int girthSteps)
+        {
+            int lengthSteps = UnityEngine.Mathf.RoundToInt(UnityEngine.Mathf.Abs(now.Length - _before.Length) / LengthStep);
+            return GeneBill.Between(_before, now, lengthSteps + Math.Abs(girthSteps));
         }
 
         static float Clamped(float g) => UnityEngine.Mathf.Clamp(g, MinGirth, MaxGirth);

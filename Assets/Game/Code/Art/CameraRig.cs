@@ -103,11 +103,8 @@ namespace LongMemory
             float dt = Time.unscaledDeltaTime;
             float t = Time.unscaledTime;
 
-            if (_hitStop > 0f)
-            {
-                _hitStop -= dt;
-                Time.timeScale = _hitStop > 0f ? 0.05f : TimeScaleWhenRunning;
-            }
+            if (_hitStop > 0f) _hitStop -= dt;
+            Time.timeScale = (_hitStop > 0f ? 0.05f : TimeScaleWhenRunning) * DevSettings.Speed * PauseMenu.TimeFactor;
 
             _trauma = Mathf.Max(0f, _trauma - dt * 1.6f);
             _pulse = Mathf.Max(0f, _pulse - dt * 2.2f);
@@ -123,7 +120,14 @@ namespace LongMemory
             _vignette.intensity.value = Mathf.MoveTowards(_vignette.intensity.value, _vignetteBase, dt);
         }
 
-        /// <summary>The timescale to restore after hit-stop. Pausing stages set this to 0.</summary>
+        /// <summary>The timescale to restore after hit-stop.</summary>
         public float TimeScaleWhenRunning { get; set; } = 1f;
+
+        /// <summary>Sets the running timescale (e.g. slow motion while a note is read). A hit-stop in progress keeps its freeze and restores to this.</summary>
+        public void SetTimeScale(float scale)
+        {
+            TimeScaleWhenRunning = scale;
+            if (_hitStop <= 0f) Time.timeScale = scale * DevSettings.Speed * PauseMenu.TimeFactor;
+        }
     }
 }

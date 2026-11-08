@@ -31,7 +31,7 @@ namespace LongMemory
             if (Instance == null) return;
             var v = Instance._voices[Instance._next = (Instance._next + 1) % Voices];
             v.clip = Instance._clips[sound];
-            v.volume = volume;
+            v.volume = volume * SoundSettings.Effects;
             v.pitch = pitch * (1f + Random.Range(-variance, variance));
             v.Play();
         }
@@ -79,6 +79,7 @@ namespace LongMemory
     public sealed class MusicBox : MonoBehaviour
     {
         static readonly float[] Scale = { 0f, 2f, 4f, 7f, 9f, 12f, 14f, 16f };
+        const float PadVolume = 0.16f;
 
         readonly List<AudioSource> _bells = new List<AudioSource>();
         AudioClip _bell;
@@ -119,12 +120,13 @@ namespace LongMemory
             _pad = gameObject.AddComponent<AudioSource>();
             _pad.clip = pad;
             _pad.loop = true;
-            _pad.volume = 0.16f;
+            _pad.volume = PadVolume * SoundSettings.Music;
             _pad.Play();
         }
 
         void Update()
         {
+            _pad.volume = PadVolume * SoundSettings.Music;
             _timer -= Time.unscaledDeltaTime;
             if (_timer > 0f) return;
 
@@ -144,7 +146,7 @@ namespace LongMemory
             var v = _bells[_bellIndex = (_bellIndex + 1) % _bells.Count];
             v.clip = _bell;
             v.pitch = Mathf.Pow(2f, (root + Scale[_lastDegree]) / 12f);
-            v.volume = Random.Range(0.08f, 0.2f);
+            v.volume = Random.Range(0.08f, 0.2f) * SoundSettings.Music;
             v.Play();
             _pad.pitch = Mathf.MoveTowards(_pad.pitch, Mathf.Pow(2f, root / 12f), 0.05f);
         }

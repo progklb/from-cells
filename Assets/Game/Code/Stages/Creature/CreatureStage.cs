@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace LongMemory
 {
     /// <summary>The second chapter: walk out of the sea, and meet everything you've done so far.</summary>
-    public sealed class CreatureStage : Stage
+    public sealed partial class CreatureStage : Stage, IDevControls
     {
         const int AwakeningGoal = 110;
         const int BiomassGift = 25;
@@ -119,7 +119,10 @@ namespace LongMemory
             }
         }
 
-        /// <summary>Your dead lie in the rock, and so does anyone you drove extinct.</summary>
+        /// <summary>
+        /// Your dead lie in the rock, and so does anyone you drove extinct. Further inland lie older forms,
+        /// one for each adaptation the line never found in the water.
+        /// </summary>
         void SpawnFossils()
         {
             var rng = new System.Random(Session.WorldSeed + 2);
@@ -128,16 +131,22 @@ namespace LongMemory
                 PlaceFossil(rng, $"generation {i + 1} of your own line.");
             foreach (var s in Session.Species.All)
                 if (s.Extinct) PlaceFossil(rng, $"{s.Name}, extinct. You ate the last one.");
+            int unknown = PartCatalog.All.Length - Session.Lineage.Known.Count;
+            for (int i = 0; i < unknown; i++)
+                PlaceFossil(rng, "a form older than your line.", ancient: true);
         }
 
-        void PlaceFossil(System.Random rng, string epitaph)
+        void PlaceFossil(System.Random rng, string epitaph, bool ancient = false)
         {
-            for (int tries = 0; tries < 30; tries++)
+            // Ancient forms lie further out, so finding them means exploring; if the land is too
+            // narrow for that, the second half of the tries fall back to the nearer ground.
+            for (int tries = 0; tries < 60; tries++)
             {
-                float x = Session.Homeland.x + (float)(rng.NextDouble() * 2 - 1) * 70f;
-                float z = Session.Homeland.z + (float)rng.NextDouble() * 90f;
+                bool far = ancient && tries < 30;
+                float x = Session.Homeland.x + (float)(rng.NextDouble() * 2 - 1) * (far ? 90f : 70f);
+                float z = Session.Homeland.z + Mathf.Lerp(far ? 30f : 0f, far ? 115f : 90f, (float)rng.NextDouble());
                 if (_field.IsWater(x, z) || !WorldField.InBounds(x, z)) continue;
-                _world.AddFossil(Fossil.Spawn(_life, new Vector3(x, _field.Height(x, z), z), epitaph));
+                _world.AddFossil(Fossil.Spawn(_life, new Vector3(x, _field.Height(x, z), z), epitaph, ancient));
                 return;
             }
         }
@@ -408,6 +417,8 @@ namespace LongMemory
                 Sfx.Play(Sound.Hatch);
             });
         }
+
+        public override bool AllowPause => !_finished && _lab == null && _signal == null;
 
         public override void DevComplete()
         {

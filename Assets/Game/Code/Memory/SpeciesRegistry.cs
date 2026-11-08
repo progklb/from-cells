@@ -22,11 +22,23 @@ namespace LongMemory
         public event Action<string> Remarked;
         /// <summary>Raised the moment a species first counts you as a friend.</summary>
         public event Action<Species> Befriended;
+        /// <summary>Raised when something you did changed how a species sees you, with its kinship before the change.</summary>
+        public event Action<Species, float> Shifted;
 
         public IReadOnlyList<Species> All => _all;
         public IEnumerable<Species> Living => _all.Where(s => !s.Extinct);
 
         public SpeciesRegistry(Chronicle chronicle) => _chronicle = chronicle;
+
+        /// <summary>Multiplies how far each kill or kindness moves a species. Small, quiet worlds remember harder.</summary>
+        public float Memory { get; set; } = 1f;
+
+        /// <summary>Replaces the planet's species with a fresh set of the given size.</summary>
+        public void Reseed(Random rng, int grazers, int hunters)
+        {
+            _all.Clear();
+            Seed(rng, grazers, hunters);
+        }
 
         public void Seed(Random rng, int grazers = 3, int hunters = 2)
         {
@@ -44,10 +56,12 @@ namespace LongMemory
         public void RecordKill(Species s)
         {
             Attitude before = s.Attitude;
+            float kinship = s.Kinship;
             s.EatenByYou++;
-            s.Adjust(KillKinship);
+            s.Adjust(KillKinship * Memory);
             s.Population = Math.Max(0f, s.Population - KillPopulation);
-            foreach (var other in Living) if (other != s) other.Adjust(KinshipSpreadToOthers);
+            foreach (var other in Living) if (other != s) other.Adjust(KinshipSpreadToOthers * Memory);
+            Shifted?.Invoke(s, kinship);
 
             if (s.Extinct)
                 Remark($"EXTINCTION. {s.Name}: last individual consumed by your line.");
@@ -67,8 +81,10 @@ namespace LongMemory
         public void RecordKindness(Species s, float amount)
         {
             Attitude before = s.Attitude;
+            float kinship = s.Kinship;
             s.FriendlyActs++;
-            s.Adjust(amount);
+            s.Adjust(amount * Memory);
+            Shifted?.Invoke(s, kinship);
             if (s.Attitude > before && s.Attitude >= Attitude.Friendly)
             {
                 if (before < Attitude.Friendly) Befriended?.Invoke(s);
