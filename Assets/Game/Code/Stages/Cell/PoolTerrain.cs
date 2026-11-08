@@ -18,7 +18,7 @@ namespace LongMemory
 
         readonly PoolWorld _world;
         readonly int _seed;
-        readonly PoolBiome _biome;
+        readonly BiomeProfile _biome;
         readonly Dictionary<(int tier, int x, int y), List<PoolFeature>> _chunks = new Dictionary<(int, int, int), List<PoolFeature>>();
         readonly List<(int, int, int)> _drop = new List<(int, int, int)>();
 
@@ -32,7 +32,7 @@ namespace LongMemory
         {
             _world = world;
             _seed = seed;
-            _biome = biome;
+            _biome = BiomeProfile.Of(biome);
         }
 
         /// <summary>Generates chunks near the view and drops far ones. `view` is the half-extent of the camera.</summary>
@@ -125,15 +125,11 @@ namespace LongMemory
             return made;
         }
 
-        struct Odds
-        {
-            public float Rock, Ice, Kelp, Algae, Vent, Current, Eddy, Husk, Jelly, Lumen, Shoal;
-        }
 
         /// <summary>Expected count of each feature per chunk, by tier and planet.</summary>
-        Odds OddsFor(int tier)
+        PoolOdds OddsFor(int tier)
         {
-            var o = new Odds
+            var o = new PoolOdds
             {
                 Rock = 0.55f + tier * 0.15f,
                 Ice = tier >= 1 ? 0.15f : 0f,
@@ -147,13 +143,7 @@ namespace LongMemory
                 Lumen = tier >= 1 ? 0.5f : 0.12f,
                 Shoal = tier >= 2 ? 0.35f + (tier - 2) * 0.3f : 0f,
             };
-            switch (_biome)
-            {
-                case PoolBiome.Glacial: o.Ice = 0.35f + tier * 0.2f; o.Rock *= 0.6f; break;
-                case PoolBiome.Kelp: o.Kelp = 0.35f + tier * 0.3f; o.Algae += 0.3f; o.Lumen += 0.3f; break;
-                case PoolBiome.Vent: if (tier >= 2) o.Vent = 0.3f + (tier - 2) * 0.25f; o.Rock += 0.2f; break;
-                default: o.Rock += 0.35f; if (tier >= 1) o.Current += 0.25f; if (tier >= 2) o.Eddy += 0.1f; break;
-            }
+            _biome.Terrain(o, tier);
             return o;
         }
 

@@ -195,11 +195,13 @@ namespace LongMemory
         readonly List<Paint> _shards = new List<Paint>();
         bool _broken;
         float _glint;
+        Color _ice;
 
         protected override void Build()
         {
             int count = Rng.Next(3, 7);
-            Color ice = Planet(World, new Color(0.62f, 0.8f, 0.9f), 0.1f);
+            // Ice, salt or glass, by the pool; its glints and shards share the colour.
+            Color ice = _ice = Planet(World, World.Session.Planet.Profile.Crystal, 0.1f);
             for (int i = 0; i < count; i++)
             {
                 float len = Range(1.4f, 3.6f) * Scale;
@@ -227,7 +229,7 @@ namespace LongMemory
             if (_glint > 0f) return;
             _glint = Random.Range(0.6f, 2.4f);
             var p = _shards[Random.Range(0, _shards.Count)];
-            p.Glow(new Color(0.35f, 0.5f, 0.6f));
+            p.Glow(_ice * 0.6f);
             StartCoroutine(Fade(p));
         }
 
@@ -235,7 +237,7 @@ namespace LongMemory
         {
             for (float t = 1f; t > 0f; t -= Time.deltaTime * 2.5f)
             {
-                p.Glow(new Color(0.35f, 0.5f, 0.6f) * t);
+                p.Glow(_ice * (0.6f * t));
                 yield return null;
             }
             p.Glow(Color.clear);
@@ -245,7 +247,7 @@ namespace LongMemory
         {
             if (_broken) return false;
             _broken = true;
-            world.Bursts.Emit(Center, 40, new Color(0.8f, 0.92f, 1f), 9f * Scale, 0.3f * Scale, 0.9f);
+            world.Bursts.Emit(Center, 40, Color.Lerp(_ice, Color.white, 0.5f), 9f * Scale, 0.3f * Scale, 0.9f);
             int grit = 4 + Rng.Next(3);
             for (int i = 0; i < grit; i++) world.SpawnFood(FoodKind.Mineral, Center + Random.insideUnitCircle * 2.5f * Scale, Scale);
             if (by.IsPlayer)

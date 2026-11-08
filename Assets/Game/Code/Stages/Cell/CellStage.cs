@@ -169,10 +169,14 @@ namespace LongMemory
         /// <summary>You fill out a little within a tier, and jump in size between tiers.</summary>
         float PlayerRadius() => _world.Scale * (1f + 0.18f * _growth.Fill);
 
+        /// <summary>How this planet's pool is balanced: richer or leaner, calmer or more crowded.</summary>
+        BiomeProfile Biome => Session.Planet.Profile;
+
         Organism SpawnWild(Vector2 at, Species species = null, float? radiusOverride = null)
         {
             float progress = (_growth.Index + _growth.Fill) / PoolGrowth.Tiers.Length;
-            var niche = !Sheltered && Random.value < Mathf.Lerp(0.2f, 0.42f, progress) ? Niche.Hunter : Niche.Grazer;
+            float hunters = Mathf.Min(0.7f, Mathf.Lerp(0.2f, 0.42f, progress) * Biome.Hunters);
+            var niche = !Sheltered && Random.value < hunters ? Niche.Hunter : Niche.Grazer;
             // A species asked for by name (the witness scene, the debug panel) always comes; otherwise respect the shelter.
             species = species
                 ?? Session.Species.Pick(Session.Rng, s => s.Niche == niche)
@@ -360,7 +364,7 @@ namespace LongMemory
             float crowding = Mathf.Max(1f, _viewZoom);
             // Loose food thins out as you grow; deeper water feeds you from its plants, rock and vents instead.
             float loose = 1f - _growth.Index * 0.14f;
-            int foodTarget = Mathf.RoundToInt(120f * loose * Mathf.Min(crowding * crowding, MaxFoodCrowding) * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
+            int foodTarget = Mathf.RoundToInt(120f * Biome.Food * loose * Mathf.Min(crowding * crowding, MaxFoodCrowding) * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
             _foodTimer -= dt;
             if (_foodTimer <= 0f && _world.Foods.Count < foodTarget)
             {
@@ -370,13 +374,13 @@ namespace LongMemory
                 float roll = Random.value;
                 // While the line is still learning its foods, the rarer ones turn up more often.
                 bool learning = Guided && !_witnessed;
-                float mineral = learning ? 0.09f : 0.06f;
-                float lumen = _growth.Index >= 1 ? 0.06f : learning ? 0.04f : 0.015f;
+                float mineral = (learning ? 0.09f : 0.06f) * Biome.Minerals;
+                float lumen = (_growth.Index >= 1 ? 0.06f : learning ? 0.04f : 0.015f) * Biome.Lumen;
                 var kind = roll < mineral ? FoodKind.Mineral : roll < mineral + lumen ? FoodKind.Lumen : FoodKind.Plant;
                 _world.SpawnFood(kind, at, TierScale);
             }
 
-            int wildTarget = Mathf.RoundToInt((13f + _growth.Index * 2f) * Mathf.Min(crowding, MaxWildCrowding));
+            int wildTarget = Mathf.RoundToInt((13f + _growth.Index * 2f) * Biome.Crowd * Mathf.Min(crowding, MaxWildCrowding));
             _wildTimer -= dt;
             if (_wildTimer <= 0f && _world.CountWild() < wildTarget)
             {

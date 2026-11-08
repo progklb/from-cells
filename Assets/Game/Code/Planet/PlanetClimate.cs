@@ -15,7 +15,10 @@ namespace LongMemory
         const float BlendSpeed = 0.25f;
         const float StrainShortening = 0.5f;
 
+        const double LeanChance = 0.35;
+
         readonly System.Random _rng;
+        readonly Func<Mood?> _lean;
         float _timer;
 
         public Mood Current { get; private set; } = Mood.Mild;
@@ -30,9 +33,11 @@ namespace LongMemory
 
         public event Action<Mood> Shifted;
 
-        public PlanetClimate(System.Random rng)
+        /// <param name="lean">The mood this world keeps drifting back to, read at each shift (the planet can be rerolled), or null.</param>
+        public PlanetClimate(System.Random rng, Func<Mood?> lean = null)
         {
             _rng = rng;
+            _lean = lean;
             _timer = BaseMoodLength;
         }
 
@@ -68,9 +73,11 @@ namespace LongMemory
             Shifted?.Invoke(mood);
         }
 
-        /// <summary>Moods never repeat; strained planets lean harsher.</summary>
+        /// <summary>Moods never repeat; strained planets lean harsher, and some worlds lean one way of their own.</summary>
         Mood NextMood()
         {
+            var lean = _lean?.Invoke();
+            if (lean.HasValue && lean.Value != Current && _rng.NextDouble() < LeanChance) return lean.Value;
             Mood next;
             do
             {
