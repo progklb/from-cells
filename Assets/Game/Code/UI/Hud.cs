@@ -304,7 +304,7 @@ namespace LongMemory
                 {
                     _shownNutrients = held;
                     var pricing = new NutrientPricing(_session);
-                    _biomass.text = pricing.WalletText;
+                    _biomass.text = pricing.WalletText(GeneBill.Empty);
                     _biomassPop.Velocity += 1.2f;
                 }
             }

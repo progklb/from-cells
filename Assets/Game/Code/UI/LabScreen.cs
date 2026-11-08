@@ -14,7 +14,7 @@ namespace LongMemory
         readonly Dictionary<PartKind, (Image border, Text name, Text cost)> _rows = new Dictionary<PartKind, (Image, Text, Text)>();
         EvolutionLab _lab;
         Func<PartInfo, string> _naming;
-        Text _biomassText, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
+        Text _walletName, _biomassText, _bill, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
         bool _pigmentAccent;
 
         public PartKind? Selected { get; private set; }
@@ -55,7 +55,8 @@ namespace LongMemory
             var c = new Column(panel.transform, 398f);
             c.Heading("GENOME EDITOR", 15, Palette.Accent);
             c.Heading(title, 34);
-            _biomassText = c.Row(_lab.Pricing.WalletLabel, "", Palette.Mint, 20);
+            _biomassText = c.Row(_lab.Pricing.WalletLabel, out _walletName, "", Palette.Mint, 20);
+            _bill = c.Row("Changes cost", "", Palette.Amber, 18);
             c.Section("Genes");
             foreach (var kind in PartCatalog.All)
             {
@@ -111,9 +112,19 @@ namespace LongMemory
             c.Button("Thicken", () => _lab.Fatten(0.1f));
             c.Button("Thin", () => _lab.Fatten(-0.1f));
 
-            var done = Ui.Button(panel.transform, "Commit genome", () => Done?.Invoke(), 24, Palette.Mint);
+            var undo = Ui.Button(panel.transform, "Undo all changes", () => _lab.Revert(), 18);
+            ((RectTransform)undo.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(318f, 44f));
+
+            var done = Ui.Button(panel.transform, "Commit genome", Commit, 24, Palette.Mint);
             ((RectTransform)done.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(318f, 64f));
             done.transform.GetChild(0).GetComponent<Image>().color = Palette.Mint;
+        }
+
+        /// <summary>Pays for the changes and closes. Until now every edit was only a preview.</summary>
+        void Commit()
+        {
+            _lab.Commit();
+            Done?.Invoke();
         }
 
         void Select(PartKind kind)
@@ -142,6 +153,7 @@ namespace LongMemory
 
         void Refresh()
         {
+            var bill = _lab.Bill;
             foreach (var kind in PartCatalog.All)
             {
                 var info = PartCatalog.Info(kind);
@@ -157,7 +169,7 @@ namespace LongMemory
                 bool afford = _lab.CanAfford(kind) && !_lab.IsFull;
                 border.color = Selected == kind ? Palette.Accent : Palette.Hairline;
                 name.text = $"<color=#{Hex(afford ? Palette.Text : Palette.Dim)}>{_naming(info)}</color>\n<size=15><color=#{Hex(Palette.Dim)}>{info.Blurb}</color></size>";
-                cost.text = _lab.Pricing.PriceText(kind);
+                cost.text = _lab.Pricing.PriceText(kind, bill);
                 cost.color = afford ? Palette.Mint : Palette.Rose;
             }
 
@@ -174,7 +186,10 @@ namespace LongMemory
             _diet.text = t.EatsPlants && t.EatsMeat ? "omnivore" : t.EatsPlants ? "plants" : t.EatsMeat ? "meat" : "none";
             _diet.color = !t.EatsPlants && !t.EatsMeat ? Palette.Rose : Palette.Text;
             _genes.text = $"{_lab.Genome.Parts.Count} / {_lab.Capacity}";
-            _biomassText.text = _lab.Pricing.WalletText;
+            // The wallet shows what will be left once the changes are paid for.
+            _biomassText.text = _lab.Pricing.WalletText(bill);
+            _bill.text = bill.IsEmpty ? "nothing yet" : _lab.Pricing.BillText(bill);
+            _walletName.text = bill.IsEmpty ? _lab.Pricing.WalletLabel : "Left after commit";
         }
 
         static string Whole(float v) => Mathf.RoundToInt(v).ToString();

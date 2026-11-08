@@ -163,9 +163,54 @@ namespace LongMemory.Tests
             var s = new GameSession(1) { Biomass = 30 };
             var lab = new EvolutionLab(s);
             NUnit.Framework.Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            NUnit.Framework.Assert.AreEqual(30, s.Biomass, "nothing is paid before commit");
+            lab.Commit();
             NUnit.Framework.Assert.AreEqual(10, s.Biomass);
             lab.RemoveAt(s.Player.Parts.Count - 1);
+            lab.Commit();
             NUnit.Framework.Assert.AreEqual(20, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void TryingAndTakingBackChangesIsFree()
+        {
+            var s = new GameSession(1) { Biomass = 30 };
+            var lab = new EvolutionLab(s);
+            lab.Stretch(EvolutionLab.LengthStep);
+            lab.Stretch(EvolutionLab.LengthStep);
+            lab.Stretch(-EvolutionLab.LengthStep);
+            lab.Fatten(EvolutionLab.GirthStep);
+            lab.Fatten(-EvolutionLab.GirthStep);
+            lab.TryAdd(new PartGene(PartKind.Jaw, 0f));
+            lab.RemoveAt(s.Player.Parts.Count - 1);
+            NUnit.Framework.Assert.AreEqual(1, lab.Bill.ReshapeSteps, "only the net step of length is owed");
+            lab.Commit();
+            NUnit.Framework.Assert.AreEqual(30 - BiomassPricing.ReshapeCost, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void RevertRestoresTheBodyAndCostsNothing()
+        {
+            var s = new GameSession(1) { Biomass = 30 };
+            float length = s.Player.Length;
+            int parts = s.Player.Parts.Count;
+            var lab = new EvolutionLab(s);
+            lab.Stretch(EvolutionLab.LengthStep);
+            lab.TryAdd(new PartGene(PartKind.Jaw, 0f));
+            lab.Revert();
+            lab.Commit();
+            NUnit.Framework.Assert.AreEqual(length, s.Player.Length);
+            NUnit.Framework.Assert.AreEqual(parts, s.Player.Parts.Count);
+            NUnit.Framework.Assert.AreEqual(30, s.Biomass);
+        }
+
+        [NUnit.Framework.Test]
+        public void PendingChangesCountAgainstWhatCanBeAfforded()
+        {
+            var s = new GameSession(1) { Biomass = 25 };
+            var lab = new EvolutionLab(s);
+            NUnit.Framework.Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            NUnit.Framework.Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)), "the first jaw is already spoken for");
         }
 
         [NUnit.Framework.Test]
@@ -256,8 +301,10 @@ namespace LongMemory.Tests
             s.Lineage.Discover(PartKind.Jaw);
             var lab = new EvolutionLab(s, new NutrientPricing(s), knows: s.Lineage.Knows);
             Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Jaw, 0f)));
+            lab.Commit();
             Assert.AreEqual(new NutrientBag(5, 0, 2), s.Nutrients);
             lab.RemoveAt(s.Player.Parts.Count - 1);
+            lab.Commit();
             Assert.AreEqual(new NutrientBag(7, 0, 3), s.Nutrients);
         }
 
