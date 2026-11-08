@@ -2,26 +2,20 @@ using System;
 
 namespace LongMemory
 {
-    /// <summary>One size class in the pool. Growing into the next is the pool's level-up.</summary>
+    /// <summary>One size class in the pool. Growing into the next is the pool's level-up. Tuned in <see cref="PoolSettings"/>.</summary>
+    [Serializable]
     public sealed class PoolTier
     {
-        public readonly string Numeral, Name, Arrival;
+        public string Numeral, Name;
+        [UnityEngine.TextArea(1, 3)] public string Arrival;
         /// <summary>World scale at this tier: you, your food and your rivals are all this much larger.</summary>
-        public readonly float Scale;
+        public float Scale = 1f;
         /// <summary>Growth needed to outgrow this tier.</summary>
-        public readonly int Need;
+        public int Need = 24;
         /// <summary>How many genes a body this size has room for.</summary>
-        public readonly int Capacity;
-
-        public PoolTier(string numeral, string name, float scale, int need, int capacity, string arrival)
-        {
-            Numeral = numeral;
-            Name = name;
-            Scale = scale;
-            Need = need;
-            Capacity = capacity;
-            Arrival = arrival;
-        }
+        public int Capacity = 4;
+        /// <summary>Expected formations per chunk at this size, before the planet's biome reshapes them.</summary>
+        public PoolOdds Odds = new PoolOdds();
     }
 
     /// <summary>
@@ -30,13 +24,7 @@ namespace LongMemory
     /// </summary>
     public sealed class PoolGrowth
     {
-        public static readonly PoolTier[] Tiers =
-        {
-            new PoolTier("I", "The film", 1f, 24, 4, "A thin film of life on warm water."),
-            new PoolTier("II", "The shallows", 1.6f, 38, 6, "The shallows. Larger cells, plant life, the first currents."),
-            new PoolTier("III", "The kelp", 2.5f, 52, 9, "The kelp. Drifting bells sting whatever brushes them."),
-            new PoolTier("IV", "The deep", 3.6f, 66, 12, "The deep. Heat rises from vents, and very large things move past."),
-        };
+        public static PoolTier[] Tiers => PoolSettings.Instance.Tiers;
 
         public int Index { get; private set; }
         /// <summary>Growth within the current tier.</summary>

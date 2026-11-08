@@ -11,11 +11,9 @@ namespace LongMemory
     /// </summary>
     public sealed class PlanetClimate
     {
-        const float BaseMoodLength = 48f;
-        const float BlendSpeed = 0.25f;
-        const float StrainShortening = 0.5f;
 
-        const double LeanChance = 0.35;
+
+        static PlanetSettings Settings => PlanetSettings.Instance;
 
         readonly System.Random _rng;
         readonly Func<Mood?> _lean;
@@ -38,10 +36,10 @@ namespace LongMemory
         {
             _rng = rng;
             _lean = lean;
-            _timer = BaseMoodLength;
+            _timer = Settings.MoodLength;
         }
 
-        public float MoodLength => BaseMoodLength * (1f - Strain * StrainShortening);
+        public float MoodLength => Settings.MoodLength * (1f - Strain * Settings.StrainShortening);
 
         public float Weight(Mood mood)
         {
@@ -57,7 +55,7 @@ namespace LongMemory
 
         public void Tick(float dt)
         {
-            Blend = Mathf.Min(1f, Blend + dt * BlendSpeed);
+            Blend = Mathf.Min(1f, Blend + dt * Settings.MoodBlendSpeed);
             _timer -= dt;
             if (_timer <= 0f) ShiftTo(NextMood());
         }
@@ -77,7 +75,7 @@ namespace LongMemory
         Mood NextMood()
         {
             var lean = _lean?.Invoke();
-            if (lean.HasValue && lean.Value != Current && _rng.NextDouble() < LeanChance) return lean.Value;
+            if (lean.HasValue && lean.Value != Current && _rng.NextDouble() < Settings.LeanChance) return lean.Value;
             Mood next;
             do
             {

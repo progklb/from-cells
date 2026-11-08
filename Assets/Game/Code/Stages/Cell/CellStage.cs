@@ -12,24 +12,14 @@ namespace LongMemory
     /// </summary>
     public sealed partial class CellStage : Stage, IPoolLessons, IDevControls
     {
-        const float PulseCooldown = 2.2f;
-        const float PulseRange = 7f;
-        const float HungerDrain = 0.55f;
+        const float MaxFoodCrowding = 3f, MaxWildCrowding = 1.6f;
+
+        /// <summary>The pool's balance, read live so Inspector edits apply at once.</summary>
+        static PoolSettings Tuning => PoolSettings.Instance;
+
         /// <summary>Seconds left in which a dash still cracks frozen food it passes.</summary>
         float _iceBreak;
         UnityEngine.UI.Image _murk;
-        const float ClimateDrain = 1.3f;
-        const float CameraBaseSize = 9f;
-        const float RespawnDelay = 1.7f;
-        const float DashCost = 3f;
-        const float WildDamage = 0.45f;
-        const float HatchGrace = 3f;
-        /// <summary>Real play between the first peace signal and the hunter scene: time to try signalling more.</summary>
-        const float WitnessDelay = 20f;
-        const float MinViewZoom = 0.6f, MaxViewZoom = 2.4f, ZoomStep = 1.12f;
-        const float MaxFoodCrowding = 3f, MaxWildCrowding = 1.6f;
-        /// <summary>How slow the pool runs while a new field note is read.</summary>
-        const float ReadingTimeScale = 0.1f;
 
         PoolWorld _world;
         PoolTerrain _terrain;
@@ -51,7 +41,7 @@ namespace LongMemory
         Spring _scale;
         readonly List<PartKind> _unannounced = new List<PartKind>();
 
-        float _pulseTimer, _foodTimer, _wildTimer, _respawn, _zoom = CameraBaseSize, _viewZoom = 1f, _hintTimer, _witnessTimer = -1f, _timeScale = 1f;
+        float _pulseTimer, _foodTimer, _wildTimer, _respawn, _zoom, _viewZoom = 1f, _hintTimer, _witnessTimer = -1f, _timeScale = 1f;
         int _hintStep, _zOrder;
         bool _dead, _finished, _witnessed, _terrainSeeded;
         Vector2 _camera, _respawnAt, _lastPos;
@@ -73,7 +63,7 @@ namespace LongMemory
 
         protected override void OnBegin()
         {
-            Ctx.Rig.Orthographic(CameraBaseSize);
+            Ctx.Rig.Orthographic(Tuning.CameraBaseSize);
             Ctx.Hud.ShowVitals(true);
             Ctx.Hud.UseNutrients(true);
             Ctx.Hud.SetVitalNames("Vigor", "Growth");
@@ -120,7 +110,7 @@ namespace LongMemory
 
             _hatch = new HatchSequence(_world, Ctx.Rig, _bursts, Vector2.zero, OnHatched);
             _camera = Vector2.zero;
-            _zoom = CameraBaseSize * 1.4f;
+            _zoom = Tuning.CameraBaseSize * 1.4f;
 
             Ctx.Hud.SetStage(1, "The Pool", $"{Session.Planet.Name}. {Session.Planet.BiomeBlurb} Whatever you do to a species here, its descendants will remember.");
             Ctx.Hud.Log($"Impact debris settling on {Session.Planet.Name}.");
@@ -168,7 +158,7 @@ namespace LongMemory
             float radius = PlayerRadius();
             _player = Organism.Spawn(_life, Session.Player, null, Session.PlayerTraits, radius, new PlayerCellBrain(Ctx.Rig.Camera), at, -2f, _world.Scale);
             _player.MaxVigor = _player.Vigor = 70f + 50f * (radius / _world.Scale);
-            _player.Grace = HatchGrace;
+            _player.Grace = Tuning.HatchGrace;
             _world.Player = _player;
             _world.Add(_player);
         }
@@ -177,7 +167,7 @@ namespace LongMemory
         float PlayerRadius() => _world.Scale * (1f + 0.18f * _growth.Fill);
 
         /// <summary>How this planet's pool is balanced: richer or leaner, calmer or more crowded.</summary>
-        BiomeProfile Biome => Session.Planet.Profile;
+        BiomeProfile Biome => Session.Planet.Biome;
 
         Organism SpawnWild(Vector2 at, Species species = null, float? radiusOverride = null)
         {
@@ -198,8 +188,8 @@ namespace LongMemory
             // Wild cells are weaker than their paper stats; your grudges make them meaner.
             float fury = species.Attitude <= Attitude.Grudge ? 1.25f : 1f;
             traits.Speed *= (hunter ? 0.6f : 0.55f) * fury;
-            traits.Bite *= WildDamage * fury;
-            traits.Thorns *= WildDamage * fury;
+            traits.Bite *= Tuning.WildDamage * fury;
+            traits.Thorns *= Tuning.WildDamage * fury;
             var o = Organism.Spawn(_life, species.Genome, species, traits, radius, new WildCellBrain(), at, (_zOrder++ % 40) * -0.02f, _world.Scale);
             _world.Add(o);
             return o;
@@ -251,7 +241,7 @@ namespace LongMemory
         void TickReadingTime()
         {
             bool reading = _guide.Reading && _lab == null && !_finished && _scene == null && _hatch == null && !_dead;
-            float target = reading ? ReadingTimeScale : 1f;
+            float target = reading ? Tuning.ReadingTimeScale : 1f;
             float rate = reading ? 5f : 2.5f;
             _timeScale = Mathf.Lerp(_timeScale, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * rate));
             if (Mathf.Abs(_timeScale - target) < 0.01f) _timeScale = target;
@@ -293,7 +283,7 @@ namespace LongMemory
             float exposure = frost + climate.Scorch * Mathf.Clamp01(1f - _player.Traits.HeatGuard);
             // Some waters eat at you directly; armour turns most of it aside. Living there wears on the planet too.
             float corrosion = Biome.Corrosion * Mathf.Clamp01(1f - _player.Traits.Armor * 1.5f);
-            _player.Vigor -= (HungerDrain + exposure * ClimateDrain + corrosion) * dt;
+            _player.Vigor -= (Tuning.HungerDrain + exposure * Tuning.ClimateDrain + corrosion) * dt;
             if (Biome.Strain > 0f) climate.AddStrain(Biome.Strain * dt);
             if (corrosion > 0.1f && Random.value < dt * corrosion * 2f) _bursts.Rise(_player.Position + Random.insideUnitCircle * _player.Radius, 1, Session.Planet.Tint, Vector3.up * _world.Scale, 0.12f * _player.Radius);
             _discovery.Endure(frost, dt);
@@ -302,7 +292,7 @@ namespace LongMemory
 
             if (_player.DashedThisFrame)
             {
-                _player.Vigor -= DashCost;
+                _player.Vigor -= Tuning.DashCost;
                 _iceBreak = 0.4f;
                 _dashed = true;
             }
@@ -339,10 +329,10 @@ namespace LongMemory
 
         void Pulse()
         {
-            _pulseTimer = PulseCooldown;
+            _pulseTimer = Tuning.PulseCooldown;
             _pulsed = true;
             var charm = _player.Traits.Charm;
-            float range = PulseRange * (1f + charm) * _world.Scale;
+            float range = Tuning.PulseRange * (1f + charm) * _world.Scale;
             ExpandingRing.Spawn(transform, _player.Position, range, Palette.Accent);
             _player.Body.Jelly.Punch(0.9f);
             Sfx.Play(Sound.Pulse, 0.8f);
@@ -382,7 +372,7 @@ namespace LongMemory
             float crowding = Mathf.Max(1f, _viewZoom);
             // Loose food thins out as you grow; deeper water feeds you from its plants, rock and vents instead.
             float loose = 1f - _growth.Index * 0.14f;
-            int foodTarget = Mathf.RoundToInt(120f * Biome.Food * loose * Mathf.Min(crowding * crowding, MaxFoodCrowding) * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
+            int foodTarget = Mathf.RoundToInt(Tuning.FoodTarget * Biome.Food * loose * Mathf.Min(crowding * crowding, MaxFoodCrowding) * (1f + climate.Lushness * 0.9f - climate.Frost * 0.35f - climate.Scorch * 0.35f));
             _foodTimer -= dt;
             if (_foodTimer <= 0f && _world.Foods.Count < foodTarget)
             {
@@ -400,7 +390,7 @@ namespace LongMemory
                 if (food != null && !learning && Random.value < Biome.Frozen) food.Freeze();
             }
 
-            int wildTarget = Mathf.RoundToInt((13f + _growth.Index * 2f) * Biome.Crowd * Mathf.Min(crowding, MaxWildCrowding));
+            int wildTarget = Mathf.RoundToInt((Tuning.WildTarget + _growth.Index * Tuning.WildPerTier) * Biome.Crowd * Mathf.Min(crowding, MaxWildCrowding));
             _wildTimer -= dt;
             if (_wildTimer <= 0f && _world.CountWild() < wildTarget)
             {
@@ -427,7 +417,7 @@ namespace LongMemory
             float sight = _player != null ? _player.Traits.Sight : 1f;
             float radius = _player != null ? _player.Radius : PlayerRadius();
             HandleZoomInput();
-            _zoom = Mathf.Lerp(_zoom, CameraBaseSize * sight * Biome.Sight * radius * _viewZoom * focusZoom, 1f - Mathf.Exp(-dt * 6f));
+            _zoom = Mathf.Lerp(_zoom, Tuning.CameraBaseSize * sight * Biome.Sight * radius * _viewZoom * focusZoom, 1f - Mathf.Exp(-dt * 6f));
             Ctx.Rig.Camera.orthographicSize = _zoom;
             Ctx.Rig.Pose(new Vector3(_camera.x, _camera.y, -50f), Quaternion.identity);
         }
@@ -439,8 +429,8 @@ namespace LongMemory
             if (mouse == null) return;
             float scroll = mouse.scroll.ReadValue().y;
             if (Mathf.Abs(scroll) < 0.01f) return;
-            float step = scroll > 0f ? 1f / ZoomStep : ZoomStep;
-            _viewZoom = Mathf.Clamp(_viewZoom * step, MinViewZoom, MaxViewZoom);
+            float step = scroll > 0f ? 1f / Tuning.ZoomStep : Tuning.ZoomStep;
+            _viewZoom = Mathf.Clamp(_viewZoom * step, Tuning.MinViewZoom, Tuning.MaxViewZoom);
         }
 
         void UpdateHud(float dt)
@@ -672,7 +662,7 @@ namespace LongMemory
             _player = null;
             _world.Player = null;
             _dead = true;
-            _respawn = RespawnDelay;
+            _respawn = Tuning.RespawnDelay;
             if (_scene != null) _scene.Skip();
         }
 
@@ -742,7 +732,7 @@ namespace LongMemory
         public void RequestWitness()
         {
             if (_witnessed || _scene != null || _witnessTimer >= 0f) return;
-            _witnessTimer = WitnessDelay;
+            _witnessTimer = Tuning.WitnessDelay;
         }
 
         /// <summary>Scatters the foods the line hasn't tasted just beyond the edge of the view, ahead of it.</summary>

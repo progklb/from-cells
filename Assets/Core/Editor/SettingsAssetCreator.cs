@@ -42,8 +42,12 @@ namespace Core.EditorTools
         /// <summary>Every concrete class deriving from SettingsAsset&lt;T&gt;.</summary>
         public static IEnumerable<Type> SettingsTypes() =>
             TypeCache.GetTypesDerivedFrom<ScriptableObject>()
-                .Where(t => !t.IsAbstract && !t.IsGenericType && t != typeof(DummySettings) && IsSettings(t))
+                .Where(t => !t.IsAbstract && !t.IsGenericType && t != typeof(DummySettings) && IsSettings(t) && !IsTestCode(t))
                 .OrderBy(t => t.Name);
+
+        /// <summary>Test doubles never get assets: skip anything from an assembly that references NUnit.</summary>
+        static bool IsTestCode(Type t) =>
+            t.Assembly.GetReferencedAssemblies().Any(a => a.Name.StartsWith("nunit", StringComparison.OrdinalIgnoreCase));
 
         static bool IsSettings(Type t)
         {

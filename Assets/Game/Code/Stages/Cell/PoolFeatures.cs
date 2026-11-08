@@ -202,7 +202,7 @@ namespace LongMemory
         {
             int count = Rng.Next(3, 7);
             // Ice, salt or glass, by the pool; its glints and shards share the colour.
-            Color ice = _ice = Planet(World, World.Session.Planet.Profile.Crystal, 0.1f);
+            Color ice = _ice = Planet(World, World.Session.Planet.Biome.Crystal, 0.1f);
             for (int i = 0; i < count; i++)
             {
                 float len = Range(1.4f, 3.6f) * Scale;

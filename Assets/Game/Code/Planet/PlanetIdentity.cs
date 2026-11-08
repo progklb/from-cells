@@ -4,18 +4,18 @@ namespace LongMemory
 {
     /// <summary>
     /// The planet's name and complexion. Each new world gets a slight colour cast and a pool
-    /// character of its own, so no two runs look or play quite alike.
+    /// character of its own, so no two runs look or play quite alike. The choices come from
+    /// <see cref="PlanetSettings"/>.
     /// </summary>
     public sealed class PlanetIdentity
     {
-        static readonly string[] Heads = { "Ossa", "Ker", "Vael", "Thul", "Mira", "Saur", "Ione", "Hesk", "Calla", "Drav", "Nyx", "Orr", "Tess", "Umbra", "Ves", "Alder", "Brin", "Corv" };
-        static readonly string[] Tails = { "a", "is", "ene", "ar", "ith", "on", "ae", "ul", "ora", "eth", "yx", "ium" };
-        static readonly string[] Suffixes = { "", "", "", " II", " IV", " Minor", " Prime", "-7", "-12" };
-
         public string Name;
-        public PoolBiome Biome;
+        /// <summary>What kind of pool this world has.</summary>
+        public BiomeProfile Biome;
         /// <summary>Hue of the planet's colour cast, 0..1.</summary>
         public float Hue;
+
+        static PlanetSettings Settings => PlanetSettings.Instance;
 
         public static PlanetIdentity Generate(System.Random rng)
         {
@@ -27,15 +27,16 @@ namespace LongMemory
         public void Reroll(System.Random rng)
         {
             Name = RandomName(rng);
-            Biome = BiomeProfile.All[rng.Next(BiomeProfile.All.Length)].Biome;
-            Hue = Mathf.Repeat(Profile.Hue + ((float)rng.NextDouble() - 0.5f) * 0.12f, 1f);
+            var biomes = Settings.Biomes;
+            Biome = biomes[rng.Next(biomes.Count)];
+            Hue = Mathf.Repeat(Biome.Hue + ((float)rng.NextDouble() * 2f - 1f) * Settings.HueJitter, 1f);
         }
 
-        public static string RandomName(System.Random rng) =>
-            Heads[rng.Next(Heads.Length)] + Tails[rng.Next(Tails.Length)] + Suffixes[rng.Next(Suffixes.Length)];
-
-        /// <summary>How this world's pool is built and balanced.</summary>
-        public BiomeProfile Profile => BiomeProfile.Of(Biome);
+        public static string RandomName(System.Random rng)
+        {
+            var s = Settings;
+            return s.Heads[rng.Next(s.Heads.Length)] + s.Tails[rng.Next(s.Tails.Length)] + s.Suffixes[rng.Next(s.Suffixes.Length)];
+        }
 
         /// <summary>The colour the whole world is gently pushed towards.</summary>
         public Color Tint => Color.HSVToRGB(Hue, 0.45f, 0.85f);
@@ -44,6 +45,6 @@ namespace LongMemory
         public Color Ocean => Color.HSVToRGB(Mathf.Repeat(Hue + 0.02f, 1f), 0.55f, 0.55f);
         public Color Land => Color.Lerp(new Color(0.55f, 0.48f, 0.38f), Color.HSVToRGB(Hue, 0.3f, 0.5f), 0.25f);
 
-        public string BiomeBlurb => Profile.Blurb;
+        public string BiomeBlurb => Biome.Blurb;
     }
 }

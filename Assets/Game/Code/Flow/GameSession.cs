@@ -25,7 +25,7 @@ namespace LongMemory
         {
             Rng = new System.Random(seed);
             Planet = PlanetIdentity.Generate(new System.Random(seed ^ 0x5f3759df));
-            Climate = new PlanetClimate(Rng, () => Planet.Profile.Lean);
+            Climate = new PlanetClimate(Rng, () => Planet.Biome.Lean);
             Species = new SpeciesRegistry(Chronicle);
             Species.Seed(Rng);
             Species.Befriended += _ => Lineage.Friendships++;
@@ -37,7 +37,7 @@ namespace LongMemory
         /// </summary>
         public void SettleWorld()
         {
-            var profile = Planet.Profile;
+            var profile = Planet.Biome;
             Species.Memory = profile.Memory;
             if (Species.All.Count != profile.Grazers + profile.Hunting) Species.Reseed(Rng, profile.Grazers, profile.Hunting);
         }

@@ -554,31 +554,48 @@ namespace LongMemory.Tests
         }
 
         [Test]
-        public void EveryBiomeHasItsOwnProfileAndRerollsReachThemAll()
+        public void EveryBiomeIsCompleteAndRerollsReachThemAll()
         {
-            var seen = new System.Collections.Generic.HashSet<PoolBiome>();
-            foreach (PoolBiome b in System.Enum.GetValues(typeof(PoolBiome)))
+            var biomes = PlanetSettings.Instance.Biomes;
+            Assert.GreaterOrEqual(biomes.Count, 13);
+            var names = new System.Collections.Generic.HashSet<string>();
+            foreach (var b in biomes)
             {
-                var profile = BiomeProfile.Of(b);
-                Assert.AreEqual(b, profile.Biome, $"{b} has no profile");
-                Assert.IsFalse(string.IsNullOrEmpty(profile.Blurb));
-                Assert.That(profile.Food, Is.GreaterThan(0f));
-                Assert.That(profile.Crowd, Is.GreaterThan(0f));
+                Assert.IsNotNull(b, "an empty slot in PlanetSettings.Biomes");
+                Assert.IsTrue(names.Add(b.name), $"{b.name} is listed twice");
+                Assert.IsFalse(string.IsNullOrEmpty(b.Blurb), b.name);
+                Assert.That(b.Food, Is.GreaterThan(0f), b.name);
+                Assert.That(b.Crowd, Is.GreaterThan(0f), b.name);
+                Assert.That(b.Grazers + b.Hunting, Is.GreaterThan(0), b.name);
             }
+            var seen = new System.Collections.Generic.HashSet<BiomeProfile>();
             var rng = new System.Random(3);
             var p = PlanetIdentity.Generate(rng);
-            for (int i = 0; i < 400; i++) { p.Reroll(rng); seen.Add(p.Biome); }
-            Assert.AreEqual(BiomeProfile.All.Length, seen.Count);
+            for (int i = 0; i < 600; i++) { p.Reroll(rng); seen.Add(p.Biome); }
+            Assert.AreEqual(biomes.Count, seen.Count);
+        }
+
+        [Test]
+        public void TerrainRulesScaleAddAndClampFromTheirTier()
+        {
+            var odds = new PoolOdds { Eddy = 0.12f, Vent = 0f };
+            var rule = new TerrainRule { Feature = PoolFeatureKind.Eddy, Scale = 0f, Add = 0.1f, PerTier = 0.15f, Cap = 0.25f, FromTier = 1 };
+            rule.Apply(odds, 0);
+            Assert.AreEqual(0.12f, odds.Eddy, 1e-5f, "before its tier a rule does nothing");
+            rule.Apply(odds, 3);
+            Assert.AreEqual(0.25f, odds.Eddy, 1e-5f, "replaced, then capped");
+            new TerrainRule { Feature = PoolFeatureKind.Vent, Floor = 0.25f }.Apply(odds, 2);
+            Assert.AreEqual(0.25f, odds.Vent, 1e-5f, "raised to its floor");
         }
 
         [Test]
         public void ADeadPoolHasFewerSpeciesWhoRememberHarder()
         {
             var plain = new GameSession(4);
-            plain.Planet.Biome = PoolBiome.Basalt;
+            plain.Planet.Biome = PlanetSettings.Instance.Find("Basalt");
             plain.SettleWorld();
             var dead = new GameSession(4);
-            dead.Planet.Biome = PoolBiome.Dead;
+            dead.Planet.Biome = PlanetSettings.Instance.Find("Dead");
             dead.SettleWorld();
             Assert.AreEqual(5, plain.Species.All.Count);
             Assert.AreEqual(3, dead.Species.All.Count);

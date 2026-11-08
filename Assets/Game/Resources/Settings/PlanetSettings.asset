@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2141e100391a03841b0410cafb2a4233, type: 3}
+  m_Name: PlanetSettings
+  m_EditorClassIdentifier: LongMemory::LongMemory.PlanetSettings
+  Heads:
+  - Ossa
+  - Ker
+  - Vael
+  - Thul
+  - Mira
+  - Saur
+  - Ione
+  - Hesk
+  - Calla
+  - Drav
+  - Nyx
+  - Orr
+  - Tess
+  - Umbra
+  - Ves
+  - Alder
+  - Brin
+  - Corv
+  Tails:
+  - a
+  - is
+  - ene
+  - ar
+  - ith
+  - on
+  - ae
+  - ul
+  - ora
+  - eth
+  - yx
+  - ium
+  Suffixes:
+  - 
+  - 
+  - 
+  - ' II'
+  - ' IV'
+  - ' Minor'
+  - ' Prime'
+  - -7
+  - -12
+  Biomes:
+  - {fileID: 11400000, guid: 811d899a4adc1b74daefca4b90b94544, type: 2}
+  - {fileID: 11400000, guid: 301e4c22eed0e5f4c9e43ea02f9e72dc, type: 2}
+  - {fileID: 11400000, guid: a30e721fa447a4641ac593e1a1c6cb7b, type: 2}
+  - {fileID: 11400000, guid: a8d527b2573bafc43815b2e7112bd7a6, type: 2}
+  - {fileID: 11400000, guid: 436e5d7900bef8946a2bf3cbad67bec7, type: 2}
+  - {fileID: 11400000, guid: b43fb7a52da209e41b379aff92965f39, type: 2}
+  - {fileID: 11400000, guid: e1b5214a22489864491dad65bdfc1421, type: 2}
+  - {fileID: 11400000, guid: df715d40beadb0b49a6dd31803d4efbc, type: 2}
+  - {fileID: 11400000, guid: c92f3d207ee954248a574434cf0178c7, type: 2}
+  - {fileID: 11400000, guid: ad8d30d620333d447b2dabbc0bd61ba9, type: 2}
+  - {fileID: 11400000, guid: 9720eb7bbfbe6f541803e288aa0167a4, type: 2}
+  - {fileID: 11400000, guid: 5d67e08bdc8baef44950ffc854671f2b, type: 2}
+  - {fileID: 11400000, guid: 3c0c1adca442f4b48a04d9637b1dd49a, type: 2}
+  HueJitter: 0.06
+  MoodLength: 48
+  MoodBlendSpeed: 0.25
+  StrainShortening: 0.5
+  LeanChance: 0.35

@@ -8,7 +8,7 @@ namespace LongMemory
     /// <summary>The instrument panels: stage summary, vitals, planet and species readouts, event log.</summary>
     public sealed class Hud : MonoBehaviour
     {
-        const int LogLines = 6;
+        static InterfaceSettings Settings => InterfaceSettings.Instance;
 
         sealed class Floater
         {
@@ -29,7 +29,6 @@ namespace LongMemory
         bool _vitals, _nutrientMode;
         NutrientBag _shownNutrients;
         float _bannerAge = 99f;
-        const float BannerTime = 3.2f;
         CameraRig _rig;
         GameSession _session;
         Spring _biomassPop;
@@ -99,7 +98,7 @@ namespace LongMemory
             _logPanel = panel.gameObject;
             var c = new Column(panel.transform, 528f, 10f);
             c.Section("Event log");
-            _logText = c.Body("", LogLines, 15);
+            _logText = c.Body("", Settings.LogLines, 15);
             _logText.font = Ui.Mono;
         }
 
@@ -188,9 +187,9 @@ namespace LongMemory
 
         void UpdateBanner()
         {
-            if (_bannerAge >= BannerTime) return;
+            if (_bannerAge >= Settings.BannerTime) return;
             _bannerAge += Time.unscaledDeltaTime;
-            float n = _bannerAge / BannerTime;
+            float n = _bannerAge / Settings.BannerTime;
             float a = Mathf.Clamp01(Mathf.Min(n * 6f, (1f - n) * 3f));
             _bannerTitle.color = new Color(Palette.Text.r, Palette.Text.g, Palette.Text.b, a);
             _bannerSub.color = new Color(Palette.Accent.r, Palette.Accent.g, Palette.Accent.b, a);
@@ -243,7 +242,7 @@ namespace LongMemory
         public void Log(string line)
         {
             _log.Add($"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>{Time.timeSinceLevelLoad.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),6}s</color>  {line}");
-            if (_log.Count > LogLines) _log.RemoveAt(0);
+            if (_log.Count > Settings.LogLines) _log.RemoveAt(0);
             RefreshLog();
         }
 

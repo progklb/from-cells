@@ -10,8 +10,6 @@ namespace LongMemory
     /// </summary>
     public sealed class FieldNote : MonoBehaviour
     {
-        const float SlideTime = 0.35f;
-
         Image _panel, _border;
         Text _header, _title, _body;
         HoldPrompt _prompt;

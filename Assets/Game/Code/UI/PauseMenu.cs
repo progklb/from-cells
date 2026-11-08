@@ -14,7 +14,6 @@ namespace LongMemory
     [DefaultExecutionOrder(-50)]
     public sealed class PauseMenu : MonoBehaviour
     {
-        const float EaseOut = 0.35f, EaseIn = 0.25f;
 
         /// <summary>Multiplies the game's timescale: 1 while playing, easing to 0 while paused.</summary>
         public static float TimeFactor { get; private set; } = 1f;
@@ -121,7 +120,8 @@ namespace LongMemory
             float dt = Time.unscaledDeltaTime;
             // Time eases out to a stop and back in, a touch quicker on the way back.
             float target = _open ? 0f : 1f;
-            float rate = 1f / (_open ? EaseOut : EaseIn);
+            var settings = InterfaceSettings.Instance;
+            float rate = 1f / Mathf.Max(0.01f, _open ? settings.PauseEaseOut : settings.PauseEaseIn);
             TimeFactor = Mathf.MoveTowards(TimeFactor, target, dt * rate);
             _shown = Mathf.MoveTowards(_shown, _open ? 1f : 0f, dt * 5f);
 

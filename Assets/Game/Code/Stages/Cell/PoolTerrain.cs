@@ -29,11 +29,11 @@ namespace LongMemory
         public Vector2 Sanctuary { get; set; }
         public float SanctuaryRadius { get; set; } = 12f;
 
-        public PoolTerrain(PoolWorld world, int seed, PoolBiome biome)
+        public PoolTerrain(PoolWorld world, int seed, BiomeProfile biome)
         {
             _world = world;
             _seed = seed;
-            _biome = BiomeProfile.Of(biome);
+            _biome = biome;
         }
 
         /// <summary>Generates chunks near the view and drops far ones. `view` is the half-extent of the camera.</summary>
@@ -126,25 +126,11 @@ namespace LongMemory
             return made;
         }
 
-
         /// <summary>Expected count of each feature per chunk, by tier and planet.</summary>
         PoolOdds OddsFor(int tier)
         {
-            var o = new PoolOdds
-            {
-                Rock = 0.55f + tier * 0.15f,
-                Ice = tier >= 1 ? 0.15f : 0f,
-                Kelp = tier >= 1 ? (tier == 2 ? 1.3f : 0.3f + tier * 0.15f) : 0f,
-                Algae = 0.8f - tier * 0.12f,
-                Vent = tier >= 3 ? 0.35f : 0f,
-                Current = tier >= 1 ? 0.25f + tier * 0.08f : 0f,
-                Eddy = tier >= 2 ? 0.12f : 0f,
-                Husk = 0.07f + tier * 0.02f,
-                Jelly = tier >= 2 ? 0.25f + (tier - 2) * 0.25f : 0f,
-                Lumen = tier >= 1 ? 0.5f : 0.12f,
-                Shoal = tier >= 2 ? 0.35f + (tier - 2) * 0.3f : 0f,
-            };
-            _biome.Terrain(o, tier);
+            var o = PoolGrowth.Tiers[tier].Odds.Clone();
+            _biome.Shape(o, tier);
             return o;
         }
 
