@@ -22,6 +22,8 @@ namespace LongMemory
         public event Action<string> Remarked;
         /// <summary>Raised the moment a species first counts you as a friend.</summary>
         public event Action<Species> Befriended;
+        /// <summary>Raised when something you did changed how a species sees you, with its kinship before the change.</summary>
+        public event Action<Species, float> Shifted;
 
         public IReadOnlyList<Species> All => _all;
         public IEnumerable<Species> Living => _all.Where(s => !s.Extinct);
@@ -44,10 +46,12 @@ namespace LongMemory
         public void RecordKill(Species s)
         {
             Attitude before = s.Attitude;
+            float kinship = s.Kinship;
             s.EatenByYou++;
             s.Adjust(KillKinship);
             s.Population = Math.Max(0f, s.Population - KillPopulation);
             foreach (var other in Living) if (other != s) other.Adjust(KinshipSpreadToOthers);
+            Shifted?.Invoke(s, kinship);
 
             if (s.Extinct)
                 Remark($"EXTINCTION. {s.Name}: last individual consumed by your line.");
@@ -67,8 +71,10 @@ namespace LongMemory
         public void RecordKindness(Species s, float amount)
         {
             Attitude before = s.Attitude;
+            float kinship = s.Kinship;
             s.FriendlyActs++;
             s.Adjust(amount);
+            Shifted?.Invoke(s, kinship);
             if (s.Attitude > before && s.Attitude >= Attitude.Friendly)
             {
                 if (before < Attitude.Friendly) Befriended?.Invoke(s);

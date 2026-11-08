@@ -41,6 +41,8 @@ namespace LongMemory
         Bursts _bursts;
         ShoreBeacon _shore;
         CellLab _lab;
+        StandingMeter _standingMeter;
+        StandingFeedback _standing;
         Transform _life;
         Spring _scale;
         readonly List<PartKind> _unannounced = new List<PartKind>();
@@ -58,6 +60,11 @@ namespace LongMemory
 
         bool Guided => Session.Guidance;
         bool CanEvolve => !Guided || _witnessed;
+        /// <summary>
+        /// While the line is still learning to feed and befriend, no hunters turn up on their own. The
+        /// witness scene is the first one the player meets.
+        /// </summary>
+        bool Sheltered => Guided && !_witnessed;
         float TierScale => PoolGrowth.Tiers[_growth.Index].Scale;
 
         protected override void OnBegin()
@@ -92,6 +99,9 @@ namespace LongMemory
             _terrain = new PoolTerrain(_world, Session.Rng.Next(), Session.Planet.Biome) { Sanctuary = Vector2.zero };
             _terrain.HuskPlaced += h => h.Touched += OnHusk;
 
+            _standingMeter = StandingMeter.Create(Ctx.UiRoot);
+            _standingMeter.transform.SetAsFirstSibling();
+            _standing = new StandingFeedback(Session.Species, _world, transform, Ctx.Hud, _standingMeter, OnScreen);
             _note = FieldNote.Create(Ctx.UiRoot);
             _note.transform.SetAsFirstSibling();
             _bars = Letterbox.Create(Ctx.UiRoot);
@@ -117,6 +127,8 @@ namespace LongMemory
             Session.Climate.Shifted -= OnMoodShift;
             Session.Lineage.Discovered -= OnDiscovered;
             Session.Species.Befriended -= OnBefriended;
+            _standing?.Dispose();
+            if (_standingMeter != null) Destroy(_standingMeter.gameObject);
             if (_note != null) Destroy(_note.gameObject);
             if (_bars != null) Destroy(_bars.gameObject);
         }
@@ -160,8 +172,11 @@ namespace LongMemory
         Organism SpawnWild(Vector2 at, Species species = null, float? radiusOverride = null)
         {
             float progress = (_growth.Index + _growth.Fill) / PoolGrowth.Tiers.Length;
-            var niche = Random.value < Mathf.Lerp(0.2f, 0.42f, progress) ? Niche.Hunter : Niche.Grazer;
-            species = species ?? Session.Species.Pick(Session.Rng, s => s.Niche == niche) ?? Session.Species.Pick(Session.Rng);
+            var niche = !Sheltered && Random.value < Mathf.Lerp(0.2f, 0.42f, progress) ? Niche.Hunter : Niche.Grazer;
+            // A species asked for by name (the witness scene, the debug panel) always comes; otherwise respect the shelter.
+            species = species
+                ?? Session.Species.Pick(Session.Rng, s => s.Niche == niche)
+                ?? Session.Species.Pick(Session.Rng, s => !Sheltered || s.Niche != Niche.Hunter);
             if (species == null) return null;
             bool hunter = species.Niche == Niche.Hunter;
             float reference = PlayerRadius();
@@ -178,6 +193,15 @@ namespace LongMemory
             _world.Add(o);
             return o;
         }
+
+        bool OnScreen(Vector2 at)
+        {
+            var v = Ctx.Rig.Camera.WorldToViewportPoint(at);
+            return v.x > -0.05f && v.x < 1.05f && v.y > -0.05f && v.y < 1.05f;
+        }
+
+        /// <summary>After everything this frame that could change how a species sees you.</summary>
+        void LateUpdate() => _standing?.Flush(_player != null ? _player.Position : _camera);
 
         // ---- Game loop ------------------------------------------------------------------
 

@@ -235,6 +235,34 @@ namespace LongMemory.Tests
         }
     }
 
+    public class StandingTests
+    {
+        [NUnit.Framework.Test]
+        public void ChangesAreShownAsAShareOfTheWayToTheNextAttitude()
+        {
+            // Wary spans -0.25 to 0.25, so a kindness of 0.05 is a tenth of the way to friendly.
+            NUnit.Framework.Assert.AreEqual(0.1f, Species.BandShare(0f, 0.05f), 1e-4f);
+            NUnit.Framework.Assert.AreEqual(-0.1f, Species.BandShare(0f, -0.05f), 1e-4f);
+            var s = new Species("Test", Niche.Grazer, new Genome(), 1) { Kinship = 0f };
+            NUnit.Framework.Assert.AreEqual(0.5f, s.BandProgress, 1e-4f);
+            NUnit.Framework.Assert.AreEqual(Attitude.Friendly, s.Next);
+        }
+
+        [NUnit.Framework.Test]
+        public void KindnessAndKillsReportTheShift()
+        {
+            var session = new GameSession(1);
+            var s = session.Species.All[0];
+            float before = float.NaN;
+            session.Species.Shifted += (sp, k) => before = k;
+            float start = s.Kinship;
+            session.Species.RecordKindness(s, 0.05f);
+            NUnit.Framework.Assert.AreEqual(start, before, 1e-5f);
+            session.Species.RecordKill(s);
+            NUnit.Framework.Assert.AreEqual(start + 0.05f, before, 1e-5f);
+        }
+    }
+
     public class SignalTests
     {
         [NUnit.Framework.Test]

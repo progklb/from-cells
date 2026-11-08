@@ -272,13 +272,13 @@ namespace LongMemory
         void RefreshLog() => _logText.text = string.Join("\n", _log);
 
         /// <summary>A small number that lifts off a point in the world.</summary>
-        public void Float(Vector3 world, string text, Color color, int size = 22)
+        public void Float(Vector3 world, string text, Color color, int size = 22, float life = 0.8f)
         {
             var label = Ui.Label(_root, text, size, color, TextAnchor.MiddleCenter, Ui.Mono);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.zero;
             label.rectTransform.pivot = Vector2.one * 0.5f;
             label.rectTransform.sizeDelta = new Vector2(420f, 40f);
-            _floaters.Add(new Floater { Label = label, World = world, Life = 0.8f });
+            _floaters.Add(new Floater { Label = label, World = world, Life = life });
         }
 
         void Update()
