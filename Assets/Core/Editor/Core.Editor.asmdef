@@ -1,0 +1,6 @@
+{
+    "name": "Core.Editor",
+    "rootNamespace": "Core.EditorTools",
+    "references": ["Core"],
+    "includePlatforms": ["Editor"]
+}

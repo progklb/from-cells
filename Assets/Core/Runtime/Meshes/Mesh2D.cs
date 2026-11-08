@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>
     /// Builds faceted 2D meshes: each triangle gets its own flat tone, as though lit from the

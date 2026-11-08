@@ -1,7 +1,7 @@
 {
     "name": "LongMemory.Tests",
     "rootNamespace": "LongMemory.Tests",
-    "references": ["LongMemory","UnityEngine.TestRunner","UnityEditor.TestRunner"],
+    "references": ["Core","LongMemory","UnityEngine.TestRunner","UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

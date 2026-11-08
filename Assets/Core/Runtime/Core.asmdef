@@ -1,0 +1,6 @@
+{
+    "name": "Core",
+    "rootNamespace": "Core",
+    "references": ["UnityEngine.UI","Unity.InputSystem","Unity.RenderPipelines.Core.Runtime"],
+    "autoReferenced": true
+}

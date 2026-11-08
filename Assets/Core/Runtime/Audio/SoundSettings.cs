@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>The player's music and effects volumes, 0 to 1, remembered between sessions.</summary>
     public static class SoundSettings

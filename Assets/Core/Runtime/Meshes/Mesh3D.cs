@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>Generates and caches the low-poly primitives every 3D organism and prop is built from.</summary>
     public static class Mesh3D

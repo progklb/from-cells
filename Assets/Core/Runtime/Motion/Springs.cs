@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>A damped spring. The single most useful tool for making things feel alive.</summary>
     public struct Spring

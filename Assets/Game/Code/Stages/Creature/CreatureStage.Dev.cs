@@ -1,4 +1,5 @@
 using UnityEngine;
+using Core;
 
 namespace LongMemory
 {
@@ -39,7 +40,7 @@ namespace LongMemory
                 _player.Grace = Mathf.Max(_player.Grace, 0.2f);
                 _player.Vigor = _player.MaxVigor;
             }
-            _devInfinite.Sustain(() => Session.Biomass, v => Session.Biomass = v, v => Mathf.Max(v, DevSettings.Plenty));
+            _devInfinite.Sustain(DevSettings.Infinite, () => Session.Biomass, v => Session.Biomass = v, v => Mathf.Max(v, DevSettings.Plenty));
         }
     }
 }

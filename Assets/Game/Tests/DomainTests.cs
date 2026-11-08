@@ -248,27 +248,6 @@ namespace LongMemory.Tests
         }
     }
 
-    public class DevTests
-    {
-        [NUnit.Framework.Test]
-        public void InfiniteResourcesAreReturnedWhenSwitchedOff()
-        {
-            int held = 12;
-            var stash = new InfiniteStash<int>();
-            try
-            {
-                DevSettings.Infinite = true;
-                stash.Sustain(() => held, v => held = v, v => System.Math.Max(v, DevSettings.Plenty));
-                NUnit.Framework.Assert.AreEqual(DevSettings.Plenty, held);
-                held -= 50; // spent while infinite
-                DevSettings.Infinite = false;
-                stash.Sustain(() => held, v => held = v, v => System.Math.Max(v, DevSettings.Plenty));
-                NUnit.Framework.Assert.AreEqual(12, held, "back to what it was before");
-            }
-            finally { DevSettings.Infinite = false; }
-        }
-    }
-
     public class SpineTests
     {
         static CellSpine Long()

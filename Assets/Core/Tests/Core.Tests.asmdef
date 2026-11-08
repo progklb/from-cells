@@ -1,0 +1,9 @@
+{
+    "name": "Core.Tests",
+    "rootNamespace": "Core.Tests",
+    "references": ["Core","UnityEngine.TestRunner","UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

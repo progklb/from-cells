@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace LongMemory
+namespace Core
 {
     /// <summary>
     /// A debug view of how bodies are built: anything can add lines and joints during the frame, and they
     /// are drawn over the scene, through the bodies, after the camera renders. Off unless
-    /// <see cref="DevSettings.Skeletons"/> is set; bodies check <see cref="On"/> before doing any work.
+    /// <see cref="Enabled"/> is set; bodies check <see cref="On"/> before doing any work.
     /// </summary>
     public static class SkeletonOverlay
     {
@@ -32,7 +32,10 @@ namespace LongMemory
         static Material _material;
         static bool _hooked;
 
-        public static bool On => DevSettings.Skeletons;
+        /// <summary>Switches the overlay on; usually from a debug panel.</summary>
+        public static bool Enabled { get; set; }
+
+        public static bool On => Enabled;
 
         public static void Line(Vector3 a, Vector3 b, Color color)
         {

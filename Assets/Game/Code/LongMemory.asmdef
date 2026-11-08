@@ -1,6 +1,6 @@
 {
     "name": "LongMemory",
     "rootNamespace": "LongMemory",
-    "references": ["Unity.InputSystem","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Core.Runtime","UnityEngine.UI"],
+    "references": ["Core","Unity.InputSystem","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Core.Runtime","UnityEngine.UI"],
     "autoReferenced": true
 }

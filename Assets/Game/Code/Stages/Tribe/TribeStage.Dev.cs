@@ -1,4 +1,5 @@
 using UnityEngine;
+using Core;
 
 namespace LongMemory
 {
@@ -27,7 +28,7 @@ namespace LongMemory
                 _sim.Home.Integrity = TribeCamp.MaxIntegrity;
                 foreach (var u in _sim.Home.Units) u.Vigor = u.MaxVigor;
             }
-            _devInfinite.Sustain(() => _sim.Food, v => _sim.Food = v, v => Mathf.Max(v, DevSettings.Plenty));
+            _devInfinite.Sustain(DevSettings.Infinite, () => _sim.Food, v => _sim.Food = v, v => Mathf.Max(v, DevSettings.Plenty));
         }
 
         TribeCamp DevNextRival()

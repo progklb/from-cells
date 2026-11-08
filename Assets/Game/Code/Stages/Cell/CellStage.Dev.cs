@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Core;
 
 namespace LongMemory
 {
@@ -56,7 +57,7 @@ namespace LongMemory
                 _player.Grace = Mathf.Max(_player.Grace, 0.2f);
                 _player.Vigor = _player.MaxVigor;
             }
-            _devInfinite.Sustain(() => Session.Nutrients, b => Session.Nutrients = b, bag =>
+            _devInfinite.Sustain(DevSettings.Infinite, () => Session.Nutrients, b => Session.Nutrients = b, bag =>
             {
                 foreach (var n in NutrientBag.All) bag[n] = Mathf.Max(bag[n], DevSettings.Plenty);
                 return bag;
