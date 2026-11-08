@@ -456,6 +456,113 @@
     book.addEventListener("click", () => { paused = !paused; book.classList.toggle("paused", paused); if (paused) clearInterval(timer); else { show(i + 1); run(); } });
   });
 
+  // ------------------------------------------------------------------ the system map
+  // Every system in the game, what drives it and what it drives. Click (or tab to) one to light up its links.
+  const SYSTEMS = {
+    bands: [
+      { label: "The run", note: "GameRoot plays the chapters in order, through the curtain", ids: ["title", "genesis", "pool", "turn", "shore", "turn2", "fire", "record"], flow: true },
+      { label: "Shared memory", note: "the session: carried through every chapter", ids: ["planet", "climate", "lineage", "species", "chronicle"] },
+      { label: "Inside the pool", ids: ["poolworld", "terrain", "growth", "discovery", "guide", "lab"] },
+      { label: "Inside the shore and the fire", ids: ["landworld", "calls", "fossils", "tribe"] },
+      { label: "On screen and in your ears", ids: ["camera", "hud", "visuals", "audio", "curtain"] },
+      { label: "Underneath", ids: ["settings", "core"] },
+    ],
+    nodes: {
+      title: { name: "Title", code: "TitleStage", text: "Rolls (or names) your planet, and with it the kind of pool you'll start in.", drives: ["planet", "genesis"] },
+      genesis: { name: "Genesis", code: "GenesisStage", text: "The impact that seeds the planet. Pure spectacle: it changes nothing, then hands over to the pool.", drives: ["pool"] },
+      pool: { name: "The Pool", code: "CellStage", text: "Chapter one. It owns the pool's world and the systems that watch it, and ticks the climate while you play. Fill the last size tier and the shore appears.", drives: ["poolworld", "terrain", "growth", "discovery", "guide", "lab", "climate", "turn"] },
+      turn: { name: "Turn of the age", code: "GameSession.TurnOfTheAge", text: "Between chapters the world ages: your body changes to suit how you lived (your instinct), every species evolves against what you did to it, and leftover nutrients become biomass.", drives: ["lineage", "species", "shore"] },
+      shore: { name: "The Shore", code: "CreatureStage", text: "Chapter two, on land. Same lineage, same species, now animals. Fill Awakening by feeding, fighting, making peace and finding fossils.", drives: ["landworld", "calls", "fossils", "lab", "climate", "turn2"] },
+      turn2: { name: "Turn of the age", code: "GameSession.TurnOfTheAge", text: "The world ages again before the fire: another change of body, and another round of evolution for everyone else.", drives: ["lineage", "species", "fire"] },
+      fire: { name: "The Fire", code: "TribeStage", text: "Chapter three. Your line is a tribe around a fire, and every rival camp descends from a species you already know.", drives: ["tribe", "climate", "record"] },
+      record: { name: "The Record", code: "EpilogueStage", text: "The ending reads back the chronicle and your past forms: what your line did, and who remembers it.", drives: [] },
+
+      planet: { name: "Planet", code: "PlanetIdentity, BiomeProfile", text: "The world's name, colour and kind of pool. The biome sets what the pool is built from, how much it feeds you, how crowded and dangerous it is, and which mood the planet drifts to.", drives: ["terrain", "poolworld", "climate", "species", "visuals"] },
+      climate: { name: "Climate", code: "PlanetClimate", text: "The planet's moods (mild, bloom, frost, scorch), shifting about every 48 seconds, sooner and harsher if you strain it. Almost everything reads it.", drives: ["poolworld", "landworld", "tribe", "visuals", "audio", "hud", "discovery"] },
+      lineage: { name: "Lineage", code: "Lineage, Genome", text: "You: your genome (the body), the genes you've found, your past forms, and the counters (plants eaten, meat eaten, friends made) that become your instinct.", drives: ["poolworld", "landworld", "tribe", "lab", "fossils", "turn", "turn2"] },
+      species: { name: "Species memory", code: "SpeciesRegistry, Species", text: "Every species' kinship with you, its population and its attitude, from vendetta to allied. Every kill and kindness lands here, and it decides who meets you and how.", drives: ["poolworld", "landworld", "tribe", "calls", "hud", "chronicle", "turn", "turn2"] },
+      chronicle: { name: "Chronicle", code: "Chronicle", text: "The written history of the run: extinctions, alliances, discoveries, changes of body. Read back at the end.", drives: ["record"] },
+
+      poolworld: { name: "Pool world", code: "PoolWorld, Organism, Food", text: "The living pool: cells with brains, food, jellies, currents and collisions. Eating, wounds, kills and kindness all happen here and are reported upwards.", drives: ["species", "lineage", "growth", "discovery", "audio"] },
+      terrain: { name: "Terrain", code: "PoolTerrain", text: "Lays out the pool chunk by chunk around the camera: each size tier's formations, reshaped by the biome's terrain rules.", drives: ["poolworld"] },
+      growth: { name: "Growth", code: "PoolGrowth", text: "Everything you eat is growth. Filling a tier makes you bigger, the water deeper, and the body roomier for genes.", drives: ["terrain", "lab", "pool"] },
+      discovery: { name: "Discovery", code: "DiscoveryWatch", text: "Watches what happens to you (what wounds you, what you eat, frost you endure) and teaches your line the matching gene.", drives: ["lineage", "guide"] },
+      guide: { name: "Field notes", code: "PoolGuide, PoolLessons", text: "The lessons, one at a time, each waiting until you're calm and gone once you've done the thing. They reveal the HUD piece by piece.", drives: ["hud"] },
+      lab: { name: "Genome editor", code: "EvolutionLab, LabScreen", text: "Where your body changes: genes you've found, priced in nutrients (pool) or biomass (land), charged only when you commit.", drives: ["lineage"] },
+
+      landworld: { name: "Land world", code: "LandWorld, Creature, WorldField", text: "The shore: terraced terrain, herds of evolved species, browse and carrion. Feeding and fighting earn Awakening and move species' memory.", drives: ["species", "lineage", "audio"] },
+      calls: { name: "Calls", code: "SignalExchange", text: "Answering an animal's call note for note. Success is kindness that species remembers; grudges make the call longer, charm shorter.", drives: ["species", "landworld"] },
+      fossils: { name: "Fossils", code: "Fossil", text: "Your dead, the species you wiped out, and ancient forms holding the genes you never found in the water. Touching one tells its story, and may teach a gene.", drives: ["lineage", "chronicle"] },
+      tribe: { name: "Tribe", code: "TribeSim, TribeCamp, TribeUnit", text: "Your people and the rival camps: gathering, crafting, raids, sieges and serenades. Peace or conquest, every camp's species remembers which.", drives: ["species", "chronicle", "audio"] },
+
+      camera: { name: "Camera", code: "CameraRig", text: "Follows the action, shakes on impacts, and sets the game's speed: hit-stop, slow reading, the debug speed and the pause menu all multiply into it.", drives: [] },
+      hud: { name: "HUD", code: "Hud, StandingMeter", text: "The instrument panels: vitals, the planet's mood and strain, which species remember you, and the event log.", drives: [] },
+      visuals: { name: "Climate visuals", code: "ClimateVisuals, PoolBackdrop", text: "Turns the mood and the planet's tint into water, sky, fog and light.", drives: [] },
+      audio: { name: "Sound and music", code: "Sfx, MusicBox, SoundBank", text: "Twenty synthesised effects, and generative music whose key and tempo follow the planet's mood.", drives: [] },
+      curtain: { name: "Curtain and pause", code: "Curtain, PauseMenu", text: "The fade and title card between chapters, and the pause menu that eases time to a stop.", drives: ["camera"] },
+
+      settings: { name: "Settings assets", code: "SettingsAsset, *Settings, BiomeProfile", text: "Every number, colour, sound and gene that might be tuned, in assets edited in the Inspector and read live.", drives: ["planet", "climate", "poolworld", "terrain", "growth", "lab", "landworld", "tribe", "audio", "hud", "visuals", "species"] },
+      core: { name: "Core", code: "Assets/Core", text: "The generic layer everything stands on: meshes, springs, particles, the synth, the UI toolkit and settings. It knows nothing about this game.", drives: ["settings", "hud", "audio", "curtain", "camera"] },
+    },
+  };
+
+  document.querySelectorAll("[data-sysmap]").forEach(root => {
+    const nodes = SYSTEMS.nodes;
+    const drivenBy = {};
+    Object.keys(nodes).forEach(id => { drivenBy[id] = []; });
+    Object.keys(nodes).forEach(id => nodes[id].drives.forEach(d => drivenBy[d].push(id)));
+
+    const bands = document.createElement("div");
+    bands.className = "sys-bands";
+    const buttons = {};
+    SYSTEMS.bands.forEach(band => {
+      const row = document.createElement("div");
+      row.className = "sys-band" + (band.flow ? " flow" : "");
+      row.innerHTML = `<div class="sys-label">${band.label}${band.note ? `<span>${band.note}</span>` : ""}</div>`;
+      const list = document.createElement("div");
+      list.className = "sys-nodes";
+      band.ids.forEach((id, k) => {
+        if (band.flow && k > 0) { const a = document.createElement("span"); a.className = "sys-arrow"; a.textContent = "→"; a.setAttribute("aria-hidden", "true"); list.appendChild(a); }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sys-node";
+        b.textContent = nodes[id].name;
+        b.addEventListener("click", () => select(id));
+        buttons[id] = b;
+        list.appendChild(b);
+      });
+      row.appendChild(list);
+      bands.appendChild(row);
+    });
+
+    const panel = document.createElement("div");
+    panel.className = "sys-panel";
+    panel.setAttribute("aria-live", "polite");
+    root.append(bands, panel);
+
+    const chips = (ids, cls) => ids.length
+      ? ids.map(i => `<button type="button" class="sys-chip ${cls}" data-go="${i}">${nodes[i].name}</button>`).join("")
+      : `<span class="sys-none">nothing</span>`;
+
+    function select(id) {
+      const n = nodes[id];
+      Object.keys(buttons).forEach(k => {
+        const b = buttons[k];
+        b.classList.toggle("on", k === id);
+        b.classList.toggle("out", n.drives.includes(k));
+        b.classList.toggle("in", drivenBy[id].includes(k));
+        b.classList.toggle("far", k !== id && !n.drives.includes(k) && !drivenBy[id].includes(k));
+        b.setAttribute("aria-pressed", k === id ? "true" : "false");
+      });
+      panel.innerHTML =
+        `<h3>${n.name}</h3><code>${n.code}</code><p>${n.text}</p>` +
+        `<div class="sys-links"><div><b class="in">Driven by</b>${chips(drivenBy[id], "in")}</div>` +
+        `<div><b class="out">Drives</b>${chips(n.drives, "out")}</div></div>`;
+      panel.querySelectorAll("[data-go]").forEach(c => c.addEventListener("click", () => { select(c.dataset.go); buttons[c.dataset.go].focus({ preventScroll: true }); }));
+    }
+    select(root.dataset.sysmap || "climate");
+  });
+
   // ------------------------------------------------------------------ lightbox
   const box = document.querySelector(".lightbox"), boxImg = box.querySelector("img"), boxText = box.querySelector("p");
   document.querySelectorAll(".shot, .title-card").forEach(fig => fig.addEventListener("click", () => {
