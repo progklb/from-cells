@@ -195,7 +195,7 @@ namespace LongMemory
             bool notesVisible = _scene == null && _hatch == null;
             _note.gameObject.SetActive(notesVisible);
             // Notes are paced in real time, and wait while a cutscene has the screen.
-            if (notesVisible) _guide.Tick(Time.unscaledDeltaTime, AnyInputThisFrame());
+            if (notesVisible) _guide.Tick(Time.unscaledDeltaTime, NoteInput.Read());
 
             if (_hatch != null) TickHatch(dt);
             else if (_dead) TickRespawn(dt);
@@ -240,15 +240,6 @@ namespace LongMemory
         {
             _hatch.Tick(dt);
             if (_hatch != null && AnyKeyPressed()) _hatch.Skip();
-        }
-
-        /// <summary>Any key or mouse button pressed this frame: the player is ready to play on.</summary>
-        static bool AnyInputThisFrame()
-        {
-            var kb = Keyboard.current;
-            var mouse = Mouse.current;
-            return (kb != null && kb.anyKey.wasPressedThisFrame)
-                || (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame));
         }
 
         static bool AnyKeyPressed()

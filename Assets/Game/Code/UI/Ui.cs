@@ -10,13 +10,14 @@ namespace LongMemory
     public static class Ui
     {
         static Font _sans, _mono;
-        static Sprite _rounded, _border;
+        static Sprite _rounded, _border, _ring;
 
         public static Font Sans => _sans ? _sans : _sans = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Helvetica Neue", "Arial" }, 32);
         public static Font Mono => _mono ? _mono : _mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Menlo", "Courier New" }, 32);
 
         public static Sprite Rounded => _rounded ? _rounded : _rounded = MakeRounded(32, 8, 0f);
         public static Sprite Border => _border ? _border : _border = MakeRounded(32, 8, 2f);
+        public static Sprite Ring => _ring ? _ring : _ring = MakeRing(64, 7f);
 
         public static RectTransform CreateCanvas(Transform parent)
         {
@@ -154,6 +155,22 @@ namespace LongMemory
         {
             fill.anchorMax = new Vector2(Mathf.Clamp01(value), 1f);
             fill.offsetMin = fill.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>A thin anti-aliased ring, for radial fills such as a hold-to-confirm wheel.</summary>
+        static Sprite MakeRing(int size, float thickness)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            float outer = size * 0.5f - 1f, inner = outer - thickness, c = size * 0.5f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x + 0.5f - c) * (x + 0.5f - c) + (y + 0.5f - c) * (y + 0.5f - c));
+                float a = Mathf.Clamp01(outer - d + 0.5f) * Mathf.Clamp01(d - inner + 0.5f);
+                tex.SetPixel(x, y, new Color(1, 1, 1, a));
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100f);
         }
 
         static Sprite MakeRounded(int size, int radius, float borderWidth)

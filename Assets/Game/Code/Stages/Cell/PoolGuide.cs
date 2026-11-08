@@ -36,8 +36,8 @@ namespace LongMemory
     /// they are relevant (the vent lesson waits for a vent), and the HUD fills in as each idea arrives.
     ///
     /// A new note holds the pool in slow motion (see <see cref="Reading"/>) for as long as the player
-    /// likes: the first key or click after a short lock-out means "read", and play resumes. The lock-out
-    /// stops a note that arrives mid-keypress from being dismissed unseen.
+    /// likes. After a short lock-out, holding any key or button for a second (a wheel charges) means
+    /// "read", and play resumes. The lock-out and the hold stop a stray click from dismissing a note unseen.
     /// </summary>
     public sealed class PoolGuide
     {
@@ -45,6 +45,8 @@ namespace LongMemory
         const float Gap = 4f, UrgentGap = 1.5f;
         /// <summary>Real seconds after a note appears during which input doesn't count as having read it.</summary>
         public const float LockOut = 1.5f;
+        /// <summary>Real seconds a key must be held to confirm a note has been read.</summary>
+        public const float HoldTime = 1f;
 
         readonly FieldNote _note;
         readonly Hud _hud;
@@ -53,7 +55,8 @@ namespace LongMemory
         Lesson _current;
         float _time, _sinceRead, _quiet = 1f;
         int _number;
-        bool _read, _completed;
+        float _hold;
+        bool _read, _completed, _armed;
 
         public PoolGuide(FieldNote note, Hud hud)
         {
@@ -83,10 +86,10 @@ namespace LongMemory
         }
 
         /// <summary>
-        /// Advances the guide. Pass real (unscaled) time, and whether the player pressed a key or button
-        /// this frame (which, after the lock-out, means they've read the note).
+        /// Advances the guide. Pass real (unscaled) time and the player's keys and buttons: after the
+        /// lock-out, holding one for <see cref="HoldTime"/> means they've read the note.
         /// </summary>
-        public void Tick(float dt, bool input)
+        public void Tick(float dt, NoteInput input)
         {
             if (_current != null)
             {
@@ -100,14 +103,15 @@ namespace LongMemory
             if (next != null) Begin(next);
         }
 
-        void TickCurrent(float dt, bool input)
+        void TickCurrent(float dt, NoteInput input)
         {
             _time += dt;
             if (_current.LiveBody != null) _note.SetBody(_current.LiveBody());
             if (!_read)
             {
-                if (_time >= LockOut) _note.Prompt(true);
-                if (!(input && _time >= LockOut)) return;
+                if (_time < LockOut) return;
+                _note.Prompt(true);
+                if (!TickHold(dt, input)) return;
                 _read = true;
                 _note.Prompt(false);
             }
@@ -133,9 +137,25 @@ namespace LongMemory
             }
         }
 
+        /// <summary>
+        /// Charges the wheel while a key or button is held, and drains it when let go. Only a press made
+        /// after the lock-out starts a hold, so a key already down when the note arrived (steering, say)
+        /// doesn't dismiss it. Returns true once the hold has lasted <see cref="HoldTime"/>.
+        /// </summary>
+        bool TickHold(float dt, NoteInput input)
+        {
+            if (input.Pressed) _armed = true;
+            if (!input.Held) _armed = false;
+            _hold = _armed ? _hold + dt : Mathf.Max(0f, _hold - dt * 3f);
+            _note.SetHold(_hold / HoldTime);
+            return _hold >= HoldTime;
+        }
+
         void Begin(Lesson next)
         {
             _current = next;
+            _hold = 0f;
+            _armed = false;
             _time = _sinceRead = 0f;
             _read = _completed = false;
             if (next.Reveal != HudPart.None) _hud.Reveal(next.Reveal);
@@ -154,6 +174,45 @@ namespace LongMemory
                 return l;
             }
             return null;
+        }
+    }
+}
+
+namespace LongMemory
+{
+    /// <summary>The player's keys and mouse buttons this frame, as the field notes need them.</summary>
+    public readonly struct NoteInput
+    {
+        /// <summary>A key or button went down this frame (even while another was already held).</summary>
+        public readonly bool Pressed;
+        /// <summary>Any key or button is down.</summary>
+        public readonly bool Held;
+
+        public NoteInput(bool pressed, bool held)
+        {
+            Pressed = pressed;
+            Held = held;
+        }
+
+        public static NoteInput None => new NoteInput(false, false);
+
+        public static NoteInput Read()
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            bool pressed = false, held = false;
+            if (kb != null)
+            {
+                held = kb.anyKey.isPressed;
+                // anyKey only reports the first key down; a new key while steering counts as a press too.
+                if (held) foreach (var k in kb.allKeys) if (k != null && k.wasPressedThisFrame) { pressed = true; break; }
+            }
+            if (mouse != null)
+            {
+                held |= mouse.leftButton.isPressed || mouse.rightButton.isPressed;
+                pressed |= mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            return new NoteInput(pressed, held);
         }
     }
 }
