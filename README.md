@@ -25,7 +25,7 @@ bar takes you up a size tier: the world scales, the water deepens, the body gain
 new formations and life appear. Fill the fourth tier and the shore appears. Each world has one of thirteen
 pool biomes (basalt, glacial, kelp, vent, brine, bloom, trench, tidal, acid, silt, ice-locked, dead,
 crater), each with its own layout, food, crowding, danger and climate, and some with a rule of their own
-(corrosion, murk, frozen food, long memories); they are defined in `Planet/BiomeProfile.cs`. On land, genes the line never
+(corrosion, murk, frozen food, long memories); each is an asset in `Assets/Game/Data/Biomes`. On land, genes the line never
 found in the water lie in ancient fossils under amber beacons.
 
 ## Controls
@@ -42,22 +42,65 @@ found in the water lie in ancient fossils under amber beacons.
 
 ## How the code is organised
 
-Everything lives under `Assets/Game`. The scene holds one GameObject (`GameRoot`); the rest is assembled
-in code.
+The code is in two layers, each in its own assembly. The scene holds one GameObject (`GameRoot`); the
+rest is assembled in code.
+
+**The rule:** generic, reusable code goes in **Core**; anything that knows about this game goes in
+**Game**. Core never references Game, and the assembly definitions enforce it: Core cannot compile
+against game types. When game code needs something Core can't know, such as a sound to play on click or
+a material to draw with, Core takes it as a parameter or a hook.
+
+### `Assets/Core`: generic, no knowledge of this game
+
+| Folder | Assembly | Contents |
+| --- | --- | --- |
+| `Runtime` | `Core` | Mesh builders, springs and easing, particle bursts, the synth and volume settings, debug helpers (skeleton overlay, infinite stash), the code-built uGUI toolkit (`Ui`, `Column`, hold to continue, letterbox, edge tint) and its `UiTheme`, and `SettingsAsset<T>`. |
+| `Editor` | `Core.Editor` | **Core > Create Missing Settings Assets**. |
+| `Tests` | `Core.Tests` | EditMode tests for Core. |
+
+### `Assets/Game`: From Cells (assembly `LongMemory`, references Core)
 
 | Folder | Purpose |
 | --- | --- |
+| `Code/Flow` | `GameRoot`, `Stage`, the session and debug switches. |
 | `Code/Genetics` | `Genome`, gene catalogue, lineage instinct, metamorphosis, editor rules. Plain C#. |
 | `Code/Memory` | `SpeciesRegistry`: kinship, grudges, extinction, co-evolution, and the chronicle. Plain C#. |
-| `Code/Planet` | Climate state machine and the planet's log lines. Plain C#. |
-| `Code/Art`, `Code/Audio` | Procedural toolkit: mesh builders, materials, springs, particles, camera, synth. |
-| `Code/UI` | Instrument-panel UI kit, HUD, genome editor panels, overview map, transitions. |
+| `Code/Planet` | Planet identity, the climate state machine, pool biomes, the planet's log lines. |
+| `Code/Settings` | The game's settings asset types (see below). |
+| `Code/Art`, `Code/Audio` | Materials for the game's shaders, the palette, camera rig, climate visuals, sounds and music. |
+| `Code/UI` | HUD, field notes, genome editor panels, pause menu, overview map, debug panel. |
 | `Code/Stages` | One `Stage` subclass per chapter, each owning everything beneath its transform. |
+| `Data/Biomes` | One `BiomeProfile` asset per kind of pool. |
+| `Resources/Settings` | The settings assets. |
 | `Resources/Shaders` | Flat, Cell, Dish, VoidGrid, Water and Shard shaders. |
-| `Tests` | EditMode tests for the domain layer. |
+| `Editor`, `Tests` | Scene builder; EditMode tests for the game. |
 
-The central idea is that a gene is only a kind and a body coordinate. Each stage expresses those
-coordinates in its own way, so there is no conversion step between a cell and a creature: cilia *are*
-legs, read differently.
+### Tuning with settings assets
+
+Balance, colours and timings live in ScriptableObjects, not in code. Each settings type derives from
+Core's `SettingsAsset<T>` and has one asset at `Resources/Settings/<TypeName>.asset`. Code reads values
+through `Instance` every time it needs them, so **Inspector edits take effect immediately, even in
+play mode**. Play-mode edits to an asset are not undone when play stops; that is how tuning sticks.
+
+| Asset | Holds |
+| --- | --- |
+| `UiTheme` (Core) | Fonts, interface colours, type sizes (with a global font scale), hold-to-continue timings, hover and letterbox. |
+| `GamePalette` | Every game colour: light, matter, food, lineage pigments, pool water and land by mood. |
+| `PlanetSettings` | Planet name parts, the list of pool biomes, hue jitter, climate timings and lean chance. |
+| `PoolSettings` | The size tiers (scale, growth needed, gene room, formation odds), vitals, wild life, peace signal, camera. |
+| `InterfaceSettings` | Event log length, banner time, pause easing. |
+
+**To add a world:** *Create > From Cells > Pool Biome*, fill it in (blurb, colours, feeding, life,
+hazards, climate lean, terrain rules), and add it to `PlanetSettings.Biomes`. No code is needed. Terrain
+rules change a size tier's formation odds: `clamp(odds × Scale + Add + PerTier × tier, Floor, Cap)` from
+`FromTier` on.
+
+**To add a settings type:** derive from `SettingsAsset<T>`, give its fields defaults, and run *Core >
+Create Missing Settings Assets*. Read values through `Instance` in code, never in a field initialiser of
+a MonoBehaviour (Unity can't load assets while one is being constructed).
+
+The central idea of the game is that a gene is only a kind and a body coordinate. Each stage expresses
+those coordinates in its own way, so there is no conversion step between a cell and a creature: cilia
+*are* legs, read differently.
 
 See [PROGRESS.md](PROGRESS.md) for design notes and known gaps.

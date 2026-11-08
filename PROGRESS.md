@@ -323,3 +323,25 @@ Each of these adds one rule of its own, set on its `BiomeProfile` (thirteen worl
 Checked in play: the Silt murk, 160 frozen foods all thawing within four seconds of a scorch, Acid
 draining about double and raising strain, the Dead pool's three species carried through the shore,
 the fire and the record without errors, and Crater's extra husks.
+
+### Two layers, and tuning in assets
+
+The code now has a strict generic layer. `Assets/Core` (assembly `Core`, with `Core.Editor` and
+`Core.Tests`) holds code that knows nothing about this game: mesh builders, springs and easing,
+particle bursts, the synth and volume settings, debug helpers, the code-built uGUI toolkit and its theme,
+and `SettingsAsset<T>`. The game (`Assets/Game`, assembly `LongMemory`) references Core, and Core cannot
+reference the game. Where Core needs something game-specific (the click sound, the material bursts draw
+with, whether the skeleton overlay is on), the game passes it in. The README's *How the code is
+organised* has the rule and the layout. The game's own `Code/Core` folder became `Code/Flow`.
+
+Balance, colours and timings moved out of code into settings assets (ScriptableObjects at
+`Resources/Settings`, read live so Inspector edits apply even in play mode): `UiTheme` (Core),
+`GamePalette`, `PlanetSettings`, `PoolSettings` and `InterfaceSettings`. Each pool biome is now its own
+asset in `Data/Biomes`, so a new world needs no code; the `PoolBiome` enum is gone. Terrain went from
+code to data: each size tier carries its own formation odds, and each biome a list of rules that reshape
+them. A one-off migration wrote the thirteen biome assets; all 572 terrain odds (13 biomes × 4 tiers × 11
+formations) were checked against the old formulas and match exactly, and a full run from title to
+record plays without errors.
+
+Still in code, and next in line for assets: the gene catalogue (costs and trait modifiers), the shore's
+and the fire's balance numbers, nutrient growth worths, and the synth's sound recipes.
