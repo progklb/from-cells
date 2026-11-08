@@ -1,4 +1,4 @@
-# Long Memory
+# From Cells
 
 An evolution game about a planet where every species remembers what you did to it. Built in Unity 6.3
 (URP) with entirely procedural art and sound: no imported assets.
@@ -9,7 +9,7 @@ species you meet at the start are the same ones you face at the end, shaped by h
 ## Running it
 
 1. Open the project in Unity 6000.3.17f1.
-2. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **Long Memory >
+2. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **From Cells >
    Rebuild Main Scene**.
 
 Press **`** (backquote) in the Editor or a development build to open the debug panel: god mode, infinite resources, game speed (¼× to 4×), next stage, and controls for each stage (nutrients, growth, discovery, skipping the tutorial and spawning in the pool; biomass and awakening on the shore; food, kin and settling rivals at the fire). **F9** still skips the current stage. Tools and tests can press any control by its label: `DevPanel.Instance.Run("Grow a size")`; `DevPanel.Instance.Controls()` lists them.

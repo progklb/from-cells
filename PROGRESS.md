@@ -1,4 +1,4 @@
-# Long Memory: progress notes
+# From Cells: progress notes
 
 Running notes from the build: decisions, side thoughts, and what I'd flag if we were pairing.
 
@@ -251,3 +251,9 @@ rushed rather than read.
   and part tips follow the bend, so spines and jaws hit where they appear to be. Long bodies are supple
   and turn a little more slowly; round cells barely bend. The editor preview stays rigid so parts land
   where you click. This is pool-only; the shore's creatures use their own rig.
+
+### Working title: From Cells
+
+The game is now called *From Cells* (title screen, product name, editor menu, docs). The code
+namespace and shader names stay `LongMemory`: they are internal, and renaming them would touch every
+file for no player-visible gain. The species-remember-you premise lives on in the tagline.

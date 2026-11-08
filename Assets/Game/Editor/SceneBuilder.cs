@@ -10,7 +10,7 @@ namespace LongMemory.EditorTools
     {
         const string ScenePath = "Assets/Game/Scenes/Main.unity";
 
-        [MenuItem("Long Memory/Rebuild Main Scene")]
+        [MenuItem("From Cells/Rebuild Main Scene")]
         public static void Build()
         {
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ScenePath));
@@ -19,10 +19,10 @@ namespace LongMemory.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.Refresh();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(new GUID(AssetDatabase.AssetPathToGUID(ScenePath)), true) };
-            PlayerSettings.productName = "Long Memory";
+            PlayerSettings.productName = "From Cells";
             PlayerSettings.runInBackground = true;
             AssetDatabase.SaveAssets();
-            Debug.Log("Long Memory: main scene rebuilt.");
+            Debug.Log("From Cells: main scene rebuilt.");
         }
     }
 }

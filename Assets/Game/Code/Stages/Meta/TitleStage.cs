@@ -27,7 +27,7 @@ namespace LongMemory
             _ui = Ui.Rect("TitleUi", Ctx.UiRoot).Stretch();
             _ui.SetAsFirstSibling();
 
-            var title = Ui.Label(_ui, "LONG  MEMORY", 112, Palette.Text, TextAnchor.MiddleCenter);
+            var title = Ui.Label(_ui, "FROM  CELLS", 112, Palette.Text, TextAnchor.MiddleCenter);
             title.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, 330f), new Vector2(1500f, 150f));
             var rule = Ui.Image(_ui, Palette.Accent, null, "Rule");
             rule.rectTransform.Place(Vector2.one * 0.5f, new Vector2(0f, 252f), new Vector2(720f, 2f));
