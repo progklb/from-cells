@@ -11,7 +11,7 @@ namespace LongMemory
     /// <summary>One member of a tribe: a walking genome with a job and perhaps something in hand.</summary>
     public sealed class TribeUnit : MonoBehaviour
     {
-        const float BaseSpeed = 3.6f;
+        static float BaseSpeed => FireSettings.Instance.WalkSpeed;
         const float TurnRate = 7f;
         const float Scale = 0.85f;
         const float BadgeHeight = 2.4f;

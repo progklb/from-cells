@@ -12,8 +12,8 @@ namespace LongMemory
     public sealed class StingerJelly : MonoBehaviour
     {
         const int Threads = 7;
-        const float StingCooldown = 0.9f;
-        const float BaseSting = 7f;
+        static float StingCooldown => PoolSettings.Instance.StingCooldown;
+        static float BaseSting => PoolSettings.Instance.BaseSting;
 
         readonly Dictionary<Organism, float> _stung = new Dictionary<Organism, float>();
         readonly List<Paint> _threads = new List<Paint>();

@@ -41,15 +41,7 @@ namespace LongMemory
         public float Fill => Math.Min(1f, Progress / Current.Need);
 
         /// <summary>Growth points a nutrient is worth. Meat is dense; grit is mostly filler.</summary>
-        public static int Worth(Nutrient n)
-        {
-            switch (n)
-            {
-                case Nutrient.Protein: return 3;
-                case Nutrient.Lumen: return 2;
-                default: return 1;
-            }
-        }
+        public static int Worth(Nutrient n) => PoolSettings.Instance.GrowthOf(n);
 
         public void Add(float points)
         {

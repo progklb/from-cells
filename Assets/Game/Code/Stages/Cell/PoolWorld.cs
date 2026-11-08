@@ -14,9 +14,12 @@ namespace LongMemory
     /// </summary>
     public sealed class PoolWorld
     {
-        const float PlantHeal = 3f, MeatHeal = 7f, GritHeal = 1.5f, LumenHeal = 4f;
+        static float PlantHeal => PoolSettings.Instance.PlantHeal;
+        static float MeatHeal => PoolSettings.Instance.MeatHeal;
+        static float GritHeal => PoolSettings.Instance.GritHeal;
+        static float LumenHeal => PoolSettings.Instance.LumenHeal;
         const float SeparationPush = 8f;
-        const float RamBonus = 1.6f;
+        static float RamBonus => PoolSettings.Instance.RamBonus;
 
         readonly List<Organism> _organisms = new List<Organism>();
         readonly List<Food> _foods = new List<Food>();

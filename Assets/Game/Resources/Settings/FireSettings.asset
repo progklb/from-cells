@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3bc67e7a32d34f42a0e6e5b582d89da, type: 3}
+  m_Name: FireSettings
+  m_EditorClassIdentifier: LongMemory::LongMemory.FireSettings
+  StartMembers: 4
+  StartFood: 30
+  MemberCost: 15
+  SpearCost: 8
+  FluteCost: 8
+  BasketCost: 6
+  FoodPerBasket: 6
+  FoodPerHands: 3
+  GiftFood: 8
+  RivalCamps: 3
+  RivalUnits: 5
+  RivalRing: 78
+  FirstRaid: 75
+  DefendRange: 22
+  AttackRange: 2.8
+  AttackCooldown: 0.9
+  AggroRange: 11
+  SiegeDamage: 7
+  SerenadeRange: 16
+  SerenadeRate: 0.011
+  WarmRadius: 15
+  FireHeal: 2.5
+  ClimateDrain: 0.4
+  MaxIntegrity: 300
+  CampOrderRadius: 11
+  HomeArrival: 7
+  WalkSpeed: 3.6
+  SurvivorDelay: 8
+  NoticeTime: 6

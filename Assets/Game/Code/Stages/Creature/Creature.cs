@@ -18,15 +18,15 @@ namespace LongMemory
     /// <summary>A living animal on the surface. The player is the same class with a different brain.</summary>
     public sealed class Creature : MonoBehaviour
     {
-        const float BaseSpeed = 5f;
-        const float LeglessPenalty = 0.6f;
-        const float WaterPenalty = 0.55f;
-        const float Acceleration = 26f;
-        const float TurnRate = 7f;
-        const float AttackCooldown = 0.7f;
-        const float LungeSpeed = 9f;
-        const float JumpSpeed = 7.5f;
-        const float Gravity = 20f;
+        static float BaseSpeed => ShoreSettings.Instance.BaseSpeed;
+        static float LeglessPenalty => ShoreSettings.Instance.LeglessPenalty;
+        static float WaterPenalty => ShoreSettings.Instance.WaterPenalty;
+        static float Acceleration => ShoreSettings.Instance.Acceleration;
+        static float TurnRate => ShoreSettings.Instance.TurnRate;
+        static float AttackCooldown => ShoreSettings.Instance.AttackCooldown;
+        static float LungeSpeed => ShoreSettings.Instance.LungeSpeed;
+        static float JumpSpeed => ShoreSettings.Instance.JumpSpeed;
+        static float Gravity => ShoreSettings.Instance.Gravity;
 
         public Genome Genome { get; private set; }
         public Species Species { get; private set; }

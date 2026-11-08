@@ -9,13 +9,13 @@ namespace LongMemory
     /// <summary>A settlement: huts, a fire, and a mast showing how it feels about you.</summary>
     public sealed class TribeCamp : MonoBehaviour
     {
-        public const float WarmRadius = 15f;
-        public const float MaxIntegrity = 300f;
+        public static float WarmRadius => FireSettings.Instance.WarmRadius;
+        public static float MaxIntegrity => FireSettings.Instance.MaxIntegrity;
 
         public readonly List<TribeUnit> Units = new List<TribeUnit>();
         public Species Species { get; private set; }
         public Vector3 Position => transform.position;
-        public float Integrity = MaxIntegrity;
+        public float Integrity;
         public CampState State = CampState.Active;
         public float RaidTimer;
         public float GiftTimer;
@@ -31,6 +31,7 @@ namespace LongMemory
             go.transform.SetParent(parent, false);
             go.transform.position = at;
             var c = go.AddComponent<TribeCamp>();
+            c.Integrity = MaxIntegrity;
             c.Species = species;
             c.Build(hutColor);
             return c;

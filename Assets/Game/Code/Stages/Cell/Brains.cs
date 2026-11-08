@@ -46,9 +46,9 @@ namespace LongMemory
     public sealed class WildCellBrain : ICellBrain
     {
         const float ScanInterval = 0.35f;
-        const float BaseSight = 11f;
+        static float BaseSight => PoolSettings.Instance.WildSight;
         /// <summary>Hunters with no quarrel with you only notice easy prey that gets close.</summary>
-        const float UnprovokedSight = 0.55f;
+        static float UnprovokedSight => PoolSettings.Instance.UnprovokedSight;
 
         Organism _target;
         Food _forage;

@@ -13,10 +13,10 @@ namespace LongMemory
     /// <summary>A living cell. Player and wild cells are identical apart from their brain.</summary>
     public sealed class Organism : MonoBehaviour
     {
-        const float BaseSpeed = 5.2f;
-        const float Acceleration = 7f;
-        const float DashImpulse = 15f;
-        const float DashCooldown = 1.1f;
+        static float BaseSpeed => PoolSettings.Instance.BaseSpeed;
+        static float Acceleration => PoolSettings.Instance.Acceleration;
+        static float DashImpulse => PoolSettings.Instance.DashImpulse;
+        static float DashCooldown => PoolSettings.Instance.DashCooldown;
 
         public Genome Genome { get; private set; }
         public Species Species { get; private set; }
@@ -39,9 +39,9 @@ namespace LongMemory
         /// <summary>A cutscene actor: never culled while the scene needs it.</summary>
         public bool Scripted;
 
-        const float RamWindow = 0.4f;
+        static float RamWindow => PoolSettings.Instance.RamWindow;
 
-        float _dashTimer, _lastCooldown = DashCooldown, _ramTimer;
+        float _dashTimer, _lastCooldown = 1f, _ramTimer;
         /// <summary>Degrees per second of turn from being knocked, fading quickly.</summary>
         float _spin;
 

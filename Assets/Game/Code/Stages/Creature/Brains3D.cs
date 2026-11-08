@@ -38,8 +38,8 @@ namespace LongMemory
     public sealed class WildCreatureBrain : ICreatureBrain
     {
         const float ScanInterval = 0.4f;
-        const float BaseSight = 22f;
-        const float FollowDistance = 7f;
+        static float BaseSight => ShoreSettings.Instance.WildSight;
+        static float FollowDistance => ShoreSettings.Instance.FollowDistance;
 
         Creature _target;
         Vector3 _flee, _wander;

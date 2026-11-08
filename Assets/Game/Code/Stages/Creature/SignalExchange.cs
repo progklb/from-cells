@@ -12,8 +12,8 @@ namespace LongMemory
     /// </summary>
     public sealed class SignalExchange : MonoBehaviour
     {
-        const float NoteGap = 0.5f;
-        const float AnswerTime = 7f;
+        static float NoteGap => ShoreSettings.Instance.NoteGap;
+        static float AnswerTime => ShoreSettings.Instance.AnswerTime;
         static readonly float[] Pitches = { 0.75f, 1f, 1.335f };
         static readonly string[] Keys = { "1", "2", "3" };
 

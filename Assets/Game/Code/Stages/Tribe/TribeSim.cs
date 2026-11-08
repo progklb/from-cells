@@ -8,21 +8,21 @@ namespace LongMemory
     /// <summary>The tribal age's rules: gathering, raids, serenades, and how a rivalry finally ends.</summary>
     public sealed class TribeSim
     {
-        public const int FoodPerBasket = 6;
-        public const int FoodPerHands = 3;
-        const float AttackRange = 2.8f;
-        const float AttackCooldown = 0.9f;
-        const float AggroRange = 11f;
-        const float DefendRange = 22f;
-        const float SerenadeRange = 16f;
-        const float SerenadeRate = 0.011f;
-        const float SiegeDamage = 7f;
-        const float FireHeal = 2.5f;
-        const float ClimateDrain = 0.4f;
+        public static int FoodPerBasket => FireSettings.Instance.FoodPerBasket;
+        public static int FoodPerHands => FireSettings.Instance.FoodPerHands;
+        static float AttackRange => FireSettings.Instance.AttackRange;
+        static float AttackCooldown => FireSettings.Instance.AttackCooldown;
+        static float AggroRange => FireSettings.Instance.AggroRange;
+        static float DefendRange => FireSettings.Instance.DefendRange;
+        static float SerenadeRange => FireSettings.Instance.SerenadeRange;
+        static float SerenadeRate => FireSettings.Instance.SerenadeRate;
+        static float SiegeDamage => FireSettings.Instance.SiegeDamage;
+        static float FireHeal => FireSettings.Instance.FireHeal;
+        static float ClimateDrain => FireSettings.Instance.ClimateDrain;
         const float SeparationPush = 5f;
-        const float CampOrderRadius = 11f;
-        const float HomeArrival = 7f;
-        const int GiftFood = 8;
+        static float CampOrderRadius => FireSettings.Instance.CampOrderRadius;
+        static float HomeArrival => FireSettings.Instance.HomeArrival;
+        static int GiftFood => FireSettings.Instance.GiftFood;
 
         readonly List<TribeUnit> _all = new List<TribeUnit>();
         readonly List<TribeCamp> _rivals = new List<TribeCamp>();

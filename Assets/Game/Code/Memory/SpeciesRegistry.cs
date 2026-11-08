@@ -11,9 +11,9 @@ namespace LongMemory
     /// </summary>
     public sealed class SpeciesRegistry
     {
-        const float KillKinship = -0.12f;
-        const float KillPopulation = 0.035f;
-        const float KinshipSpreadToOthers = -0.01f;
+        static float KillKinship => SpeciesSettings.Instance.KillKinship;
+        static float KillPopulation => SpeciesSettings.Instance.KillPopulation;
+        static float KinshipSpreadToOthers => SpeciesSettings.Instance.KinshipSpreadToOthers;
 
         readonly List<Species> _all = new List<Species>();
         readonly Chronicle _chronicle;

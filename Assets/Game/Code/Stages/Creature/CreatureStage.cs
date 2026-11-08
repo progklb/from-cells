@@ -8,18 +8,20 @@ namespace LongMemory
     /// <summary>The second chapter: walk out of the sea, and meet everything you've done so far.</summary>
     public sealed partial class CreatureStage : Stage, IDevControls
     {
-        const int AwakeningGoal = 110;
-        const int BiomassGift = 25;
-        const int WildTarget = 18;
-        const int MaxCompanions = 3;
-        const int MaxFossils = 14;
-        const float SpawnNear = 45f, SpawnFar = 70f, CullRange = 110f;
-        const float NestRange = 9f;
-        const float CallRange = 11f;
-        const float ClimateDrain = 1.2f;
-        const float HungerDrain = 0.35f;
-        const float RespawnDelay = 2f;
-        const float WildSpeed = 0.62f;
+        static int AwakeningGoal => ShoreSettings.Instance.AwakeningGoal;
+        static int BiomassGift => ShoreSettings.Instance.BiomassGift;
+        static int WildTarget => ShoreSettings.Instance.WildTarget;
+        static int MaxCompanions => ShoreSettings.Instance.MaxCompanions;
+        static int MaxFossils => ShoreSettings.Instance.MaxFossils;
+        static float SpawnNear => ShoreSettings.Instance.SpawnNear;
+        static float SpawnFar => ShoreSettings.Instance.SpawnFar;
+        static float CullRange => ShoreSettings.Instance.CullRange;
+        static float NestRange => ShoreSettings.Instance.NestRange;
+        static float CallRange => ShoreSettings.Instance.CallRange;
+        static float ClimateDrain => ShoreSettings.Instance.ClimateDrain;
+        static float HungerDrain => ShoreSettings.Instance.HungerDrain;
+        static float RespawnDelay => ShoreSettings.Instance.RespawnDelay;
+        static float WildSpeed => ShoreSettings.Instance.WildSpeed;
 
         readonly HashSet<Species> _recognised = new HashSet<Species>();
         LandWorld _world;

@@ -10,17 +10,19 @@ namespace LongMemory
     /// <summary>The third chapter: a small tribe, a fire, and the descendants of everyone you ever met.</summary>
     public sealed partial class TribeStage : Stage, IDevControls
     {
-        const int MemberCost = 15;
-        const int SpearCost = 8, FluteCost = 8, BasketCost = 6;
-        const int StartMembers = 4;
-        const int RivalCamps = 3;
-        const int RivalUnits = 5;
-        const float RivalRing = 78f;
-        const int StartFood = 30;
-        const float FirstRaid = 75f;
+        static int MemberCost => FireSettings.Instance.MemberCost;
+        static int SpearCost => FireSettings.Instance.SpearCost;
+        static int FluteCost => FireSettings.Instance.FluteCost;
+        static int BasketCost => FireSettings.Instance.BasketCost;
+        static int StartMembers => FireSettings.Instance.StartMembers;
+        static int RivalCamps => FireSettings.Instance.RivalCamps;
+        static int RivalUnits => FireSettings.Instance.RivalUnits;
+        static float RivalRing => FireSettings.Instance.RivalRing;
+        static int StartFood => FireSettings.Instance.StartFood;
+        static float FirstRaid => FireSettings.Instance.FirstRaid;
         const float PanSpeed = 34f;
-        const float SurvivorDelay = 8f;
-        const float NoticeTime = 6f;
+        static float SurvivorDelay => FireSettings.Instance.SurvivorDelay;
+        static float NoticeTime => FireSettings.Instance.NoticeTime;
         const float ViewMarkerPerDistance = 1.1f;
 
         readonly List<Transform> _rings = new List<Transform>();
@@ -40,13 +42,14 @@ namespace LongMemory
         bool _dragging, _finished;
         float _yaw, _pitch = 52f, _distance = 44f, _hintTimer, _noticeTimer;
         int _hintStep, _resolved;
-        float _survivorTimer = SurvivorDelay;
+        float _survivorTimer;
 
         public TribeSim Sim => _sim;
         public IReadOnlyList<TribeUnit> Selection => _selection;
 
         protected override void OnBegin()
         {
+            _survivorTimer = SurvivorDelay;
             Ctx.Rig.Perspective(42f);
             Ctx.Visuals.SetFogRange(110f, 260f);
             Ctx.Hud.ShowVitals(true);

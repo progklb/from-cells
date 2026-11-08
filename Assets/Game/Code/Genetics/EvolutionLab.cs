@@ -12,9 +12,12 @@ namespace LongMemory
     /// </summary>
     public sealed class EvolutionLab
     {
-        public const float MinLength = 0.9f, MaxLength = 2.2f;
-        public const float MinGirth = 0.35f, MaxGirth = 1.6f;
-        public const float LengthStep = 0.15f, GirthStep = 0.1f;
+        public static float MinLength => GeneCatalog.Instance.MinLength;
+        public static float MaxLength => GeneCatalog.Instance.MaxLength;
+        public static float MinGirth => GeneCatalog.Instance.MinGirth;
+        public static float MaxGirth => GeneCatalog.Instance.MaxGirth;
+        public static float LengthStep => GeneCatalog.Instance.LengthStep;
+        public static float GirthStep => GeneCatalog.Instance.GirthStep;
 
         readonly GameSession _session;
         readonly Func<PartKind, bool> _knows;

@@ -70,7 +70,7 @@ namespace LongMemory
     /// <summary>Land pricing: one pool of biomass pays for everything.</summary>
     public sealed class BiomassPricing : IGenePricing
     {
-        public const int ReshapeCost = 2;
+        public static int ReshapeCost => GeneCatalog.Instance.ReshapeCost;
         readonly GameSession _session;
 
         public BiomassPricing(GameSession session) => _session = session;

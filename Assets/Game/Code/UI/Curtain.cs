@@ -8,8 +8,8 @@ namespace LongMemory
     /// <summary>The stage transition: the screen goes to void, a title card reads, and the world returns.</summary>
     public sealed class Curtain : MonoBehaviour
     {
-        const float FadeTime = 0.5f;
-        const float CardTime = 3.6f;
+        static float FadeTime => InterfaceSettings.Instance.FadeTime;
+        static float CardTime => InterfaceSettings.Instance.CardTime;
 
         Image _veil, _line;
         Text _title, _sub;

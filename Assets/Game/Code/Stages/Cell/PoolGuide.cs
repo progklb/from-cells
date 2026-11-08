@@ -43,7 +43,8 @@ namespace LongMemory
     public sealed class PoolGuide
     {
         /// <summary>Real seconds of quiet between one note leaving and the next arriving.</summary>
-        const float Gap = 4f, UrgentGap = 1.5f;
+        static float Gap => InterfaceSettings.Instance.NoteGap;
+        static float UrgentGap => InterfaceSettings.Instance.UrgentGap;
         readonly FieldNote _note;
         readonly Hud _hud;
         readonly List<Lesson> _pending = new List<Lesson>();

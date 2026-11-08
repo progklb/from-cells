@@ -14,5 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: LongMemory::LongMemory.InterfaceSettings
   LogLines: 6
   BannerTime: 3.2
+  MeterLinger: 4
+  NoteGap: 4
+  UrgentGap: 1.5
+  FadeTime: 0.5
+  CardTime: 3.6
   PauseEaseOut: 0.35
   PauseEaseIn: 0.25

@@ -9,7 +9,7 @@ namespace LongMemory
     /// <summary>A drifting morsel. Gets pulled towards hungry mouths at close range; lumen motes dart away.</summary>
     public sealed class Food : MonoBehaviour
     {
-        const float LumenShyness = 3.2f;
+        static float LumenShyness => PoolSettings.Instance.LumenShyness;
 
         public FoodKind Kind { get; private set; }
         /// <summary>For meat: whose body this was. Eating it can teach your line their parts.</summary>
@@ -170,7 +170,7 @@ namespace LongMemory
     /// <summary>The puff left behind by a venomous dash. Hurts everyone but its owner.</summary>
     public sealed class ToxinCloud : MonoBehaviour
     {
-        const float Life = 3.5f;
+        static float Life => PoolSettings.Instance.ToxinLife;
         public Organism Owner { get; private set; }
         public float Dps { get; private set; }
         public float CloudRadius { get; private set; }

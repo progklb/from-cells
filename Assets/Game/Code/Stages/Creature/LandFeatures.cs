@@ -6,7 +6,7 @@ namespace LongMemory
     /// <summary>A browse bush. Stripped by feeding; regrows, slower when the planet's in a bad mood.</summary>
     public sealed class Browse : MonoBehaviour
     {
-        const float Regrow = 20f;
+        static float Regrow => ShoreSettings.Instance.Regrow;
         Transform _fruit;
         float _timer;
 
@@ -55,7 +55,7 @@ namespace LongMemory
     /// <summary>What's left after a kill.</summary>
     public sealed class Carrion : MonoBehaviour
     {
-        const float Life = 26f;
+        static float Life => ShoreSettings.Instance.CarrionLife;
         float _age;
         public bool Spent => _age >= Life;
         public Vector3 Position => transform.position;

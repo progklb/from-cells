@@ -11,13 +11,15 @@ namespace LongMemory
     /// </summary>
     public sealed class StandingMeter : MonoBehaviour
     {
-        const float Width = 420f, Linger = 4f;
+        const float Width = 420f;
+        /// <summary>Seconds the meter stays up after the last change.</summary>
+        static float Linger => InterfaceSettings.Instance.MeterLinger;
 
         RectTransform _rt;
         CanvasGroup _group;
         Image _panel, _track, _fill, _swatch;
         Text _name, _change, _caption;
-        float _shown, _since = Linger, _pop, _gauge, _gaugeTarget;
+        float _shown, _since = 1e6f, _pop, _gauge, _gaugeTarget;
         Color _changeColor;
 
         public static StandingMeter Create(RectTransform root)

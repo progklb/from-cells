@@ -344,7 +344,7 @@ namespace LongMemory
     /// <summary>A hot spring in the dark. Scalds anything without heat tolerance; rich in minerals.</summary>
     public sealed class ThermalVent : PoolFeature
     {
-        const float Heat = 4.5f;
+        static float Heat => PoolSettings.Instance.VentHeat;
         float _radius, _bubble;
         Paint _core, _haze;
 

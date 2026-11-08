@@ -102,3 +102,37 @@ MonoBehaviour:
   MaxViewZoom: 2.4
   ZoomStep: 1.12
   ReadingTimeScale: 0.1
+  SugarGrowth: 1
+  ProteinGrowth: 3
+  MineralGrowth: 1
+  LumenGrowth: 2
+  PlantHeal: 3
+  MeatHeal: 7
+  GritHeal: 1.5
+  LumenHeal: 4
+  BaseSpeed: 5.2
+  Acceleration: 7
+  DashImpulse: 15
+  DashCooldown: 1.1
+  RamWindow: 0.4
+  RamBonus: 1.6
+  Stiffness: 38
+  Damping: 5
+  MaxCurl: 0.5
+  MaxKink: 0.35
+  TurnCurl: 0.18
+  KnockGain: 4
+  WildSight: 11
+  UnprovokedSight: 0.55
+  BaseSting: 7
+  StingCooldown: 0.9
+  VentHeat: 4.5
+  ToxinLife: 3.5
+  LumenShyness: 3.2
+  RemainsInsight: 0.3
+  FrostToLearn: 10
+  GritToLearn: 2
+  ApproachTime: 1.8
+  HuntLimit: 9
+  FeedTime: 3.2
+  ReturnTime: 1.6

@@ -1,6 +1,7 @@
 namespace LongMemory
 {
     /// <summary>What a genome can actually do. Summed from parts, then nudged by instinct.</summary>
+    [System.Serializable]
     public struct Traits
     {
         public float Speed, Bite, Thorns, Armor, Sight, Charm, Venom, FrostGuard, HeatGuard;

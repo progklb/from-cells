@@ -7,7 +7,8 @@ namespace LongMemory
     /// <summary>Another lineage on the planet. Evolves alongside you, and remembers you.</summary>
     public sealed class Species
     {
-        public const float FriendlyAt = 0.25f, AlliedAt = 0.7f;
+        public static float FriendlyAt => SpeciesSettings.Instance.FriendlyAt;
+        public static float AlliedAt => SpeciesSettings.Instance.AlliedAt;
 
         public readonly string Name;
         public readonly Niche Niche;

@@ -8,9 +8,9 @@ namespace LongMemory
     /// </summary>
     public sealed class DiscoveryWatch
     {
-        const float RemainsInsight = 0.3f;
-        const float FrostToLearn = 10f;
-        const int GritToLearn = 2;
+        static float RemainsInsight => PoolSettings.Instance.RemainsInsight;
+        static float FrostToLearn => PoolSettings.Instance.FrostToLearn;
+        static int GritToLearn => PoolSettings.Instance.GritToLearn;
 
         readonly Lineage _lineage;
         readonly System.Random _rng;

@@ -9,10 +9,10 @@ namespace LongMemory
     public sealed class LandWorld
     {
         const float SeparationPush = 6f;
-        const float EatRange = 2.4f;
-        const float FossilRange = 3.2f;
-        const float BaseHit = 3f;
-        const float ThornReturn = 0.3f;
+        static float EatRange => ShoreSettings.Instance.EatRange;
+        static float FossilRange => ShoreSettings.Instance.FossilRange;
+        static float BaseHit => ShoreSettings.Instance.BaseHit;
+        static float ThornReturn => ShoreSettings.Instance.ThornReturn;
 
         readonly List<Creature> _creatures = new List<Creature>();
         readonly List<Browse> _browse = new List<Browse>();

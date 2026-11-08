@@ -16,7 +16,10 @@ namespace LongMemory
     {
         enum Step { Approach, Hunt, Feeding, Return, Done }
 
-        const float ApproachTime = 1.8f, HuntLimit = 9f, FeedTime = 3.2f, ReturnTime = 1.6f;
+        static float ApproachTime => PoolSettings.Instance.ApproachTime;
+        static float HuntLimit => PoolSettings.Instance.HuntLimit;
+        static float FeedTime => PoolSettings.Instance.FeedTime;
+        static float ReturnTime => PoolSettings.Instance.ReturnTime;
 
         readonly PoolWorld _world;
         readonly Letterbox _bars;

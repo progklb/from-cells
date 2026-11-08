@@ -16,12 +16,14 @@ namespace LongMemory
     /// </summary>
     public sealed class CellSpine
     {
-        const float Stiffness = 38f, Damping = 5f;
-        const float MaxCurl = 0.5f, MaxKink = 0.35f;
+        static float Stiffness => PoolSettings.Instance.Stiffness;
+        static float Damping => PoolSettings.Instance.Damping;
+        static float MaxCurl => PoolSettings.Instance.MaxCurl;
+        static float MaxKink => PoolSettings.Instance.MaxKink;
         /// <summary>How much curl a turn of one radian per second asks for.</summary>
-        const float TurnCurl = 0.18f;
+        static float TurnCurl => PoolSettings.Instance.TurnCurl;
         /// <summary>How readily a shove bends the body. Shoves arrive every frame two bodies overlap, so they are scaled by time.</summary>
-        const float KnockGain = 4f;
+        static float KnockGain => PoolSettings.Instance.KnockGain;
 
         Spring _curl, _kink;
         float _swim, _phase, _lastAngle;

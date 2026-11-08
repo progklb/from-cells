@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d03a8a3f48a71e948a595e89dd0787ab, type: 3}
+  m_Name: SpeciesSettings
+  m_EditorClassIdentifier: LongMemory::LongMemory.SpeciesSettings
+  FriendlyAt: 0.25
+  AlliedAt: 0.7
+  KillKinship: -0.12
+  KillPopulation: 0.035
+  KinshipSpreadToOthers: -0.01
