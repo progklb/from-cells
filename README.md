@@ -17,12 +17,15 @@ into `docs/img` as JPEGs; the originals in `Screenshots/` are never moved or cha
 2. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **From Cells >
    Rebuild Main Scene**.
 
-Press **`** (backquote) in the Editor or a development build to open the debug panel: god mode, infinite resources, game speed (¼× to 4×), next stage, and controls for each stage (nutrients, growth, discovery, skipping the tutorial and spawning in the pool; biomass and awakening on the shore; food, kin and settling rivals at the fire). **F9** still skips the current stage. Tools and tests can press any control by its label: `DevPanel.Instance.Run("Grow a size")`; `DevPanel.Instance.Controls()` lists them.
+Press **`** (backquote) in the Editor or a development build to open the debug panel: god mode, infinite resources, game speed (¼× to 4×), next stage, and controls for each stage (nutrients, growth, discovery, skipping the tutorial and spawning in the pool; biomass, awakening, learning all genes and finding an ancient fossil on the shore; food, kin and settling rivals at the fire). **F9** still skips the current stage. Tools and tests can press any control by its label: `DevPanel.Instance.Run("Grow a size")`; `DevPanel.Instance.Controls()` lists them.
 
 The pool in brief: everything you eat is one of four nutrients (sugar, protein, minerals, lumen). Each
 part is built from its own mix, and parts must be discovered before you can build them. Filling the growth
 bar takes you up a size tier: the world scales, the water deepens, the body gains room for more genes, and
-new formations and life appear. Fill the fourth tier and the shore appears.
+new formations and life appear. Fill the fourth tier and the shore appears. Each world has one of eight
+pool biomes (basalt, glacial, kelp, vent, brine, bloom, trench, tidal), each with its own layout, food,
+crowding, danger and climate; they are defined in `Planet/BiomeProfile.cs`. On land, genes the line never
+found in the water lie in ancient fossils under amber beacons.
 
 ## Controls
 

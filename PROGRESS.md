@@ -149,7 +149,7 @@ You asked for the pool to borrow the shape of Spore's cell stage. I took the bea
 life, growing through the pool, lessons that arrive one at a time) and kept the mechanics our own.
 
 - **The world has a name.** The title screen rolls a planet with a name, a colour cast and a pool
-  character (basalt, glacial, kelp or vent), shown as a small faceted globe. You can type your own name or
+  character (basalt, glacial, kelp or vent; four more were added later), shown as a small faceted globe. You can type your own name or
   roll another. The cast tints the water and the sky later on, and the character weights the layout.
 - **The intro is a new stage, Genesis.** An object crosses the sun, strikes the planet and the camera
   follows the debris down. The pool then opens with fragments sinking into the water and the first cell
@@ -277,3 +277,27 @@ pixel. The devlog's *Try it* cell has the same view, with live meters for the th
   pauses.
 - **Infinite** now puts the stage's currency aside when switched on and restores it when switched off,
   keeping anything bought in between.
+
+### Keeping the surprise, and more worlds
+
+- **No spoilers in the HUD.** The Pool / Shore / Fire tabs at the bottom of the screen are gone, and
+  the stage card reads "EVOLUTION · 01" without saying how many chapters there are.
+- **Unfound genes stay hidden on land.** Leaving the pool used to teach every gene. Now the line keeps
+  what it found, whatever its body carries after the metamorphosis, and leg pairs (no walking line can
+  be without them). The land editor lists only those; there is no "Undiscovered" row to count. Each
+  missing gene lies in an *ancient fossil* further inland, marked by a tall amber beacon (your own dead
+  are violet). Touching one teaches a gene with a banner and a log line. The pool editor keeps its
+  clue rows, because there they teach how discovery works. Debug: *Learn all genes*, *Go to an ancient
+  fossil*.
+- **Eight worlds.** A pool biome is now one `BiomeProfile`: its formations per tier, how much food
+  drifts and what share of it is mineral or lumen, how crowded the pool is, what share of wild cells
+  hunt, the colour of its crystal spires, and a mood the planet keeps drifting back to (35% of shifts,
+  when it isn't already in it). The four originals keep their layouts; Glacial now leans to frost,
+  Kelp to bloom and Vent to scorch. New:
+  - **Brine:** pink salt towers, half the food, three times the minerals, fewer cells. You can afford
+    parts sooner than you can afford to grow. Leans to scorch.
+  - **Bloom:** a plankton boom. Food and lumen everywhere, and a third more cells, mostly grazers,
+    come for it. Jellies drift in from the shallows. Leans to bloom.
+  - **Trench:** cold and deep. Little grows, half again as many hunters, and vents come early as the
+    warm places to feed. Leans to frost.
+  - **Tidal:** currents and eddies from the very first size, carrying food (and you).
