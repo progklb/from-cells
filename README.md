@@ -28,12 +28,21 @@ crater), each with its own layout, food, crowding, danger and climate, and some 
 (corrosion, murk, frozen food, long memories); each is an asset in `Assets/Game/Data/Biomes`. On land, genes the line never
 found in the water lie in ancient fossils under amber beacons.
 
+**The tide (experimental, on by default).** The pool, shore and fire can be replaced by one continuous
+chapter seen through a fixed isometric camera. You keep one body from a speck in a tidal pool to a
+crawler on the dunes, through five life forms (protocell, diatom, krill, shrimp, crawler), each adding
+one knack: basking and spines, a dash, claws, legs. The camera frames you at a constant number of body
+lengths, so the world grows as you do, and everything around you is sized from you. Ashore you dry
+out, puddles wet you again, and gulls dive; reach the cairn on the dunes to lay your eggs. Turn
+`JourneySettings.Enabled` off to play the classic Pool, Shore and Fire chapters instead.
+
 ## Controls
 
 | Stage | Controls |
 | --- | --- |
 | **Title** | Type a name for your world or press New to roll another; toggle field notes; Enter to begin |
 | **Intro** | Space, Esc or Enter skips the impact cinematic and the hatching |
+| **Tide** | WASD or hold LMB to move, Space or Shift to dash (krill on), RMB or F to snap claws (shrimp on), wheel to zoom, Space to carry on at the end |
 | **Pool** | WASD or hold LMB to swim, Shift (or Space) to dash once you have jets, E to signal peace, Tab for the genome editor (with field notes on, once you have seen a hunter feed), wheel to zoom, Esc skips a cutscene |
 | **Shore** | WASD to move, LMB to attack, Space to jump, R to answer a call (then 1 2 3), Tab at the nest for the editor, hold RMB to orbit, wheel to zoom |
 | **Fire** | Drag LMB to select; RMB orders them to a camp, a bush, your fire or open ground; WASD to pan, Q and E to rotate, wheel to zoom; on the overview map LMB looks and RMB orders. Idle kin gather and spears guard the fire |
@@ -70,9 +79,11 @@ a material to draw with, Core takes it as a parameter or a hook.
 | `Code/Art`, `Code/Audio` | Materials for the game's shaders, the palette, camera rig, climate visuals, sounds and music. |
 | `Code/UI` | HUD, field notes, genome editor panels, pause menu, overview map, debug panel. |
 | `Code/Stages` | One `Stage` subclass per chapter, each owning everything beneath its transform. |
+| `Code/Stages/Journey` | The tide: `JourneyStage` and its collaborators (the land and water, the player, the wildlife, the iso camera, gulls, the trail). |
 | `Data/Biomes` | One `BiomeProfile` asset per kind of pool. |
+| `Data/Forms` | One `LifeForm` asset per body in the tide, the player's and the wildlife's. |
 | `Resources/Settings` | The settings assets. |
-| `Resources/Shaders` | Flat, Cell, Dish, VoidGrid, Water and Shard shaders. |
+| `Resources/Shaders` | Flat, Cell, Dish, VoidGrid, Water, Shard, Glow and Shallows shaders. |
 | `Editor`, `Tests` | Scene builder; EditMode tests for the game. |
 
 ### Tuning with settings assets
@@ -94,11 +105,17 @@ play mode**. Play-mode edits to an asset are not undone when play stops; that is
 | `SpeciesSettings` | Attitude thresholds and what a kill does to a species. |
 | `SoundBank` | Every sound effect as a synth recipe (layers of waveform, pitch, envelope, wobble), and the music: bell, drone, scale, and each mood's key and tempo. In play mode, editing a recipe plays it. |
 | `InterfaceSettings` | Event log length, banner time, standing meter, field note pacing, chapter transitions, pause easing. |
+| `JourneySettings` | The tide: the switch back to the classic chapters, the life forms, the camera, eating and size ratios, vitals, knacks, population, the shape of the pool, beach and dunes, life on land, and the ending. |
 
 **To add a world:** *Create > From Cells > Pool Biome*, fill it in (blurb, colours, feeding, life,
 hazards, climate lean, terrain rules), and add it to `PlanetSettings.Biomes`. No code is needed. Terrain
 rules change a size tier's formation odds: `clamp(odds × Scale + Add + PerTier × tier, Floor, Cap)` from
 `FromTier` on.
+
+**To add a life form:** *Create > From Cells > Life Form*, fill it in (size, growth, speed, knacks,
+colours, body parts), and add it to `JourneySettings.Forms` for the player's sequence or
+`JourneySettings.Wildlife` for creatures only. No code is needed. *From Cells > Create Default Life
+Forms* writes the default five and two wild ones.
 
 **To add a settings type:** derive from `SettingsAsset<T>`, give its fields defaults, and run *Core >
 Create Missing Settings Assets*. Read values through `Instance` in code, never in a field initialiser of
