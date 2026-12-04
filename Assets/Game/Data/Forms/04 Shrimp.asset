@@ -19,7 +19,7 @@ MonoBehaviour:
     your size.'
   Size: 4.5
   GrowsTo: 1.6
-  GrowthNeeded: 50
+  GrowthNeeded: 80
   Speed: 4
   Acceleration: 0.3
   TurnRate: 360

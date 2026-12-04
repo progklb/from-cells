@@ -35,7 +35,7 @@ MonoBehaviour:
   MealGrowth: 4
   BiteDamage: 1
   BiteCooldown: 1.1
-  Mercy: 0.9
+  Mercy: 1.2
   Regeneration: 0.03
   DeathGrowthLoss: 0.3
   RespawnDelay: 1.6
@@ -52,8 +52,8 @@ MonoBehaviour:
   Prey: 7
   Peers: 4
   Hunters: 2
-  HuntersFrom: 0.12
-  Sense: 6
+  HuntersFrom: 0.35
+  Sense: 4.5
   GrudgeSense: 1.6
   WildPace: 0.7
   ForgetBeyond: 2.4
@@ -82,6 +82,6 @@ MonoBehaviour:
   GullWarning: 1.7
   GullReach: 1.2
   GullDamage: 1.5
-  GoalRadius: 14
+  GoalRadius: 30
   EndingTime: 9
   EndingView: 260

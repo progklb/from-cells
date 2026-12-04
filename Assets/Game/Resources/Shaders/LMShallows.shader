@@ -52,14 +52,14 @@ Shader "LongMemory/Shallows"
                 float t = _Time.y;
                 float scale = 7.0 / max(_IsoView, 0.05);
                 float2 p = i.world.xz * scale;
-                float glint = Glint(p, t) + Glint(p * 0.37 + 11.0, t * 0.7) * 0.6;
+                float glint = Glint(p, t);
                 float metres = i.depth * 40.0;
                 float d = saturate(metres / max(0.3, _IsoView * 0.45));
                 float4 col = lerp(_Shallow, _Deep, smoothstep(0.0, 1.0, d));
                 float foam = smoothstep(_IsoView * 0.012, 0.0, metres) * (0.6 + 0.4 * sin(t * 1.3 + (i.world.x + i.world.z) * scale * 0.8));
                 // Shallow water gives back a little of the sky; deep water swallows it.
                 col.rgb = lerp(col.rgb, _WorldSky.rgb, 0.22 * (1.0 - d));
-                col.rgb += glint * 0.05 * (1.0 - d * 0.5);
+                col.rgb += glint * 0.03 * (1.0 - d * 0.5);
                 col = lerp(col, _Foam, foam * _Foam.a);
                 float dist = distance(i.world, _WorldSpaceCameraPos);
                 col.rgb = lerp(col.rgb, _WorldFog.rgb, saturate((dist - _WorldFogStart) / max(1.0, _WorldFogEnd - _WorldFogStart)));

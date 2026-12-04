@@ -32,6 +32,9 @@ namespace LongMemory
             public float WaterRadius => Radius * Pool;
         }
 
+        /// <summary>The square of ground that exists, in metres on each axis. Nothing goes beyond it.</summary>
+        public const float Min = -660f, Max = 740f;
+
         static JourneySettings Tuning => JourneySettings.Instance;
         static readonly float Root2 = Mathf.Sqrt(2f);
 
@@ -86,6 +89,10 @@ namespace LongMemory
 
         /// <summary>The ground point under a position, at its height.</summary>
         public Vector3 Surface(Vector3 p) => new Vector3(p.x, Height(p.x, p.z), p.z);
+
+        /// <summary>Keeps a point a margin inside the edge of the world.</summary>
+        public static Vector3 Contain(Vector3 p, float margin) =>
+            new Vector3(Mathf.Clamp(p.x, Min + margin, Max - margin), p.y, Mathf.Clamp(p.z, Min + margin, Max - margin));
 
         /// <summary>How far a point is inland of the waterline; negative out at sea.</summary>
         public float Inland(Vector3 p) => Up(p) - Coast(Across(p));

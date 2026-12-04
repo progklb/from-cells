@@ -19,7 +19,7 @@ MonoBehaviour:
   Hint: 'Space to dash: a flick of the tail. Hunters are fast, but not that fast.'
   Size: 1.9
   GrowsTo: 1.6
-  GrowthNeeded: 40
+  GrowthNeeded: 60
   Speed: 4
   Acceleration: 0.25
   TurnRate: 420

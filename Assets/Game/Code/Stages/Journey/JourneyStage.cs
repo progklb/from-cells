@@ -1,6 +1,7 @@
 using System.Collections;
 using Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace LongMemory
 {
@@ -22,6 +23,7 @@ namespace LongMemory
         Gulls _gulls;
         IsoCamera _camera;
         Bursts _bursts;
+        Transform _pointer;
         readonly Trail _trail = new Trail();
         bool _changing, _ending, _ashoreOnce, _warnedShore;
         float _shoreHintCool;
@@ -45,11 +47,13 @@ namespace LongMemory
             _wilds = Wilds.Create(transform, _land, Session.Species, _player, _life, Session.WorldSeed + 1);
             _gulls = Gulls.Create(transform, _player, _land);
             _camera = new IsoCamera(Ctx.Rig, Ctx.Visuals, _player.Position, _life.Size * Tuning.ViewInBodies * 0.35f);
+            var (pointer, _) = Sculpt.Make("Pointer", transform, TideMeshes.Chevron(), Materials.Glow, new Color(Palette.Amber.r, Palette.Amber.g, Palette.Amber.b, 0.55f));
+            _pointer = pointer.transform;
 
             _life.Ripened += OnRipened;
             _player.Hurt += OnHurt;
             _player.Died += OnDied;
-            _player.Revived += () => Sfx.Play(Sound.Hatch, 0.5f);
+            _player.Revived += OnRevived;
             _player.Dashed += OnDashed;
             _player.Snapped += OnSnapped;
             _wilds.AteMote += OnAteMote;
@@ -89,7 +93,8 @@ namespace LongMemory
                 _camera.Follow(dt, _player.Position, _player.Velocity, _life.Size);
                 Bask(dt);
                 WatchTheShore(dt);
-                _trail.Record(_player.Position, _life.Size * 1.5f, _life.Form.Body * 1.5f);
+                _trail.Record(_player.Position, _life.Size * 1.5f, TrailColour(_life.Form));
+                PointHome();
             }
             _world.Tick(_camera.Focus, _camera.View, Ctx.Visuals.CurrentPool());
             UpdateHud();
@@ -111,6 +116,7 @@ namespace LongMemory
             float growth = SizeRules.Meal(_player.Size, d.Size);
             _life.Feed(growth);
             Session.Lineage.MeatEaten++;
+            Session.Lineage.Kills++;
             if (d.Species != null) Session.Species.RecordKill(d.Species);
             _player.Body.Punch(0.6f);
             _bursts.Emit(d.Centre, 14, d.Colour, d.Size * 3f, d.Size * 0.25f, 0.5f, false);
@@ -123,6 +129,8 @@ namespace LongMemory
         void OnBitten(Denizen d)
         {
             if (!_player.Bite(Tuning.BiteDamage, d.Centre)) return;
+            // Hit and run: a hunter that has bitten backs off, which gives the bitten a moment to flee.
+            d.Frighten(1.6f);
             if (_life.Has(Knack.Spines))
             {
                 d.Health -= Tuning.SpineDamage;
@@ -151,6 +159,14 @@ namespace LongMemory
             Ctx.Rig.Pulse(0.5f);
             Sfx.Play(Sound.Death, 0.8f);
             Ctx.Hud.Log($"Torn apart. Generation {Session.Lineage.Generation} carries on.");
+        }
+
+        void OnRevived()
+        {
+            // Pulling yourself together clears a little space, so a death never becomes a loop.
+            _wilds.Startle(_player.Position, _life.Size * 14f);
+            _bursts.Emit(_player.Centre, 20, _life.Form.Body, _life.Size * 3f, _life.Size * 0.15f, 0.6f, false);
+            Sfx.Play(Sound.Hatch, 0.5f);
         }
 
         void OnDashed()
@@ -212,6 +228,20 @@ namespace LongMemory
         bool NearLand(Vector3 p, float r) =>
             !_land.IsWater(p + Vector3.right * r) || !_land.IsWater(p - Vector3.right * r) ||
             !_land.IsWater(p + Vector3.forward * r) || !_land.IsWater(p - Vector3.forward * r);
+
+        /// <summary>Once the body can walk, a faint arrowhead at its feet points to the cairn.</summary>
+        void PointHome()
+        {
+            bool show = _life.IsFinal && _player.Alive;
+            _pointer.gameObject.SetActive(show);
+            if (!show) return;
+            var to = Flat(_land.Goal - _player.Position);
+            if (to.sqrMagnitude < 1f) return;
+            float size = _life.Size;
+            _pointer.position = _player.Position + to.normalized * size * 1.1f + Vector3.up * size * 0.05f;
+            _pointer.rotation = Quaternion.LookRotation(to.normalized);
+            _pointer.localScale = Vector3.one * size * (0.4f + Mathf.Sin(Time.time * 4f) * 0.04f);
+        }
 
         // ---- Changing form -----------------------------------------------------------------------
 
@@ -294,6 +324,7 @@ namespace LongMemory
         {
             _ending = true;
             _player.Held = true;
+            _pointer.gameObject.SetActive(false);
             Ctx.Hud.SetHint("");
             Sfx.Play(Sound.Hatch, 0.9f);
             LayEggs();
@@ -319,7 +350,15 @@ namespace LongMemory
                 if (t > 2.5f && t - Time.deltaTime <= 2.5f) Ctx.Hud.Banner("The long way up", $"{_life.Count} bodies, {Session.Lineage.Generation} generations");
                 yield return null;
             }
-            yield return new WaitForSeconds(2.5f);
+            // Let the whole journey sit on screen until the player is ready to read the record.
+            Ctx.Hud.SetHint("Space to carry on");
+            for (float t = 0f; t < 30f; t += Time.unscaledDeltaTime)
+            {
+                var kb = Keyboard.current;
+                if (t > 1f && kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) break;
+                yield return null;
+            }
+            Ctx.Hud.SetHint("");
             Finish();
         }
 
@@ -355,6 +394,13 @@ namespace LongMemory
         }
 
         float Pitch() => Mathf.Lerp(1.35f, 0.7f, _life.Index / Mathf.Max(1f, _life.Count - 1f));
+
+        /// <summary>Each form draws its stretch of the trail in a saturated version of its own colour.</summary>
+        static Color TrailColour(LifeForm form)
+        {
+            Color.RGBToHSV(form.Body, out float h, out float s, out _);
+            return Color.HSVToRGB(h, Mathf.Max(s, 0.65f), 1f);
+        }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }

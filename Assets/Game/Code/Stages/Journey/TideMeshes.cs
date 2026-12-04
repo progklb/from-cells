@@ -60,6 +60,14 @@ namespace LongMemory
             return Build("Shaft", verts, colours, tris);
         });
 
+        /// <summary>A flat arrowhead on the ground plane, one unit long, pointing along +Z.</summary>
+        public static Mesh Chevron() => Cached("chevron", () =>
+        {
+            var verts = new List<Vector3> { new Vector3(0f, 0f, 0.5f), new Vector3(0.45f, 0f, -0.5f), new Vector3(0f, 0f, -0.15f), new Vector3(-0.45f, 0f, -0.5f) };
+            var colours = new List<Color> { Color.white, new Color(1f, 1f, 1f, 0.2f), new Color(1f, 1f, 1f, 0.6f), new Color(1f, 1f, 1f, 0.2f) };
+            return Build("Chevron", verts, colours, new List<int> { 0, 1, 2, 0, 2, 3 });
+        });
+
         static Mesh Fan(int sides, float centre, float rim)
         {
             var verts = new List<Vector3> { Vector3.zero };

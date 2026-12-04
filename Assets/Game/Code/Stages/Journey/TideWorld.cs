@@ -11,7 +11,7 @@ namespace LongMemory
     /// </summary>
     public sealed class TideWorld : MonoBehaviour
     {
-        const float Min = -660f, Max = 740f, GroundStep = 4f, WaterStep = 8f;
+        const float Min = TideLand.Min, Max = TideLand.Max, GroundStep = 4f, WaterStep = 8f;
         const int ChunkQuads = 70;
         /// <summary>The beacon over the cairn rises high enough to be seen from far down the shore.</summary>
         const float BeaconHeight = 80f;

@@ -215,7 +215,7 @@ namespace LongMemory
             // The open sea beyond the pool is too cold and too deep: a gentle current pushes back.
             float r = new Vector2(next.x, next.z).magnitude, limit = Tuning.PoolRadius * 1.1f;
             if (r > limit && _land.Inland(next) < 0f) next -= new Vector3(next.x, 0f, next.z).normalized * (r - limit) * Mathf.Min(1f, dt * 4f);
-            transform.position = _land.Surface(next);
+            transform.position = _land.Surface(TideLand.Contain(next, 60f));
             InWater = _land.IsWater(next);
         }
 

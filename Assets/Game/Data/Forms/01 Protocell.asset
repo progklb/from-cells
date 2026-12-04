@@ -20,11 +20,11 @@ MonoBehaviour:
     you to take it in.
   Size: 0.3
   GrowsTo: 1.7
-  GrowthNeeded: 22
+  GrowthNeeded: 30
   Speed: 3.2
   Acceleration: 0.3
   TurnRate: 400
-  Vigor: 2
+  Vigor: 3
   Knacks: 0
   Habitat: 0
   Body: {r: 0.55, g: 0.75, b: 0.68, a: 1}

@@ -62,7 +62,7 @@ namespace LongMemory
         {
             _clock += dt;
             Populate(view);
-            TickMotes(view);
+            TickMotes(dt, view);
             TickDenizens(dt, view);
         }
 
@@ -153,7 +153,7 @@ namespace LongMemory
 
         // ---- Motes and creatures -----------------------------------------------------------------
 
-        void TickMotes(float view)
+        void TickMotes(float dt, float view)
         {
             float forget = view * Tuning.ForgetBeyond;
             float reach = _player.Size * 0.5f;
@@ -169,6 +169,18 @@ namespace LongMemory
 
                 float dx = pos.x - p.x, dz = pos.z - p.z;
                 float d2 = dx * dx + dz * dz;
+                float pull = _player.Size * 1.8f;
+                if (_player.Alive && d2 < pull * pull && d2 > 0.0001f)
+                {
+                    // Close food is drawn in, so feeding is a sweep rather than a needle-threading.
+                    float d = Mathf.Sqrt(d2);
+                    float step = Mathf.Min(d, _player.Size * 4f * dt * (1f - d / pull + 0.3f));
+                    pos.x -= dx / d * step;
+                    pos.z -= dz / d * step;
+                    m.T.position = pos;
+                    dx = pos.x - p.x; dz = pos.z - p.z;
+                    d2 = dx * dx + dz * dz;
+                }
                 if (_player.Alive && d2 < (reach + m.Size) * (reach + m.Size))
                 {
                     AteMote?.Invoke(pos, m.Growth, m.Colour);
@@ -251,7 +263,9 @@ namespace LongMemory
             {
                 var to = d.transform.position - at;
                 to.y = 0f;
-                if (to.magnitude < radius) d.Knock(to.normalized * d.Size * 4f, 0.4f);
+                if (to.magnitude >= radius) continue;
+                d.Knock(to.normalized * d.Size * 4f, 0.4f);
+                d.Frighten(3f);
             }
         }
 

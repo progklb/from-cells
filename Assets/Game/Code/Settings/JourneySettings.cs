@@ -53,7 +53,7 @@ namespace LongMemory
         [Tooltip("Seconds between bites from the same hunter.")]
         public float BiteCooldown = 1.1f;
         [Tooltip("Seconds you cannot be bitten again after a bite.")]
-        public float Mercy = 0.9f;
+        public float Mercy = 1.2f;
         [Tooltip("Vigor regained per second, as a share of the full bar.")]
         public float Regeneration = 0.03f;
         [Tooltip("Share of the current form's growth lost when you are torn apart.")]
@@ -91,9 +91,9 @@ namespace LongMemory
         [Tooltip("Creatures big enough to eat you kept near the view.")]
         public int Hunters = 2;
         [Tooltip("Hunters only appear once you have this much of the current form's growth, 0 to 1.")]
-        [Range(0f, 1f)] public float HuntersFrom = 0.12f;
+        [Range(0f, 1f)] public float HuntersFrom = 0.35f;
         [Tooltip("How far creatures notice you, in their body lengths.")]
-        public float Sense = 6f;
+        public float Sense = 4.5f;
         [Tooltip("Hunters notice you from further away when their species bears a grudge, as a multiple.")]
         public float GrudgeSense = 1.6f;
         [Tooltip("Speed of wildlife as a multiple of their form's speed.")]
@@ -155,7 +155,7 @@ namespace LongMemory
         [Tooltip("Damage of a gull strike, in bites.")]
         public float GullDamage = 1.5f;
         [Tooltip("Radius around the goal that counts as arriving, in metres.")]
-        public float GoalRadius = 14f;
+        public float GoalRadius = 30f;
 
         [Header("Ending")]
         [Tooltip("Seconds the camera spends pulling back over the whole journey.")]

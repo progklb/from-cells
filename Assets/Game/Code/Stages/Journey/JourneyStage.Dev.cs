@@ -18,6 +18,7 @@ namespace LongMemory
             menu.Button("Go to the waterline", () => Teleport(TideLand.FromAxes(_land.Coast(0f) - 12f, 0f)));
             menu.Button("Go near the dunes", () => Teleport(_land.Goal - (_land.Goal - Vector3.zero).normalized * 40f));
             menu.Button("Go to a puddle", () => { var p = _land.Puddles[0]; Teleport(new Vector3(p.Centre.x, 0f, p.Centre.y) - new Vector3(1f, 0f, 1f) * p.Radius); });
+            menu.Button("Go to the cairn", () => { DevBecomeLast(); Teleport(_land.Goal + Vector3.right * 5f); });
             menu.Button("Hurt me", () => _player.Bite(1f, _player.Position + Vector3.right));
         }
 
