@@ -1,0 +1,126 @@
+using UnityEngine;
+
+namespace LongMemory
+{
+    /// <summary>
+    /// One wild creature on the journey, wearing one of the life forms at its own size. Prey flee from
+    /// you once you could eat them, peers keep to themselves, and hunters come for you once they are big
+    /// enough, from further off if their species bears a grudge.
+    /// </summary>
+    public sealed class Denizen : MonoBehaviour
+    {
+        public enum Role { Prey, Peer, Hunter }
+
+        static JourneySettings Tuning => JourneySettings.Instance;
+
+        Vector3 _velocity;
+        float _heading, _wander, _seed, _cool, _stun, _afraid, _bob;
+        Transform _holder;
+
+        public LifeForm Form { get; private set; }
+        public FormBody Body { get; private set; }
+        public float Size { get; private set; }
+        public Role Kind { get; private set; }
+        public Species Species { get; private set; }
+        public float Health { get; set; }
+        public Color Colour { get; private set; }
+        public Vector3 Centre => _holder.position;
+
+        public static Denizen Create(Transform parent, LifeForm form, float size, Role role, Species species, Vector3 at, Color tint)
+        {
+            var go = new GameObject("Denizen");
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+            var d = go.AddComponent<Denizen>();
+            d.Form = form;
+            d.Size = size;
+            d.Kind = role;
+            d.Species = species;
+            d.Colour = Color.Lerp(form.Body, tint, 0.35f);
+            d.Health = form.Vigor * 0.6f;
+            d._holder = new GameObject("Body").transform;
+            d._holder.SetParent(go.transform, false);
+            d._holder.localScale = Vector3.one * size;
+            d.Body = FormBody.Create(d._holder, form, d.Colour, Color.Lerp(form.Accent, tint, 0.2f));
+            d._heading = Random.Range(0f, 360f);
+            d._wander = d._heading * Mathf.Deg2Rad;
+            d._seed = Random.Range(0f, 100f);
+            d._bob = Random.Range(0f, 6f);
+            return d;
+        }
+
+        /// <summary>Stuns and shoves the creature, as when a claw hits it.</summary>
+        public void Knock(Vector3 push, float stun)
+        {
+            _velocity += push;
+            _stun = Mathf.Max(_stun, stun);
+            _afraid = Mathf.Max(_afraid, 2f);
+            Body.Flash(1f);
+            Body.Punch(-0.5f);
+        }
+
+        /// <summary>Makes it bolt away from the player for a while.</summary>
+        public void Frighten(float seconds) => _afraid = Mathf.Max(_afraid, seconds);
+
+        /// <summary>Moves and thinks for one frame. Returns true if it bites the player this frame.</summary>
+        public bool Tick(float dt, Wanderer player, TideLand land)
+        {
+            _cool -= dt;
+            _stun -= dt;
+            _afraid -= dt;
+            float speed = Form.Speed * Size * Tuning.WildPace;
+            var pos = transform.position;
+
+            _wander += (Mathf.PerlinNoise(_seed, Time.time * 0.35f) - 0.5f) * 5f * dt;
+            Vector3 desire = new Vector3(Mathf.Sin(_wander), 0f, Mathf.Cos(_wander)) * speed * 0.45f;
+
+            bool bites = false;
+            var to = player.Position - pos;
+            to.y = 0f;
+            float dist = to.magnitude;
+            float sense = Tuning.Sense * Size;
+            if (Kind == Role.Hunter && Species != null && Species.IsHostile) sense *= Tuning.GrudgeSense;
+            bool threat = Kind == Role.Hunter && SizeRules.Threatens(Size, player.Size);
+
+            if (player.Alive && dist < sense)
+            {
+                if (_afraid > 0f || SizeRules.CanEat(player.Size, Size)) desire = -to / Mathf.Max(dist, 0.001f) * speed * 1.15f;
+                else if (threat) desire = to / Mathf.Max(dist, 0.001f) * speed * 1.2f;
+            }
+            else if (_afraid > 0f) desire = -to / Mathf.Max(dist, 0.001f) * speed;
+
+            if (_stun > 0f) desire *= 0.15f;
+            _velocity = Vector3.Lerp(_velocity, desire, 1f - Mathf.Exp(-dt * 3f));
+
+            if (threat && player.Alive && _afraid <= 0f && _stun <= 0f && _cool <= 0f && dist < (Size + player.Size) * 0.42f)
+            {
+                _cool = Tuning.BiteCooldown;
+                _velocity += to / Mathf.Max(dist, 0.001f) * speed * 0.8f;
+                Body.Snap();
+                Body.Punch(0.6f);
+                bites = true;
+            }
+
+            var next = pos + _velocity * dt;
+            bool wet = land.IsWater(next);
+            if (!Form.CanWalk && !wet)
+            {
+                _velocity = -_velocity * 0.5f;
+                _wander += Mathf.PI;
+                next = pos;
+                wet = true;
+            }
+            transform.position = land.Surface(next);
+
+            float v = _velocity.magnitude;
+            if (v > Size * 0.1f)
+                _heading = Mathf.MoveTowardsAngle(_heading, Mathf.Atan2(_velocity.x, _velocity.z) * Mathf.Rad2Deg, Form.TurnRate * 0.7f * dt);
+            _bob += dt * 2f;
+            float hover = wet ? Size * (0.18f + Mathf.Sin(_bob) * 0.05f) : 0f;
+            _holder.localPosition = Vector3.up * (Size * Body.Stance + hover);
+            _holder.localRotation = Quaternion.Euler(0f, _heading, 0f);
+            Body.Animate(dt, v / Mathf.Max(0.001f, speed));
+            return bites;
+        }
+    }
+}

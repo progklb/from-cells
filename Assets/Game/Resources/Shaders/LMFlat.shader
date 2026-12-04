@@ -23,6 +23,8 @@ Shader "LongMemory/Flat"
     // Set once per frame by ClimateVisuals.
     float4 _WorldSky, _WorldGround, _WorldFog;
     float _WorldSnow, _WorldScorch, _WorldFogStart, _WorldFogEnd, _WorldWind;
+    // 1 while the tide is on screen: frost settles only above sea level (y = 0). 0 everywhere else.
+    float _TideSea;
 
     float3 Sway(float3 world, float3 objectPos)
     {
@@ -74,7 +76,8 @@ Shader "LongMemory/Flat"
 
                 float3 parched = albedo * float3(1.0, 0.74, 0.5) + float3(0.07, 0.03, 0.0);
                 albedo = lerp(albedo, parched, _WorldScorch * 0.85);
-                albedo = lerp(albedo, float3(0.6, 0.65, 0.72), _WorldSnow * smoothstep(0.5, 0.72, n.y));
+                float dry = lerp(1.0, smoothstep(-0.05, 0.25, i.world.y), _TideSea);
+                albedo = lerp(albedo, float3(0.6, 0.65, 0.72), _WorldSnow * smoothstep(0.5, 0.72, n.y) * dry);
 
                 float ndl = saturate(dot(n, sun.direction)) * sun.shadowAttenuation;
                 float3 ambient = lerp(_WorldGround.rgb, _WorldSky.rgb, n.y * 0.5 + 0.5);

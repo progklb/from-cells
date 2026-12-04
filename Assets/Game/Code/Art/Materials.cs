@@ -5,11 +5,29 @@ namespace LongMemory
     /// <summary>Lazily-created shared materials. Per-instance variation goes through <see cref="Paint"/>.</summary>
     public static class Materials
     {
-        static Material _cell, _flat, _shard;
+        static Material _cell, _flat, _shard, _glow, _shade, _creature;
 
         public static Material Cell => _cell ? _cell : _cell = new Material(Find("LongMemory/Cell"));
         public static Material Flat => _flat ? _flat : _flat = new Material(Find("LongMemory/Flat"));
         public static Material Shard => _shard ? _shard : _shard = new Material(Find("LongMemory/Shard"));
+
+        /// <summary>The flat material drawn after the water, so living things under the surface keep their colour.</summary>
+        public static Material Creature => _creature ? _creature : _creature = new Material(Find("LongMemory/Flat")) { renderQueue = 2100 };
+
+        /// <summary>Unlit, additive light: sunbeams, beacons, the trail.</summary>
+        public static Material Glow => _glow ? _glow : _glow = new Material(Find("LongMemory/Glow"));
+
+        /// <summary>Unlit and alpha-blended: shadows and dark washes.</summary>
+        public static Material Shade
+        {
+            get
+            {
+                if (_shade) return _shade;
+                _shade = new Material(Find("LongMemory/Glow"));
+                _shade.SetFloat("_Dst", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                return _shade;
+            }
+        }
 
         public static Material New(string shader) => new Material(Find(shader));
 

@@ -10,7 +10,12 @@ namespace LongMemory
     /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
-        enum StageId { Title, Genesis, Cell, Creature, Tribe, Epilogue }
+        enum StageId { Title, Genesis, Cell, Creature, Tribe, Journey, Epilogue }
+
+        /// <summary>The chapters in order. The tide replaces the pool, the shore and the fire when it is enabled.</summary>
+        static StageId[] Sequence => JourneySettings.Instance.Enabled
+            ? new[] { StageId.Title, StageId.Genesis, StageId.Journey, StageId.Epilogue }
+            : new[] { StageId.Title, StageId.Genesis, StageId.Cell, StageId.Creature, StageId.Tribe, StageId.Epilogue };
 
         public static GameRoot Instance { get; private set; }
 
@@ -104,6 +109,7 @@ namespace LongMemory
                 case StageId.Cell: _stage = go.AddComponent<CellStage>(); break;
                 case StageId.Creature: _stage = go.AddComponent<CreatureStage>(); break;
                 case StageId.Tribe: _stage = go.AddComponent<TribeStage>(); break;
+                case StageId.Journey: _stage = go.AddComponent<JourneyStage>(); break;
                 default: _stage = go.AddComponent<EpilogueStage>(); break;
             }
             _stage.Finished += Advance;
@@ -112,7 +118,9 @@ namespace LongMemory
 
         void Advance()
         {
-            var next = _current == StageId.Epilogue ? StageId.Title : _current + 1;
+            var order = Sequence;
+            int at = System.Array.IndexOf(order, _current);
+            var next = at < 0 || at + 1 >= order.Length ? StageId.Title : order[at + 1];
             // The planet can be rerolled on the title screen; its life is settled once you leave it.
             if (_current == StageId.Title) _ctx.Session.SettleWorld();
             string heading = CardTitle(next);
@@ -130,6 +138,7 @@ namespace LongMemory
         string TurnAge(StageId next)
         {
             if (next == StageId.Creature || next == StageId.Tribe) return _ctx.Session.TurnOfTheAge();
+            if (next == StageId.Journey) return $"A tidal pool on {_ctx.Session.Planet.Name}, warm and shallow. Something small is about to begin the long way up.";
             return next == StageId.Cell ? $"A warm, shallow pool on {_ctx.Session.Planet.Name}. Nothing here has any reason to remember you yet." : "";
         }
 
@@ -140,6 +149,7 @@ namespace LongMemory
                 case StageId.Cell: return "The Pool";
                 case StageId.Creature: return "The Shore";
                 case StageId.Tribe: return "The Fire";
+                case StageId.Journey: return "The Tide";
                 case StageId.Epilogue: return "The Record";
                 default: return "";
             }

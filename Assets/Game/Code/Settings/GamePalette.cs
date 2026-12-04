@@ -27,6 +27,16 @@ namespace LongMemory
         public Color Terracotta = new Color(0.72f, 0.48f, 0.38f);
         public Color Lake = new Color(0.3f, 0.55f, 0.72f);
 
+        [Header("The tide")]
+        [Tooltip("Sand on the floor of the tidal pool, before the water darkens it.")]
+        public Color TideFloor = new Color(0.42f, 0.4f, 0.33f);
+        [Tooltip("Algae patches on the pool floor.")]
+        public Color TideAlgae = new Color(0.28f, 0.4f, 0.3f);
+        [Tooltip("The floor of the open sea beyond the pool.")]
+        public Color TideAbyss = new Color(0.05f, 0.07f, 0.1f);
+        [Tooltip("Sand at the waterline, still wet.")]
+        public Color WetSand = new Color(0.55f, 0.5f, 0.4f);
+
         [Header("Food, by nutrient")]
         public Color PlantFood = new Color(0.56f, 0.76f, 0.38f);
         public Color MeatFood = new Color(0.82f, 0.38f, 0.36f);

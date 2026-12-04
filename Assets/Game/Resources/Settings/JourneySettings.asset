@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecd00f5560ca4994fbd436554814efbd, type: 3}
+  m_Name: JourneySettings
+  m_EditorClassIdentifier: LongMemory::LongMemory.JourneySettings
+  Enabled: 1
+  Forms:
+  - {fileID: 11400000, guid: cfd2386a19263414ebb672986852e83e, type: 2}
+  - {fileID: 11400000, guid: ed5daa9a5f7f7a240902cac73d6a1c7a, type: 2}
+  - {fileID: 11400000, guid: d5496c51c5d69c549aa970593ee3425b, type: 2}
+  - {fileID: 11400000, guid: 6dc2e5d1a5b218444abca6bd69c98b31, type: 2}
+  - {fileID: 11400000, guid: c6660a9a81c2cbf41b0e88ab5f805512, type: 2}
+  Wildlife:
+  - {fileID: 11400000, guid: ab048a469c882a744a6c2232406706ef, type: 2}
+  - {fileID: 11400000, guid: 5b8115700de645247a885e173e9ce2da, type: 2}
+  Pitch: 35
+  Yaw: 45
+  ViewInBodies: 5.5
+  ZoomStiffness: 14
+  Lookahead: 0.35
+  ZoomRange: {x: 0.6, y: 1.6}
+  EatRatio: 0.72
+  ThreatRatio: 1.45
+  SnapRatio: 1.5
+  MoteGrowth: 1
+  MealGrowth: 4
+  BiteDamage: 1
+  BiteCooldown: 1.1
+  Mercy: 0.9
+  Regeneration: 0.03
+  DeathGrowthLoss: 0.3
+  RespawnDelay: 1.6
+  DashSpeed: 3.2
+  DashTime: 0.22
+  DashCooldown: 1
+  SnapReach: 1.1
+  SnapCooldown: 0.45
+  SnapDamage: 2
+  BaskGrowth: 1.2
+  BaskMending: 0.25
+  SpineDamage: 1
+  Motes: 34
+  Prey: 7
+  Peers: 4
+  Hunters: 2
+  HuntersFrom: 0.12
+  Sense: 6
+  GrudgeSense: 1.6
+  WildPace: 0.7
+  ForgetBeyond: 2.4
+  ShoreDistance: 300
+  CoastWiggle: 45
+  PoolRadius: 420
+  PoolDepth: 3
+  PoolRelief: 3
+  Reefs: 2.6
+  OpenSeaDepth: 30
+  ShelfWidth: 50
+  BeachSlope: 0.03
+  BeachWidth: 70
+  DuneRise: 170
+  DuneHeight: 14
+  DuneRelief: 5
+  GoalInland: 260
+  Puddles: 16
+  PuddleRadius: 18
+  Sunbeams: 36
+  SunbeamField: 140
+  SunbeamRadius: 2.4
+  Drying: 0.03
+  Soaking: 0.35
+  GullInterval: 7
+  GullWarning: 1.7
+  GullReach: 1.2
+  GullDamage: 1.5
+  GoalRadius: 14
+  EndingTime: 9
+  EndingView: 260

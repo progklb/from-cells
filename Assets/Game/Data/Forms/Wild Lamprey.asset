@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12caa54056711da4a84230d8c387c5a0, type: 3}
+  m_Name: Wild Lamprey
+  m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
+  Title: Lamprey
+  Epithet: A mouth with a body behind it
+  Blurb: It owns the deep end of the pool.
+  Hint: WASD or hold the left mouse button to swim. Touch anything smaller than you
+    to eat it.
+  Size: 26
+  GrowsTo: 1.2
+  GrowthNeeded: 30
+  Speed: 3
+  Acceleration: 0.3
+  TurnRate: 200
+  Vigor: 8
+  Knacks: 0
+  Habitat: 0
+  Body: {r: 0.25, g: 0.3, b: 0.33, a: 1}
+  Accent: {r: 0.5, g: 0.5, b: 0.45, a: 1}
+  Glow: {r: 0, g: 0, b: 0, a: 1}
+  Width: 0.12
+  Height: 0.12
+  Segments: 9
+  Taper: 0.6
+  Undulation: 14
+  Cilia: 0
+  Spines: 0
+  SpineLength: 0.6
+  LegPairs: 0
+  LegLength: 0.35
+  AntennaLength: 0
+  Claws: 0
+  TailFan: 0
+  Eyes: 1
+  EyeStalks: 0

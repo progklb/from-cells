@@ -1,6 +1,6 @@
 {
     "name": "LongMemory.Editor",
     "rootNamespace": "LongMemory.EditorTools",
-    "references": ["Core","LongMemory"],
+    "references": ["Core","Core.Editor","LongMemory"],
     "includePlatforms": ["Editor"]
 }
