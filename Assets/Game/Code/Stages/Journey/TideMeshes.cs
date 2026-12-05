@@ -14,9 +14,6 @@ namespace LongMemory
             return m;
         }
 
-        /// <summary>A flat disc of radius 1 on the ground plane, solid at the centre and clear at the rim.</summary>
-        public static Mesh Disc() => Cached("disc", () => Fan(24, 1f, 0f));
-
         /// <summary>A flat disc of radius 1, evenly solid with a soft rim, for shadows.</summary>
         public static Mesh Blot() => Cached("blot", () => Fan(24, 1f, 0.5f));
 

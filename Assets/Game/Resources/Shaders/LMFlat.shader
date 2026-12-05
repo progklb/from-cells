@@ -1,5 +1,6 @@
 // Matte flat shading for all 3D. Facet normals come from screen derivatives, so any mesh (even a
-// deforming one) reads as cut facets. Global climate uniforms frost and parch everything at once.
+// deforming one) reads as cut facets. Global climate uniforms frost and parch everything at once, and in
+// the tide the sunbeams light whatever stands in them (see LMSunbeams.hlsl).
 Shader "LongMemory/Flat"
 {
     Properties
@@ -14,6 +15,7 @@ Shader "LongMemory/Flat"
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+    #include "LMSunbeams.hlsl"
 
     CBUFFER_START(UnityPerMaterial)
         float4 _Tint, _Glow;
@@ -25,6 +27,8 @@ Shader "LongMemory/Flat"
     float _WorldSnow, _WorldScorch, _WorldFogStart, _WorldFogEnd, _WorldWind;
     // 1 while the tide is on screen: frost settles only above sea level (y = 0). 0 everywhere else.
     float _TideSea;
+    // The width of the tide's view in metres, so the caustics keep their size on screen as the body grows.
+    float _IsoView;
 
     float3 Sway(float3 world, float3 objectPos)
     {
@@ -82,6 +86,18 @@ Shader "LongMemory/Flat"
                 float ndl = saturate(dot(n, sun.direction)) * sun.shadowAttenuation;
                 float3 ambient = lerp(_WorldGround.rgb, _WorldSky.rgb, n.y * 0.5 + 0.5);
                 float3 lit = albedo * (ambient + sun.color * ndl);
+
+                // Sunbeams light whatever stands under the water in them, the top faces most.
+                if (_SunbeamCount > 0.0)
+                {
+                    float beam = SunbeamAt(i.world.xz) * smoothstep(0.15, -0.1, i.world.y) * _TideSea;
+                    if (beam > 0.0)
+                    {
+                        float facing = saturate(n.y * 0.7 + 0.3);
+                        float caustic = SunbeamCaustic(i.world.xz, _IsoView) * _SunbeamCaustics * facing;
+                        lit += albedo * _SunbeamLight.rgb * beam * (facing + caustic);
+                    }
+                }
 
                 lit += _Glow.rgb;
                 lit = lerp(lit, float3(1, 1, 1), saturate(_Flash));

@@ -34,6 +34,8 @@ namespace LongMemory
         public Color TideAlgae = new Color(0.28f, 0.4f, 0.3f);
         [Tooltip("The floor of the open sea beyond the pool.")]
         public Color TideAbyss = new Color(0.05f, 0.07f, 0.1f);
+        [Tooltip("The colour of the sunbeams reaching the pool floor. JourneySettings sets how bright they are.")]
+        public Color TideSunlight = new Color(0.98f, 0.86f, 0.62f);
         [Tooltip("Sand at the waterline, still wet.")]
         public Color WetSand = new Color(0.55f, 0.5f, 0.4f);
 

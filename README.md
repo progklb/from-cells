@@ -87,7 +87,7 @@ a material to draw with, Core takes it as a parameter or a hook.
 | `Data/Biomes` | One `BiomeProfile` asset per kind of pool. |
 | `Data/Forms` | One `LifeForm` asset per body plan the wildlife of the tide can wear. |
 | `Resources/Settings` | The settings assets. |
-| `Resources/Shaders` | Flat, Cell, Dish, VoidGrid, Water, Shard, Glow and Shallows shaders. |
+| `Resources/Shaders` | Flat, Cell, Dish, VoidGrid, Water, Shard, Glow and Shallows shaders, and the shared `LMSunbeams.hlsl` that lights the tide's sunbeams. |
 | `Editor`, `Tests` | Scene builder; EditMode tests for the game. |
 
 ### Tuning with settings assets
@@ -109,7 +109,7 @@ play mode**. Play-mode edits to an asset are not undone when play stops; that is
 | `SpeciesSettings` | Attitude thresholds and what a kill does to a species. |
 | `SoundBank` | Every sound effect as a synth recipe (layers of waveform, pitch, envelope, wobble), and the music: bell, drone, scale, and each mood's key and tempo. In play mode, editing a recipe plays it. |
 | `InterfaceSettings` | Event log length, banner time, standing meter, field note pacing, chapter transitions, pause easing. |
-| `JourneySettings` | The tide: the switch back to the classic chapters, the sizes (gene room, cost to grow, soft or jointed), the bodies of the wild, the camera, feeding, vitals, what each gene does there, how genes are discovered, population, the shape of the pool, beach and dunes, life on land, and the ending. |
+| `JourneySettings` | The tide: the switch back to the classic chapters, the sizes (gene room, cost to grow, soft or jointed), the bodies of the wild, the camera, feeding, vitals, what each gene does there, how genes are discovered, population, the shape of the pool, beach and dunes, how bright the sunbeams are, life on land, and the ending. |
 
 **To add a world:** *Create > From Cells > Pool Biome*, fill it in (blurb, colours, feeding, life,
 hazards, climate lean, terrain rules), and add it to `PlanetSettings.Biomes`. No code is needed. Terrain

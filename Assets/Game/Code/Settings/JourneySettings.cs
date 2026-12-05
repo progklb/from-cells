@@ -204,6 +204,13 @@ namespace LongMemory
         public float SunbeamField = 140f;
         [Tooltip("Typical sunbeam radius, in metres.")]
         public float SunbeamRadius = 2.4f;
+        [Tooltip("How strongly a sunbeam lights the floor and anything standing in it. 1 adds the light's full colour.")]
+        public float SunbeamBrightness = 1.3f;
+        [Range(0f, 1f)]
+        [Tooltip("How much the water clears over the middle of a sunbeam. 0 leaves it as murky as anywhere, 1 makes it glass.")]
+        public float SunbeamClearing = 0.6f;
+        [Tooltip("Brightness of the rippling lines of focused light inside a sunbeam. 0 turns them off.")]
+        public float SunbeamCaustics = 1.2f;
 
         [Header("Land")]
         [Tooltip("Vigor lost per second out of the water, as a share of the full bar.")]

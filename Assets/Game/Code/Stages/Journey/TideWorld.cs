@@ -19,6 +19,13 @@ namespace LongMemory
         static readonly int TideSeaId = Shader.PropertyToID("_TideSea");
         static readonly int ShallowId = Shader.PropertyToID("_Shallow");
         static readonly int DeepId = Shader.PropertyToID("_Deep");
+        static readonly int SunbeamsId = Shader.PropertyToID("_Sunbeams");
+        static readonly int SunbeamCountId = Shader.PropertyToID("_SunbeamCount");
+        static readonly int SunbeamLightId = Shader.PropertyToID("_SunbeamLight");
+        static readonly int SunbeamClearingId = Shader.PropertyToID("_SunbeamClearing");
+        static readonly int SunbeamCausticsId = Shader.PropertyToID("_SunbeamCaustics");
+        /// <summary>How many sunbeams the shaders light at once; matches LM_MAX_SUNBEAMS in LMSunbeams.hlsl.</summary>
+        const int LitBeams = 16;
 
         static JourneySettings Tuning => JourneySettings.Instance;
 
@@ -26,8 +33,9 @@ namespace LongMemory
         TideLand _land;
         BandedScatter _scatter;
         Transform _beacon;
-        Material _beamMaterial;
         Material _water;
+        readonly Vector4[] _lit = new Vector4[LitBeams];
+        readonly float[] _litDistance = new float[LitBeams];
 
         public TideLand Land => _land;
 
@@ -40,7 +48,6 @@ namespace LongMemory
             Shader.SetGlobalFloat(TideSeaId, 1f);
             w.BuildGround();
             w.BuildWater();
-            w.BuildBeams();
             w.BuildGoal();
             w._scatter = BandedScatter.Create(go.transform, Materials.Flat, w.Decorate, 0.02f, 2f, 14, seed);
             w._scatter.VisibleShare = new Vector2(0.028f, 0.2f);
@@ -51,6 +58,7 @@ namespace LongMemory
         public void Tick(Vector3 focus, float view, Palette.PoolColors pool)
         {
             _scatter.Tick(focus, view);
+            LightBeams(focus);
             Shader.SetGlobalFloat(IsoViewId, view);
             _water.SetColor(ShallowId, new Color(pool.Shallow.r, pool.Shallow.g, pool.Shallow.b, 0.5f));
             _water.SetColor(DeepId, new Color(pool.Deep.r, pool.Deep.g, pool.Deep.b, 0.93f));
@@ -185,20 +193,38 @@ namespace LongMemory
 
         // ---- Sunbeams and the goal ---------------------------------------------------------------
 
-        void BuildBeams()
+        /// <summary>
+        /// Sends the sunbeams nearest the focus to the shaders, which light the floor and everything in the
+        /// beams, and clear the water over them. Drawn as light rather than as a mesh, so they follow the
+        /// floor over any slope.
+        /// </summary>
+        void LightBeams(Vector3 focus)
         {
-            _beamMaterial = Materials.New("LongMemory/Glow");
-            _beamMaterial.SetFloat("_Pulse", 0.25f);
-            Color light = Color.Lerp(Palette.Amber, Color.white, 0.55f);
-            foreach (var b in _land.Beams)
+            var beams = _land.Beams;
+            int count = 0;
+            for (int b = 0; b < beams.Count; b++)
             {
-                float floor = _land.Height(b.Centre.x, b.Centre.y);
-                var root = new GameObject("Sunbeam").transform;
-                root.SetParent(transform, false);
-                root.position = new Vector3(b.Centre.x, floor + 0.02f, b.Centre.y);
-                var (pool, paint) = Sculpt.Make("Pool", root, TideMeshes.Disc(), _beamMaterial, new Color(light.r, light.g, light.b, 0.2f));
-                pool.transform.localScale = new Vector3(b.Radius, 1f, b.Radius);
+                var beam = beams[b];
+                float d = Vector2.Distance(beam.Centre, new Vector2(focus.x, focus.z)) - beam.Radius;
+                // Insertion into the nearest few, kept in order.
+                int at = count < LitBeams ? count : LitBeams;
+                while (at > 0 && _litDistance[at - 1] > d) at--;
+                if (at >= LitBeams) continue;
+                for (int k = Mathf.Min(count, LitBeams - 1); k > at; k--)
+                {
+                    _lit[k] = _lit[k - 1];
+                    _litDistance[k] = _litDistance[k - 1];
+                }
+                _lit[at] = new Vector4(beam.Centre.x, beam.Centre.y, beam.Radius, b * 1.7f);
+                _litDistance[at] = d;
+                if (count < LitBeams) count++;
             }
+            var t = Tuning;
+            Shader.SetGlobalVectorArray(SunbeamsId, _lit);
+            Shader.SetGlobalFloat(SunbeamCountId, count);
+            Shader.SetGlobalColor(SunbeamLightId, Palette.TideSunlight.linear * t.SunbeamBrightness);
+            Shader.SetGlobalFloat(SunbeamClearingId, t.SunbeamClearing);
+            Shader.SetGlobalFloat(SunbeamCausticsId, t.SunbeamCaustics);
         }
 
         void BuildGoal()
@@ -217,7 +243,7 @@ namespace LongMemory
                 var m = Matrix4x4.TRS(new Vector3(((float)rng.NextDouble() - 0.5f) * 0.6f, y + h * 0.5f, ((float)rng.NextDouble() - 0.5f) * 0.6f),
                     Quaternion.Euler(((float)rng.NextDouble() - 0.5f) * 10f, (float)rng.NextDouble() * 360f, ((float)rng.NextDouble() - 0.5f) * 10f),
                     new Vector3(s, h, s * 0.85f));
-                batch.AddBox(m, Color.Lerp(Palette.Stone, Palette.PaleStone, (float)rng.NextDouble()));
+                batch.AddStone(m, Color.Lerp(Palette.Stone, Palette.PaleStone, (float)rng.NextDouble()));
                 y += h * 0.9f;
             }
             var cairn = batch.Build("Cairn");
@@ -272,7 +298,7 @@ namespace LongMemory
         {
             var scale = new Vector3(s * Range(rng, 0.7f, 1.3f), s * Range(rng, 0.25f, 0.6f) * (flat / 0.45f), s * Range(rng, 0.6f, 1.1f));
             var rot = Quaternion.Euler(Range(rng, -12f, 12f), Range(rng, 0f, 360f), Range(rng, -12f, 12f));
-            batch.AddBox(Matrix4x4.TRS(p + Vector3.up * scale.y * 0.2f, rot, scale), c);
+            batch.AddStone(Matrix4x4.TRS(p + Vector3.up * scale.y * 0.2f, rot, scale), c);
         }
 
         static void Fleck(MeshBatch batch, System.Random rng, Vector3 p, float s, Color c)
@@ -304,9 +330,9 @@ namespace LongMemory
         void OnDestroy()
         {
             foreach (var m in _meshes) if (m != null) Destroy(m);
-            if (_beamMaterial != null) Destroy(_beamMaterial);
             if (_water != null) Destroy(_water);
             Shader.SetGlobalFloat(TideSeaId, 0f);
+            Shader.SetGlobalFloat(SunbeamCountId, 0f);
         }
     }
 }

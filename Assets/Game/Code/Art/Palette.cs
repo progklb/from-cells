@@ -40,6 +40,7 @@ namespace LongMemory
         public static Color TideFloor => Game.TideFloor;
         public static Color TideAlgae => Game.TideAlgae;
         public static Color TideAbyss => Game.TideAbyss;
+        public static Color TideSunlight => Game.TideSunlight;
         public static Color WetSand => Game.WetSand;
         public static Color PlantFood => Game.PlantFood;
         public static Color MeatFood => Game.MeatFood;

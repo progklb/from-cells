@@ -111,6 +111,82 @@ namespace Core
             }
         }
 
+        /// <summary>
+        /// A stone: a unit cube with its corners cut off, so it reads as a chiselled pebble rather than a crate.
+        /// Squash and tilt it with the matrix for variety.
+        /// </summary>
+        public void AddStone(Matrix4x4 m, Color color)
+        {
+            Color c = color.linear;
+            var normalMatrix = m.inverse.transpose;
+            foreach (var face in StoneFaces)
+            {
+                int start = _verts.Count;
+                Vector3 n = normalMatrix.MultiplyVector(face.Normal).normalized;
+                foreach (int v in face.Corners)
+                {
+                    _verts.Add(m.MultiplyPoint3x4(StoneCorners[v]));
+                    _normals.Add(n);
+                    _colors.Add(c);
+                }
+                for (int i = 1; i < face.Corners.Length - 1; i++)
+                {
+                    _tris.Add(start); _tris.Add(start + i); _tris.Add(start + i + 1);
+                }
+            }
+        }
+
+        /// <summary>The middles of a unit cube's twelve edges: the corners of the stone.</summary>
+        static readonly Vector3[] StoneCorners =
+        {
+            new Vector3(.5f, .5f, 0f), new Vector3(.5f, -.5f, 0f), new Vector3(-.5f, .5f, 0f), new Vector3(-.5f, -.5f, 0f),
+            new Vector3(.5f, 0f, .5f), new Vector3(.5f, 0f, -.5f), new Vector3(-.5f, 0f, .5f), new Vector3(-.5f, 0f, -.5f),
+            new Vector3(0f, .5f, .5f), new Vector3(0f, .5f, -.5f), new Vector3(0f, -.5f, .5f), new Vector3(0f, -.5f, -.5f),
+        };
+
+        /// <summary>One face of the stone: its outward normal and its corners, wound to face outward.</summary>
+        readonly struct StoneFace
+        {
+            public readonly Vector3 Normal;
+            public readonly int[] Corners;
+            public StoneFace(Vector3 normal, int[] corners) { Normal = normal; Corners = corners; }
+        }
+
+        /// <summary>Six squares, one per cube face, and eight triangles, one per cut corner.</summary>
+        static readonly StoneFace[] StoneFaces = BuildStoneFaces();
+
+        static StoneFace[] BuildStoneFaces()
+        {
+            var faces = new List<StoneFace>();
+            var normals = new List<Vector3> { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
+            for (int sx = -1; sx <= 1; sx += 2)
+            for (int sy = -1; sy <= 1; sy += 2)
+            for (int sz = -1; sz <= 1; sz += 2)
+                normals.Add(new Vector3(sx, sy, sz).normalized);
+            foreach (var n in normals)
+            {
+                // A face holds the corners that reach furthest along its normal.
+                float best = float.MinValue;
+                foreach (var p in StoneCorners) best = Mathf.Max(best, Vector3.Dot(p, n));
+                var corners = new List<int>();
+                for (int i = 0; i < StoneCorners.Length; i++)
+                    if (Vector3.Dot(StoneCorners[i], n) > best - 1e-4f) corners.Add(i);
+                // Order them by angle around the normal, so each fan triangle's (b - a) × (c - a) points
+                // outward: the winding Unity draws as a front face.
+                Vector3 centre = Vector3.zero;
+                foreach (int i in corners) centre += StoneCorners[i];
+                centre /= corners.Count;
+                Vector3 u = (StoneCorners[corners[0]] - centre).normalized, w = Vector3.Cross(n, u);
+                corners.Sort((a, b) =>
+                {
+                    Vector3 da = StoneCorners[a] - centre, db = StoneCorners[b] - centre;
+                    return Mathf.Atan2(Vector3.Dot(da, w), Vector3.Dot(da, u)).CompareTo(Mathf.Atan2(Vector3.Dot(db, w), Vector3.Dot(db, u)));
+                });
+                faces.Add(new StoneFace(n, corners.ToArray()));
+            }
+            return faces.ToArray();
+        }
+
         /// <summary>An upward quad at a given height, with its own colour.</summary>
         public void AddQuadUp(Vector3 center, float halfSize, Color color)
         {

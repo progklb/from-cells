@@ -1,4 +1,4 @@
-// Unlit vertex-coloured light and shade: sunbeams, the ground's glow, gull shadows and the journey's trail.
+// Unlit vertex-coloured light and shade: the goal's ring and beacon, gull shadows and the journey's trail.
 // Additive by default; set _Dst to 10 (one minus source alpha) for darkening shapes such as shadows.
 Shader "LongMemory/Glow"
 {
