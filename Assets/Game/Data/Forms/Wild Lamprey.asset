@@ -13,18 +13,12 @@ MonoBehaviour:
   m_Name: Wild Lamprey
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Lamprey
-  Epithet: A mouth with a body behind it
   Blurb: It owns the deep end of the pool.
-  Hint: WASD or hold the left mouse button to swim. Touch anything smaller than you
-    to eat it.
   Size: 26
-  GrowsTo: 1.2
-  GrowthNeeded: 30
   Speed: 3
   Acceleration: 0.3
   TurnRate: 200
   Vigor: 8
-  Knacks: 0
   Habitat: 0
   Body: {r: 0.25, g: 0.3, b: 0.33, a: 1}
   Accent: {r: 0.5, g: 0.5, b: 0.45, a: 1}

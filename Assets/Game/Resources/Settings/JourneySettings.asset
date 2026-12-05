@@ -13,13 +13,83 @@ MonoBehaviour:
   m_Name: JourneySettings
   m_EditorClassIdentifier: LongMemory::LongMemory.JourneySettings
   Enabled: 1
-  Forms:
+  Sizes:
+  - Title: Protocell
+    Epithet: A membrane with an appetite
+    Blurb: A speck in a warm pool. Everything smaller than you is food; everything
+      bigger is weather.
+    Size: 0.3
+    GeneRoom: 4
+    GrowCost:
+      Sugar: 0
+      Protein: 0
+      Mineral: 0
+      Lumen: 0
+    Jointed: 0
+    Segments: 1
+    CanLeaveWater: 0
+  - Title: Plankton
+    Epithet: Adrift, and hungry
+    Blurb: Big enough to be noticed. The motes are smaller now, and so are you, to
+      the things that hunt.
+    Size: 0.75
+    GeneRoom: 6
+    GrowCost:
+      Sugar: 8
+      Protein: 0
+      Mineral: 2
+      Lumen: 2
+    Jointed: 0
+    Segments: 1
+    CanLeaveWater: 0
+  - Title: Krill
+    Epithet: A body in sections
+    Blurb: Jointed now. Cilia grow as legs, mandibles as claws, and a tail whip opens
+      into a fan.
+    Size: 1.9
+    GeneRoom: 8
+    GrowCost:
+      Sugar: 10
+      Protein: 4
+      Mineral: 3
+      Lumen: 0
+    Jointed: 1
+    Segments: 5
+    CanLeaveWater: 0
+  - Title: Shrimp
+    Epithet: Armour, and a reason to use it
+    Blurb: Heavy enough to stand. With legs enough under you, the shallows lead up
+      onto the sand.
+    Size: 4.5
+    GeneRoom: 11
+    GrowCost:
+      Sugar: 12
+      Protein: 8
+      Mineral: 5
+      Lumen: 0
+    Jointed: 1
+    Segments: 6
+    CanLeaveWater: 1
+  - Title: Crawler
+    Epithet: Lungs, of a kind
+    Blurb: The largest thing in the pool. The beach is open, and the dunes beyond
+      it.
+    Size: 11
+    GeneRoom: 14
+    GrowCost:
+      Sugar: 14
+      Protein: 12
+      Mineral: 8
+      Lumen: 4
+    Jointed: 1
+    Segments: 7
+    CanLeaveWater: 1
+  Bodies:
   - {fileID: 11400000, guid: cfd2386a19263414ebb672986852e83e, type: 2}
   - {fileID: 11400000, guid: ed5daa9a5f7f7a240902cac73d6a1c7a, type: 2}
   - {fileID: 11400000, guid: d5496c51c5d69c549aa970593ee3425b, type: 2}
   - {fileID: 11400000, guid: 6dc2e5d1a5b218444abca6bd69c98b31, type: 2}
   - {fileID: 11400000, guid: c6660a9a81c2cbf41b0e88ab5f805512, type: 2}
-  Wildlife:
   - {fileID: 11400000, guid: ab048a469c882a744a6c2232406706ef, type: 2}
   - {fileID: 11400000, guid: 5b8115700de645247a885e173e9ce2da, type: 2}
   Pitch: 35
@@ -28,31 +98,52 @@ MonoBehaviour:
   ZoomStiffness: 14
   Lookahead: 0.35
   ZoomRange: {x: 0.6, y: 1.6}
+  EditorView: 0.9
   EatRatio: 0.72
   ThreatRatio: 1.45
   SnapRatio: 1.5
-  MoteGrowth: 1
-  MealGrowth: 4
+  LumenShare: 0.2
+  GritShare: 0.2
+  MealProtein: 2
+  RemainsInsight: 0.3
+  Toughness: 3
   BiteDamage: 1
   BiteCooldown: 1.1
   Mercy: 1.2
   Regeneration: 0.03
-  DeathGrowthLoss: 0.3
+  SunbeamMending: 0.25
+  DeathNutrientLoss: 0.25
   RespawnDelay: 1.6
+  FrostDrain: 0.02
+  ScorchDrain: 0.02
+  BaseSpeed: 2.6
+  Acceleration: 0.3
+  TurnRate: 420
+  LandPace: 0.75
   DashSpeed: 3.2
   DashTime: 0.22
   DashCooldown: 1
   SnapReach: 1.1
   SnapCooldown: 0.45
   SnapDamage: 2
-  BaskGrowth: 1.2
-  BaskMending: 0.25
   SpineDamage: 1
+  VenomDamage: 1.5
+  VenomRadius: 1.4
+  SightView: 0.2
+  CharmStealth: 0.6
+  LegsToWalk: 4
+  BitesToLearnSpines: 3
+  CloseCall: 0.3
+  GritToLearnShell: 6
+  FrostToLearnFur: 10
+  CompanyToLearnLure: 10
+  CompanyDistance: 2.5
   Motes: 34
   Prey: 7
   Peers: 4
   Hunters: 2
-  HuntersFrom: 0.35
+  HuntersAfter: 20
+  FirstSizeHunters: 1
   Sense: 4.5
   GrudgeSense: 1.6
   WildPace: 0.7

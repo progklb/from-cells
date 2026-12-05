@@ -13,19 +13,13 @@ MonoBehaviour:
   m_Name: 02 Diatom
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Diatom
-  Epithet: A glass house that drinks the light
   Blurb: Silica walls and a hunger for the sun. The beams that reach the pool floor
     feed you now.
-  Hint: Rest in the sunbeams to feed on light. Your spines prick anything that bites
-    you.
   Size: 0.75
-  GrowsTo: 1.6
-  GrowthNeeded: 45
   Speed: 2.8
   Acceleration: 0.35
   TurnRate: 300
   Vigor: 3
-  Knacks: 3
   Habitat: 0
   Body: {r: 0.78, g: 0.72, b: 0.42, a: 1}
   Accent: {r: 0.9, g: 0.88, b: 0.74, a: 1}

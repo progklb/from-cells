@@ -13,18 +13,13 @@ MonoBehaviour:
   m_Name: 03 Krill
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Krill
-  Epithet: Lit from within, and quick
   Blurb: A jointed body, a tail that can throw you clear, and lights along your sides
     that the deep can see.
-  Hint: 'Space to dash: a flick of the tail. Hunters are fast, but not that fast.'
   Size: 1.9
-  GrowsTo: 1.6
-  GrowthNeeded: 60
   Speed: 4
   Acceleration: 0.25
   TurnRate: 420
   Vigor: 4
-  Knacks: 4
   Habitat: 0
   Body: {r: 0.85, g: 0.5, b: 0.42, a: 1}
   Accent: {r: 0.95, g: 0.72, b: 0.56, a: 1}

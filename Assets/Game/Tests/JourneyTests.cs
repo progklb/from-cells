@@ -4,87 +4,165 @@ using UnityEngine;
 
 namespace LongMemory.Tests
 {
-    public class LifeCycleTests
+    public class SizeLadderTests
     {
-        readonly List<LifeForm> _made = new List<LifeForm>();
-
-        LifeForm Form(float size, float need, Knack knacks = Knack.None)
+        static List<SizeClass> Sizes() => new List<SizeClass>
         {
-            var f = ScriptableObject.CreateInstance<LifeForm>();
-            f.Size = size;
-            f.GrowsTo = 2f;
-            f.GrowthNeeded = need;
-            f.Knacks = knacks;
-            _made.Add(f);
-            return f;
-        }
+            new SizeClass { Title = "Small", Size = 1f, GeneRoom = 4 },
+            new SizeClass { Title = "Large", Size = 3f, GeneRoom = 8, GrowCost = new NutrientBag(5, 2) },
+        };
 
-        [TearDown]
-        public void Clean()
+        [Test]
+        public void GrowingCostsNutrientsAndGivesRoomForGenes()
         {
-            foreach (var f in _made) Object.DestroyImmediate(f);
-            _made.Clear();
+            var ladder = new SizeLadder(Sizes());
+            var held = new NutrientBag(6, 3);
+            Assert.IsTrue(ladder.Grow(ref held));
+            Assert.AreEqual(3f, ladder.Size);
+            Assert.AreEqual(8, ladder.Current.GeneRoom);
+            Assert.AreEqual(new NutrientBag(1, 1), held);
         }
 
         [Test]
-        public void FeedingRipensOnceAndStopsAtTheNeed()
+        public void YouCannotGrowWithoutEveryNutrientItAsksFor()
         {
-            var life = new LifeCycle(new[] { Form(1f, 10f), Form(3f, 10f) });
-            int ripened = 0;
-            life.Ripened += () => ripened++;
-            life.Feed(6f);
-            Assert.IsFalse(life.Ripe);
-            life.Feed(6f);
-            life.Feed(6f);
-            Assert.IsTrue(life.Ripe);
-            Assert.AreEqual(10f, life.Growth, 0.001f);
-            Assert.AreEqual(1, ripened);
+            var ladder = new SizeLadder(Sizes());
+            var held = new NutrientBag(50, 1);
+            Assert.IsFalse(ladder.Grow(ref held));
+            Assert.AreEqual(0, ladder.Index);
+            Assert.AreEqual(new NutrientBag(50, 1), held);
         }
 
         [Test]
-        public void BodyGrowsWithinAFormAndJumpsAtTheChange()
+        public void ReadinessCountsOnlyWhatTheCostAsksFor()
         {
-            var life = new LifeCycle(new[] { Form(1f, 10f), Form(3f, 10f) });
-            Assert.AreEqual(1f, life.Size, 0.001f);
-            life.Feed(5f);
-            Assert.AreEqual(1.5f, life.Size, 0.001f);
-            life.Feed(5f);
-            life.Advance();
-            Assert.AreEqual(3f, life.Size, 0.001f);
-            Assert.AreEqual(0f, life.Growth);
+            var ladder = new SizeLadder(Sizes());
+            Assert.AreEqual(5f / 7f, ladder.Readiness(new NutrientBag(50)), 0.001f);
+            Assert.AreEqual(1f, ladder.Readiness(new NutrientBag(5, 2)), 0.001f);
         }
 
         [Test]
-        public void LaterFormsKeepEarlierKnacks()
+        public void TheLargestSizeGrowsNoFurther()
         {
-            var life = new LifeCycle(new[] { Form(1f, 1f, Knack.Bask), Form(2f, 1f, Knack.Dash) });
-            life.Advance();
-            Assert.IsTrue(life.Has(Knack.Bask));
-            Assert.IsTrue(life.Has(Knack.Dash));
-            Assert.IsFalse(life.Has(Knack.Snap));
+            var ladder = new SizeLadder(Sizes());
+            ladder.Set(1);
+            var held = new NutrientBag(99, 99, 99, 99);
+            Assert.IsTrue(ladder.IsFinal);
+            Assert.IsFalse(ladder.Grow(ref held));
+            Assert.AreEqual(1, ladder.Index);
         }
 
         [Test]
-        public void TheLastFormNeverRipens()
+        public void TheDefaultSizesGetBiggerAndRoomier()
         {
-            var life = new LifeCycle(new[] { Form(1f, 1f), Form(2f, 1f) });
-            life.Advance();
-            life.Feed(100f);
-            Assert.IsTrue(life.IsFinal);
-            Assert.IsFalse(life.Ripe);
-            life.Advance();
-            Assert.AreEqual(1, life.Index);
+            var sizes = JourneySettings.Instance.Sizes;
+            Assert.Greater(sizes.Count, 1);
+            for (int i = 1; i < sizes.Count; i++)
+            {
+                Assert.Greater(sizes[i].Size, sizes[i - 1].Size);
+                Assert.GreaterOrEqual(sizes[i].GeneRoom, sizes[i - 1].GeneRoom);
+                Assert.Greater(sizes[i].GrowCost.Total, 0, "growing is never free");
+            }
+        }
+    }
+
+    public class TideKitTests
+    {
+        static readonly SizeClass Big = new SizeClass { Size = 5f, CanLeaveWater = true, Jointed = true };
+        static readonly SizeClass Small = new SizeClass { Size = 1f };
+
+        static Genome With(params PartGene[] parts)
+        {
+            var g = new Genome();
+            g.Parts.AddRange(parts);
+            return g;
+        }
+
+        static TideKit Kit(Genome g, SizeClass size) => TideKit.Of(g, g.ComputeTraits(), size, 4);
+
+        [Test]
+        public void ABodyNeedsEnoughLegsAndEnoughSizeToWalk()
+        {
+            var legs = With(new PartGene(PartKind.Cilia, 0.4f), new PartGene(PartKind.Cilia, 0.6f));
+            Assert.AreEqual(4, Kit(legs, Big).Legs, "mirrored rows count twice");
+            Assert.IsTrue(Kit(legs, Big).CanWalk);
+            Assert.IsFalse(Kit(legs, Small).CanWalk, "too small to stand");
+            Assert.IsFalse(Kit(With(new PartGene(PartKind.Cilia, 0.4f)), Big).CanWalk, "one pair is not enough");
         }
 
         [Test]
-        public void BeingTornApartCostsAShareOfGrowth()
+        public void EachVerbComesFromAGene()
         {
-            var life = new LifeCycle(new[] { Form(1f, 10f), Form(2f, 10f) });
-            life.Feed(8f);
-            life.Lose(0.3f);
-            Assert.AreEqual(5f, life.Growth, 0.001f);
-            life.Lose(1f);
-            Assert.AreEqual(0f, life.Growth);
+            var plain = Kit(With(new PartGene(PartKind.Filter, 0f)), Small);
+            Assert.IsFalse(plain.CanDash);
+            Assert.IsFalse(plain.CanSnap);
+            Assert.IsTrue(plain.EatsMotes);
+            Assert.IsFalse(plain.EatsCreatures);
+
+            var armed = Kit(With(new PartGene(PartKind.Jaw, 0f), new PartGene(PartKind.Jet, 1f)), Small);
+            Assert.IsTrue(armed.CanDash);
+            Assert.IsTrue(armed.CanSnap);
+            Assert.IsTrue(armed.EatsCreatures);
+            Assert.IsFalse(armed.EatsMotes);
+        }
+
+        [Test]
+        public void TheShoreSaysWhatIsMissing()
+        {
+            var kit = Kit(With(new PartGene(PartKind.Cilia, 0.4f)), Big);
+            StringAssert.Contains("2", kit.WhyNotAshore(Big, 4));
+            Assert.IsNotNull(Kit(With(), Small).WhyNotAshore(Small, 4));
+        }
+    }
+
+    public class TideDiscoveryTests
+    {
+        static Lineage Fresh() => new Lineage();
+
+        [Test]
+        public void PainTeachesJetsAndRepeatedPainTeachesSpines()
+        {
+            var lineage = Fresh();
+            var d = new TideDiscovery(lineage, new System.Random(1));
+            d.Bitten(0.9f);
+            Assert.IsTrue(lineage.Knows(PartKind.Jet));
+            Assert.IsFalse(lineage.Knows(PartKind.Spike));
+            for (int i = 1; i < JourneySettings.Instance.BitesToLearnSpines; i++) d.Bitten(0.9f);
+            Assert.IsTrue(lineage.Knows(PartKind.Spike));
+        }
+
+        [Test]
+        public void WhatYouEatTeachesYou()
+        {
+            var lineage = Fresh();
+            var d = new TideDiscovery(lineage, new System.Random(1));
+            d.Ate(Nutrient.Lumen);
+            Assert.IsTrue(lineage.Knows(PartKind.Eyespot));
+            for (int i = 0; i < JourneySettings.Instance.GritToLearnShell; i++) d.Ate(Nutrient.Mineral);
+            Assert.IsTrue(lineage.Knows(PartKind.Shell));
+        }
+
+        [Test]
+        public void WatchingAHunterFeedTeachesJaws()
+        {
+            var lineage = Fresh();
+            new TideDiscovery(lineage, new System.Random(1)).Witnessed();
+            Assert.IsTrue(lineage.Knows(PartKind.Jaw));
+        }
+    }
+
+    public class LabRoomTests
+    {
+        [Test]
+        public void GrowingMidEditGivesTheLabMoreRoom()
+        {
+            var session = new GameSession(3);
+            session.Nutrients = new NutrientBag(99, 99, 99, 99);
+            session.Lineage.LearnEverything();
+            var lab = new EvolutionLab(session, new NutrientPricing(session), session.Player.Parts.Count, session.Lineage.Knows);
+            Assert.IsFalse(lab.TryAdd(new PartGene(PartKind.Spike, 0.5f)), "the body is full");
+            lab.Resize(lab.Capacity + 2);
+            Assert.IsTrue(lab.TryAdd(new PartGene(PartKind.Spike, 0.5f)));
         }
     }
 

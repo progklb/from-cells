@@ -2,23 +2,26 @@ using UnityEngine;
 
 namespace LongMemory
 {
-    /// <summary>The tide's debug controls: growing, skipping forms, and jumping to the shore or the dunes.</summary>
+    /// <summary>The tide's debug controls: nutrients, genes, sizes, ready-made bodies, and jumps to the shore or the dunes.</summary>
     public sealed partial class JourneyStage
     {
         public void BuildDevMenu(DevMenu menu)
         {
             menu.Header("The tide");
-            menu.Readout(() => _life == null ? "" :
-                $"{_life.Form.Title}  {_life.Progress,4:P0}  size {_life.Size:0.00} m  view {_camera.View:0.0} m");
+            menu.Readout(() => _ladder == null ? "" :
+                $"{_ladder.Current.Title}  size {_ladder.Size:0.00} m  view {_camera.View:0.0} m  genes {Session.Player.Parts.Count}/{_ladder.Current.GeneRoom}");
             menu.Readout(() => _wilds == null ? "" :
-                $"motes {_wilds.MoteCount}  creatures {_wilds.Denizens.Count}  inland {_land.Inland(_player.Position):0} m  {(_player.InWater ? "wet" : "dry")}");
-            menu.Button("+25% growth", () => _life.Feed(_life.Form.GrowthNeeded * 0.25f));
-            menu.Button("Next form", () => _life.Feed(_life.Form.GrowthNeeded));
-            menu.Button("Become the last form", DevBecomeLast);
+                $"{Session.Nutrients}  motes {_wilds.MoteCount}  creatures {_wilds.Denizens.Count}  {(_player.InWater ? "wet" : "dry")}  legs {_player.Kit.Legs}{(_player.Kit.CanWalk ? " walks" : "")}");
+            menu.Button("+10 of each nutrient", () => Session.Nutrients += new NutrientBag(10, 10, 10, 10));
+            menu.Button("Learn every gene", () => Session.Lineage.LearnEverything());
+            menu.Button("Open the genome editor", () => { if (_lab == null) OpenLab(); });
+            menu.Button("Grow a size", () => DevSetSize(_ladder.Index + 1));
+            menu.Button("Rebuild the body", Rebuild);
+            menu.Button("Make me a walker", DevWalker);
             menu.Button("Go to the waterline", () => Teleport(TideLand.FromAxes(_land.Coast(0f) - 12f, 0f)));
             menu.Button("Go near the dunes", () => Teleport(_land.Goal - (_land.Goal - Vector3.zero).normalized * 40f));
             menu.Button("Go to a puddle", () => { var p = _land.Puddles[0]; Teleport(new Vector3(p.Centre.x, 0f, p.Centre.y) - new Vector3(1f, 0f, 1f) * p.Radius); });
-            menu.Button("Go to the cairn", () => { DevBecomeLast(); Teleport(_land.Goal + Vector3.right * 5f); });
+            menu.Button("Go to the cairn", () => { DevWalker(); Teleport(_land.Goal + Vector3.right * 5f); });
             menu.Button("Hurt me", () => _player.Bite(1f, _player.Position + Vector3.right));
         }
 
@@ -28,13 +31,31 @@ namespace LongMemory
             if (DevSettings.God) _player.Mend(1f);
         }
 
-        void DevBecomeLast()
+        void DevSetSize(int index)
         {
-            if (_life.IsFinal) return;
-            while (!_life.IsFinal) _life.Advance();
-            var old = _player.Wear(_life.Form);
+            _ladder.Set(index);
+            Rebuild();
+        }
+
+        /// <summary>The last size, with two pairs of legs, a shell, jaws and a jet: everything the shore asks for.</summary>
+        void DevWalker()
+        {
+            _ladder.Set(_ladder.Count - 1);
+            var g = Session.Player;
+            Session.Lineage.LearnEverything();
+            while (g.Count(PartKind.Cilia) < Tuning.LegsToWalk && g.Parts.Count < Genome.MaxParts)
+                g.Parts.Add(new PartGene(PartKind.Cilia, 0.35f + g.Count(PartKind.Cilia) * 0.08f, 0f, 1f, true));
+            if (!g.Has(PartKind.Jaw)) g.Parts.Add(new PartGene(PartKind.Jaw, 0f, 0f, 1f, false));
+            if (!g.Has(PartKind.Jet)) g.Parts.Add(new PartGene(PartKind.Jet, 0.85f, 1f, 1f, false));
+            if (!g.Has(PartKind.Shell)) g.Parts.Add(new PartGene(PartKind.Shell, 0.5f, 1f, 1f, true));
+            Rebuild();
+        }
+
+        void Rebuild()
+        {
+            var old = _player.Wear(Session.Player);
             if (old != null) Destroy(old.gameObject);
-            ShowForm();
+            Refit();
         }
 
         void Teleport(Vector3 at)

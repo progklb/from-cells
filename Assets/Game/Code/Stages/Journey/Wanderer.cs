@@ -6,19 +6,20 @@ using UnityEngine.InputSystem;
 namespace LongMemory
 {
     /// <summary>
-    /// The player across the whole journey: one creature that changes body but keeps its controls. Moves
-    /// relative to the camera (WASD, or hold the left mouse button), uses whichever knacks its forms have
-    /// taught it, keeps its vigor, and dries out on land.
+    /// The player across the whole tide: one creature whose body is its genome. Moves relative to the camera
+    /// (WASD, or hold the left mouse button), and can do only what its genes allow: jets dash, jaws snap,
+    /// enough legs on a big enough body walk ashore, a shell keeps it wet and armoured. Keeps its vigor, and
+    /// dries out on land.
     /// </summary>
     public sealed class Wanderer : MonoBehaviour
     {
         static JourneySettings Tuning => JourneySettings.Instance;
 
-        LifeCycle _life;
+        SizeLadder _ladder;
         TideLand _land;
         Camera _camera;
         Transform _holder, _marker;
-        FormBody _body;
+        GenomeBody _body;
         Vector3 _velocity;
         float _heading, _vigor = 1f, _mercy, _dash, _dashCool, _snapCool, _dead, _shownSize, _bob;
         Vector3 _dashDir;
@@ -27,26 +28,32 @@ namespace LongMemory
         public event Action Dashed, Died, Revived;
         public event Action<Vector3> Hurt;
 
-        public static Wanderer Create(Transform parent, LifeCycle life, TideLand land, Camera camera, Vector3 at)
+        public static Wanderer Create(Transform parent, SizeLadder ladder, TideKit kit, TideLand land, Camera camera, Vector3 at)
         {
             var go = new GameObject("Wanderer");
             go.transform.SetParent(parent, false);
             var w = go.AddComponent<Wanderer>();
-            w._life = life;
+            w._ladder = ladder;
+            w.Kit = kit;
             w._land = land;
             w._camera = camera;
             w._holder = new GameObject("Body").transform;
             w._holder.SetParent(go.transform, false);
-            w._shownSize = life.Size;
+            w._shownSize = ladder.Size;
             var (marker, _) = Sculpt.Make("Marker", go.transform, TideMeshes.Ring(), Materials.Glow, new Color(Palette.Accent.r, Palette.Accent.g, Palette.Accent.b, 0.35f));
             w._marker = marker.transform;
             w.transform.position = land.Surface(at);
-            w.Wear(life.Form);
+            w._heading = 0f;
             return w;
         }
 
-        public FormBody Body => _body;
-        public float Size => _life.Size;
+        public GenomeBody Body => _body;
+        public float Size => _ladder.Size;
+        /// <summary>What the genome lets the body do. Set again whenever the genome or the size changes.</summary>
+        public TideKit Kit { get; set; }
+        /// <summary>How hard the planet's frost and scorch are biting right now, 0 to 1. Set by the stage.</summary>
+        public float Frost { get; set; }
+        public float Scorch { get; set; }
         public bool Alive => _dead <= 0f;
         public float Vigor => _vigor;
         public Vector3 Position => transform.position;
@@ -55,20 +62,34 @@ namespace LongMemory
         public Vector3 Velocity => _velocity;
         public Vector3 Forward => Quaternion.Euler(0f, _heading, 0f) * Vector3.forward;
         public bool InWater { get; private set; } = true;
-        /// <summary>0 out of the light, up to 1 at the middle of a sunbeam, if this form can bask.</summary>
+        /// <summary>0 out of the light, up to 1 at the middle of a sunbeam.</summary>
         public float Basking { get; private set; }
         /// <summary>While held, the wanderer ignores input: for cutscenes and metamorphosis.</summary>
         public bool Held { get; set; }
         public bool Dashing => _dash > 0f;
 
-        /// <summary>Puts on a new body and returns the old one, detached, for the caller to dissolve.</summary>
-        public FormBody Wear(LifeForm form)
+        /// <summary>Builds the body again from the genome at the current size, and returns the old one, detached, for the caller to dissolve.</summary>
+        public GenomeBody Wear(Genome genome)
         {
             var old = _body;
             if (old != null) old.transform.SetParent(transform.parent, true);
-            _body = FormBody.Create(_holder, form);
+            _body = GenomeBody.Create(_holder, genome, _ladder.Current);
             _body.transform.localRotation = Quaternion.identity;
             return old;
+        }
+
+        /// <summary>Turns the body to face a direction at once, as the genome editor does to show it side on.</summary>
+        public void Face(Vector3 dir)
+        {
+            dir = Flat(dir);
+            if (dir.sqrMagnitude > 0.0001f) _heading = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>Animates the body in place without moving or ageing it: for while the world is paused.</summary>
+        public void Idle(float dt)
+        {
+            _velocity = Vector3.zero;
+            Pose(dt, 0f);
         }
 
         public void Mend(float share) => _vigor = Mathf.Clamp01(_vigor + share);
@@ -78,7 +99,7 @@ namespace LongMemory
         {
             if (!Alive || _mercy > 0f || DevSettings.God) return false;
             _mercy = Tuning.Mercy;
-            _vigor -= damage / Mathf.Max(0.5f, _life.Form.Vigor);
+            _vigor -= damage * (1f - Kit.Armour) / Mathf.Max(0.5f, Tuning.Toughness);
             var away = Flat(transform.position - from).normalized;
             _velocity += away * Size * 6f;
             _body.Flash(1f);
@@ -108,18 +129,18 @@ namespace LongMemory
                 return;
             }
 
-            var form = _life.Form;
-            float top = form.Speed * Size * (InWater ? 1f : 0.75f);
+            var t = Tuning;
+            float top = t.BaseSpeed * Kit.Traits.Speed * Size * (InWater ? 1f : t.LandPace);
             Vector3 wish = Held ? Vector3.zero : ReadMove() * top;
 
-            if (!Held) ReadKnacks(wish);
+            if (!Held) ReadActions(wish);
             if (_dash > 0f)
             {
                 _dash -= dt;
-                wish = _dashDir * top * Tuning.DashSpeed;
+                wish = _dashDir * top * t.DashSpeed * (1f + 0.2f * Mathf.Max(0f, Kit.Traits.Jets - 1f));
             }
 
-            float k = 1f - Mathf.Exp(-dt / Mathf.Max(0.02f, _dash > 0f ? 0.05f : form.Acceleration));
+            float k = 1f - Mathf.Exp(-dt / Mathf.Max(0.02f, _dash > 0f ? 0.05f : t.Acceleration));
             _velocity = Vector3.Lerp(_velocity, wish, k);
             Move(dt);
 
@@ -127,7 +148,7 @@ namespace LongMemory
             if (speed > Size * 0.2f)
             {
                 float want = Mathf.Atan2(_velocity.x, _velocity.z) * Mathf.Rad2Deg;
-                _heading = Mathf.MoveTowardsAngle(_heading, want, form.TurnRate * dt * (_dash > 0f ? 3f : 1f));
+                _heading = Mathf.MoveTowardsAngle(_heading, want, t.TurnRate * dt * (_dash > 0f ? 3f : 1f));
             }
 
             UpdateVitals(dt);
@@ -176,12 +197,12 @@ namespace LongMemory
             return true;
         }
 
-        void ReadKnacks(Vector3 wish)
+        void ReadActions(Vector3 wish)
         {
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             bool dash = kb != null && (kb.spaceKey.wasPressedThisFrame || kb.leftShiftKey.wasPressedThisFrame);
-            if (dash && _life.Has(Knack.Dash) && _dashCool <= 0f)
+            if (dash && Kit.CanDash && _dashCool <= 0f)
             {
                 _dash = Tuning.DashTime;
                 _dashCool = Tuning.DashCooldown;
@@ -190,7 +211,7 @@ namespace LongMemory
                 Dashed?.Invoke();
             }
             bool snap = (mouse != null && mouse.rightButton.wasPressedThisFrame) || (kb != null && kb.fKey.wasPressedThisFrame);
-            if (snap && _life.Has(Knack.Snap) && _snapCool <= 0f)
+            if (snap && Kit.CanSnap && _snapCool <= 0f)
             {
                 _snapCool = Tuning.SnapCooldown;
                 _body.Snap();
@@ -203,9 +224,9 @@ namespace LongMemory
         {
             var pos = transform.position;
             var next = pos + _velocity * dt;
-            if (!_life.Form.CanWalk && !_land.IsWater(next))
+            if (!Kit.CanWalk && !_land.IsWater(next))
             {
-                // Water forms slide along the waterline instead of crossing it.
+                // A body that cannot walk slides along the waterline instead of crossing it.
                 var alongX = new Vector3(next.x, 0f, pos.z);
                 var alongZ = new Vector3(pos.x, 0f, next.z);
                 if (_land.IsWater(alongX)) { next = alongX; _velocity.z = 0f; }
@@ -223,12 +244,16 @@ namespace LongMemory
         {
             var t = Tuning;
             Basking = 0f;
-            if (_life.Has(Knack.Bask) && InWater && _land.InSunbeam(transform.position, out float light)) Basking = light;
+            if (InWater && _land.InSunbeam(transform.position, out float light)) Basking = light;
 
-            if (!InWater) _vigor -= t.Drying * dt;
-            else if (_life.Form.CanWalk) _vigor += t.Soaking * dt;
+            var traits = Kit.Traits;
+            // A shell holds water in, so an armoured body dries more slowly.
+            if (!InWater) _vigor -= t.Drying * (1f - Kit.Armour) * dt;
+            else if (Kit.CanWalk) _vigor += t.Soaking * dt;
             else _vigor += t.Regeneration * dt;
-            _vigor += Basking * t.BaskMending * dt;
+            _vigor += Basking * t.SunbeamMending * dt;
+            _vigor -= Frost * t.FrostDrain * (1f - Mathf.Clamp01(traits.FrostGuard)) * dt;
+            _vigor -= Scorch * t.ScorchDrain * (InWater ? 0.5f : 1f) * (1f - Mathf.Clamp01(traits.HeatGuard)) * dt;
             if (DevSettings.God) _vigor = 1f;
             _vigor = Mathf.Min(1f, _vigor);
             if (_vigor <= 0f) Die();

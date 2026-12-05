@@ -3,9 +3,10 @@ using UnityEngine;
 namespace LongMemory
 {
     /// <summary>
-    /// One wild creature on the journey, wearing one of the life forms at its own size. Prey flee from
+    /// One wild creature in the tide, wearing one of the bodies of the wild at its own size. Prey flee from
     /// you once you could eat them, peers keep to themselves, and hunters come for you once they are big
-    /// enough, from further off if their species bears a grudge.
+    /// enough, from further off if their species bears a grudge and less readily if you carry a lure. A
+    /// hunter with nothing better to do chases smaller creatures.
     /// </summary>
     public sealed class Denizen : MonoBehaviour
     {
@@ -25,6 +26,9 @@ namespace LongMemory
         public float Health { get; set; }
         public Color Colour { get; private set; }
         public Vector3 Centre => _holder.position;
+        /// <summary>Seconds before the player can ram this creature again.</summary>
+        public float Guard { get; set; }
+        public bool Afraid => _afraid > 0f;
 
         public static Denizen Create(Transform parent, LifeForm form, float size, Role role, Species species, Vector3 at, Color tint)
         {
@@ -63,9 +67,10 @@ namespace LongMemory
         public void Frighten(float seconds) => _afraid = Mathf.Max(_afraid, seconds);
 
         /// <summary>Moves and thinks for one frame. Returns true if it bites the player this frame.</summary>
-        public bool Tick(float dt, Wanderer player, TideLand land)
+        public bool Tick(float dt, Wanderer player, TideLand land, Denizen quarry = null)
         {
             _cool -= dt;
+            Guard -= dt;
             _stun -= dt;
             _afraid -= dt;
             float speed = Form.Speed * Size * Tuning.WildPace;
@@ -80,6 +85,7 @@ namespace LongMemory
             float dist = to.magnitude;
             float sense = Tuning.Sense * Size;
             if (Kind == Role.Hunter && Species != null && Species.IsHostile) sense *= Tuning.GrudgeSense;
+            if (Kind == Role.Hunter) sense *= 1f - Mathf.Clamp01(player.Kit.Traits.Charm * Tuning.CharmStealth);
             bool threat = Kind == Role.Hunter && SizeRules.Threatens(Size, player.Size);
 
             if (player.Alive && dist < sense)
@@ -88,6 +94,12 @@ namespace LongMemory
                 else if (threat) desire = to / Mathf.Max(dist, 0.001f) * speed * 1.2f;
             }
             else if (_afraid > 0f) desire = -to / Mathf.Max(dist, 0.001f) * speed;
+            else if (quarry != null)
+            {
+                var chase = quarry.transform.position - pos;
+                chase.y = 0f;
+                desire = chase.normalized * speed * 1.1f;
+            }
 
             if (_stun > 0f) desire *= 0.15f;
             _velocity = Vector3.Lerp(_velocity, desire, 1f - Mathf.Exp(-dt * 3f));

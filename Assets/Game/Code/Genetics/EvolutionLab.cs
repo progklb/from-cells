@@ -39,7 +39,17 @@ namespace LongMemory
         public int Biomass => _session.Biomass;
         public IGenePricing Pricing { get; }
         /// <summary>How many genes this body has room for. In the pool it grows with size.</summary>
-        public int Capacity { get; }
+        public int Capacity { get; private set; }
+
+        /// <summary>Gives the body room for a different number of genes, as when it grows mid-edit.</summary>
+        public void Resize(int capacity)
+        {
+            Capacity = Math.Min(Math.Max(0, capacity), Genome.MaxParts);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Tells the views that something outside the lab changed what it shows, such as the nutrients held.</summary>
+        public void Touch() => Changed?.Invoke();
 
         /// <summary>Raised after any change to the genome so that views can rebuild.</summary>
         public event Action Changed;

@@ -13,19 +13,13 @@ MonoBehaviour:
   m_Name: 05 Crawler
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Crawler
-  Epithet: Lungs, of a kind
   Blurb: Legs that can hold you up out of the water, and a body that can breathe
     air for a while. The beach is open.
-  Hint: Walk up the beach to the cairn on the dunes. Puddles keep you wet. Watch
-    for shadows.
   Size: 11
-  GrowsTo: 1.3
-  GrowthNeeded: 60
   Speed: 1.8
   Acceleration: 0.35
   TurnRate: 300
   Vigor: 6
-  Knacks: 16
   Habitat: 1
   Body: {r: 0.45, g: 0.52, b: 0.4, a: 1}
   Accent: {r: 0.62, g: 0.56, b: 0.42, a: 1}

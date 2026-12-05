@@ -15,7 +15,7 @@ namespace LongMemory
         readonly Dictionary<PartKind, (Image border, Text name, Text cost)> _rows = new Dictionary<PartKind, (Image, Text, Text)>();
         EvolutionLab _lab;
         Func<PartInfo, string> _naming;
-        Text _walletName, _biomassText, _bill, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
+        Text _title, _walletName, _biomassText, _bill, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
         bool _pigmentAccent, _hideUnknown;
 
         public PartKind? Selected { get; private set; }
@@ -57,7 +57,7 @@ namespace LongMemory
             panel.rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(430f, 1040f));
             var c = new Column(panel.transform, 398f);
             c.Heading("GENOME EDITOR", 15, Palette.Accent);
-            c.Heading(title, 34);
+            _title = c.Heading(title, 34);
             _biomassText = c.Row(_lab.Pricing.WalletLabel, out _walletName, "", Palette.Mint, 20);
             _bill = c.Row("Changes cost", "", Palette.Amber, 18);
             c.Section("Genes");
@@ -141,6 +141,9 @@ namespace LongMemory
             Selected = Selected == kind ? (PartKind?)null : kind;
             Refresh();
         }
+
+        /// <summary>Renames the editor, as when the body grows into a new size while it is open.</summary>
+        public void SetTitle(string title) => _title.text = title;
 
         public void ClearSelection()
         {

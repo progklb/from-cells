@@ -13,18 +13,12 @@ MonoBehaviour:
   m_Name: Wild Sand Hopper
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Sand hopper
-  Epithet: Quick on the wet sand
   Blurb: It lives on what the tide leaves behind.
-  Hint: WASD or hold the left mouse button to swim. Touch anything smaller than you
-    to eat it.
   Size: 3.5
-  GrowsTo: 1
-  GrowthNeeded: 30
   Speed: 5
   Acceleration: 0.3
   TurnRate: 540
   Vigor: 2
-  Knacks: 0
   Habitat: 1
   Body: {r: 0.78, g: 0.72, b: 0.6, a: 1}
   Accent: {r: 0.66, g: 0.6, b: 0.5, a: 1}

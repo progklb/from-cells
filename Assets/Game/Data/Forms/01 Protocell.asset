@@ -13,19 +13,13 @@ MonoBehaviour:
   m_Name: 01 Protocell
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Protocell
-  Epithet: A membrane with an appetite
   Blurb: A speck in a warm pool. Everything smaller than you is food; everything
     bigger is weather.
-  Hint: WASD or hold the left mouse button to drift. Touch anything smaller than
-    you to take it in.
   Size: 0.3
-  GrowsTo: 1.7
-  GrowthNeeded: 30
   Speed: 3.2
   Acceleration: 0.3
   TurnRate: 400
   Vigor: 3
-  Knacks: 0
   Habitat: 0
   Body: {r: 0.55, g: 0.75, b: 0.68, a: 1}
   Accent: {r: 0.8, g: 0.86, b: 0.72, a: 1}

@@ -63,7 +63,7 @@ namespace LongMemory
 
         public void Tick(float dt)
         {
-            bool exposed = _player.Alive && !_player.InWater && _player.Body.Form.CanWalk;
+            bool exposed = _player.Alive && !_player.InWater && _player.Kit.CanWalk;
             if (!exposed && _phase == Phase.Stalking) Leave();
 
             switch (_phase)

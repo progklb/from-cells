@@ -13,18 +13,12 @@ MonoBehaviour:
   m_Name: 04 Shrimp
   m_EditorClassIdentifier: LongMemory::LongMemory.LifeForm
   Title: Shrimp
-  Epithet: Armour, and a reason to use it
   Blurb: Plated and patient. Your claws take things you would once have fled from.
-  Hint: 'Right mouse button or F to snap your claws: they kill prey up to half again
-    your size.'
   Size: 4.5
-  GrowsTo: 1.6
-  GrowthNeeded: 80
   Speed: 4
   Acceleration: 0.3
   TurnRate: 360
   Vigor: 5
-  Knacks: 8
   Habitat: 0
   Body: {r: 0.72, g: 0.55, b: 0.42, a: 1}
   Accent: {r: 0.9, g: 0.62, b: 0.4, a: 1}

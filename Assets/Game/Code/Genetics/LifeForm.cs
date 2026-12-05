@@ -1,54 +1,27 @@
-using System;
 using UnityEngine;
 
 namespace LongMemory
 {
-    /// <summary>The verbs a form adds to the journey. Each form keeps the ones before it.</summary>
-    [Flags]
-    public enum Knack
-    {
-        None = 0,
-        /// <summary>Standing in a sunbeam feeds and mends.</summary>
-        Bask = 1,
-        /// <summary>Anything that bites you is pricked and backs off.</summary>
-        Spines = 2,
-        /// <summary>A short burst of speed on Space.</summary>
-        Dash = 4,
-        /// <summary>A claw strike in front, on the right mouse button, that can take prey bigger than you.</summary>
-        Snap = 8,
-        /// <summary>Breathes air, so it can leave the water. It dries out on land.</summary>
-        Breathe = 16,
-    }
-
     /// <summary>Where a form can live.</summary>
     public enum Habitat { Water, Amphibious }
 
     /// <summary>
-    /// One body the lineage wears on the long way up from the pool, as an asset: how big it is, how it
-    /// moves, what it can do, and how it is built. The player's path is the ordered list in
-    /// <see cref="JourneySettings.Forms"/>; the same assets also dress the wildlife, so the creatures around
-    /// you are the forms you were and the forms you will become. A new form needs no code.
+    /// One body plan for the life of the tide, as an asset: how big it is, how it moves and how it is built.
+    /// The creatures around the player wear whichever of <see cref="JourneySettings.Bodies"/> is nearest their
+    /// size, so the pool is always full of things smaller, equal and larger. A new body needs no code.
     /// </summary>
     [CreateAssetMenu(menuName = "From Cells/Life Form", fileName = "LifeForm")]
     public sealed class LifeForm : ScriptableObject
     {
         [Header("Identity")]
-        [Tooltip("The form's name, shown as the chapter title when you become it.")]
+        [Tooltip("The body's name, for the designer.")]
         public string Title = "Protocell";
-        [Tooltip("A short line under the title.")]
-        public string Epithet = "A membrane with an appetite";
-        [Tooltip("A few sentences for the summary panel.")]
+        [Tooltip("A note on what this body is, for the designer.")]
         [TextArea(2, 4)] public string Blurb = "Everything smaller than you is food. Everything bigger is weather.";
-        [Tooltip("The controls this form adds, shown at the bottom of the screen.")]
-        [TextArea(1, 3)] public string Hint = "WASD or hold the left mouse button to swim. Touch anything smaller than you to eat it.";
 
         [Header("Size and pace")]
-        [Tooltip("Body length in metres when you first become this form. The whole view is framed around it.")]
+        [Tooltip("Typical body length in metres. Creatures wear the body whose size is nearest their own.")]
         public float Size = 0.3f;
-        [Tooltip("How much longer the body is by the time it is ready to change, as a multiple of Size.")]
-        public float GrowsTo = 1.6f;
-        [Tooltip("Growth needed to become the next form. A mote of food is worth 1.")]
-        public float GrowthNeeded = 30f;
         [Tooltip("Top speed, in body lengths per second.")]
         public float Speed = 3.5f;
         [Tooltip("Seconds to reach most of top speed from rest.")]
@@ -58,9 +31,7 @@ namespace LongMemory
         [Tooltip("How many bites it can take before it dies.")]
         public float Vigor = 3f;
 
-        [Header("What it can do")]
-        [Tooltip("The verbs this form has. Later forms usually keep the earlier ones.")]
-        public Knack Knacks;
+        [Header("Where it lives")]
         [Tooltip("Water forms cannot leave the water. Amphibious forms can walk on land.")]
         public Habitat Habitat;
 
@@ -106,7 +77,5 @@ namespace LongMemory
 
         /// <summary>Whether this form can go where the ground is above the water.</summary>
         public bool CanWalk => Habitat == Habitat.Amphibious;
-
-        public bool Has(Knack knack) => (Knacks & knack) != 0;
     }
 }

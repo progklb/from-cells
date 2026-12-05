@@ -6,16 +6,18 @@ using UnityEngine;
 namespace LongMemory
 {
     /// <summary>
-    /// The life around the player, kept at the player's scale: motes of food, and creatures smaller,
-    /// equal and bigger, each wearing whichever life form is nearest its size. Things spawn just out of
-    /// view and are forgotten once far behind. Reports what the player eats and what bites the player.
+    /// The life around the player, kept at the player's scale: motes of sugar, lumen and grit, and creatures
+    /// smaller, equal and bigger, each wearing whichever body is nearest its size. Hunters feed on smaller
+    /// creatures as well as on you. Things spawn just out of view and are forgotten once far behind. What the
+    /// player can eat depends on its mouth: a filter takes motes, jaws take creatures, and any mouth takes grit.
     /// </summary>
     public sealed class Wilds : MonoBehaviour
     {
         sealed class Mote
         {
             public Transform T;
-            public float Size, Phase, Growth;
+            public float Size, Phase;
+            public Nutrient Nutrient;
             public Color Colour;
         }
 
@@ -27,20 +29,24 @@ namespace LongMemory
         TideLand _land;
         SpeciesRegistry _species;
         Wanderer _player;
-        LifeCycle _life;
         System.Random _rng;
         float _clock;
+        int _eaten;
 
-        /// <summary>The player swallowed a mote: where, its growth, its colour.</summary>
-        public event Action<Vector3, float, Color> AteMote;
-        /// <summary>The player ate a creature, by touch or by claw.</summary>
+        /// <summary>The player swallowed a mote: where, what it held, its colour.</summary>
+        public event Action<Vector3, Nutrient, Color> AteMote;
+        /// <summary>The player ate a creature, by touch, by claw or by venom.</summary>
         public event Action<Denizen> AteCreature;
+        /// <summary>The player killed a creature it cannot eat.</summary>
+        public event Action<Denizen> Killed;
         /// <summary>A hunter bit the player.</summary>
         public event Action<Denizen> Bit;
-        /// <summary>A claw hit something too big to kill.</summary>
+        /// <summary>A strike hit something too big to kill.</summary>
         public event Action<Denizen> Clanged;
+        /// <summary>A hunter caught and ate another creature, at this point.</summary>
+        public event Action<Denizen, Vector3> Fed;
 
-        public static Wilds Create(Transform parent, TideLand land, SpeciesRegistry species, Wanderer player, LifeCycle life, int seed)
+        public static Wilds Create(Transform parent, TideLand land, SpeciesRegistry species, Wanderer player, int seed)
         {
             var go = new GameObject("Wilds");
             go.transform.SetParent(parent, false);
@@ -48,10 +54,8 @@ namespace LongMemory
             w._land = land;
             w._species = species;
             w._player = player;
-            w._life = life;
             w._rng = new System.Random(seed);
-            foreach (var f in Tuning.Forms) if (f != null) w._bodies.Add(f);
-            foreach (var f in Tuning.Wildlife) if (f != null) w._bodies.Add(f);
+            foreach (var f in Tuning.Bodies) if (f != null) w._bodies.Add(f);
             return w;
         }
 
@@ -66,6 +70,20 @@ namespace LongMemory
             TickDenizens(dt, view);
         }
 
+        /// <summary>Whether a creature about the player's size is within this distance, and none of them is fleeing.</summary>
+        public bool InCompany(float range)
+        {
+            var p = _player.Position;
+            foreach (var d in _denizens)
+            {
+                if (d.Kind != Denizen.Role.Peer || d.Afraid) continue;
+                var to = d.transform.position - p;
+                to.y = 0f;
+                if (to.magnitude < range) return true;
+            }
+            return false;
+        }
+
         // ---- Population --------------------------------------------------------------------------
 
         void Populate(float view)
@@ -73,7 +91,7 @@ namespace LongMemory
             var t = Tuning;
             bool ashore = !_player.InWater;
             int motes = ashore ? t.Motes / 3 : t.Motes;
-            // Fill the view at once when empty (the start, a new form); otherwise trickle in from the edges.
+            // Fill the view at once when empty (the start, a new size); otherwise trickle in from the edges.
             int budget = 4;
             while (_motes.Count < motes && budget-- > 0) SpawnMote(view, _motes.Count < motes / 2);
 
@@ -86,24 +104,39 @@ namespace LongMemory
             }
             if (prey < t.Prey) SpawnDenizen(Denizen.Role.Prey, view);
             if (peers < t.Peers) SpawnDenizen(Denizen.Role.Peer, view);
-            bool huntersDue = _life.Index > 0 || _life.Progress >= t.HuntersFrom;
-            if (hunters < t.Hunters && huntersDue && !ashore) SpawnDenizen(Denizen.Role.Hunter, view);
+            bool huntersDue = _eaten >= t.HuntersAfter;
+            int hunterCap = _player.Size <= t.Sizes[0].Size ? Mathf.Min(t.Hunters, t.FirstSizeHunters) : t.Hunters;
+            if (hunters < hunterCap && huntersDue && !ashore) SpawnDenizen(Denizen.Role.Hunter, view);
         }
 
         void SpawnMote(float view, bool inView)
         {
-            float size = _life.Form.Size * Range(0.16f, 0.28f);
+            float size = _player.Size * Range(0.16f, 0.28f);
             if (!Place(view, inView ? 0.15f : 1.05f, inView ? 1.3f : 1.6f, true, out var at)) return;
             bool wet = _land.IsWater(at);
             if (!wet && _land.Inland(at) > Tuning.BeachWidth * 1.6f) return;
-            bool lumen = wet && _rng.NextDouble() < 0.25;
-            Color colour = !wet ? Palette.Forest : lumen ? Palette.LumenFood : Palette.PlantFood;
-            var (go, paint) = Sculpt.Make("Mote", transform, Mesh3D.Ball(), Materials.Creature, colour);
-            paint.Glow(colour * (lumen ? 0.9f : 0.35f));
+            var nutrient = Pick(at, wet);
+            Color colour = !wet && nutrient == Nutrient.Sugar ? Palette.Forest : Palette.ForNutrient(nutrient);
+            var mesh = nutrient == Nutrient.Mineral ? Mesh3D.Box() : Mesh3D.Ball();
+            var (go, paint) = Sculpt.Make("Mote", transform, mesh, Materials.Creature, colour);
+            paint.Glow(colour * (nutrient == Nutrient.Lumen ? 0.9f : nutrient == Nutrient.Mineral ? 0.1f : 0.35f));
             go.transform.position = _land.Surface(at);
-            go.transform.localScale = Vector3.one * size;
+            go.transform.localScale = nutrient == Nutrient.Mineral ? Vector3.one * size * 0.8f : Vector3.one * size;
+            if (nutrient == Nutrient.Mineral) go.transform.rotation = Quaternion.Euler(Range(0f, 360f), Range(0f, 360f), 0f);
             go.AddComponent<PopIn>();
-            _motes.Add(new Mote { T = go.transform, Size = size, Phase = Range(0f, 6f), Colour = colour, Growth = Tuning.MoteGrowth * (lumen ? 1.6f : 1f) });
+            _motes.Add(new Mote { T = go.transform, Size = size, Phase = Range(0f, 6f), Colour = colour, Nutrient = nutrient });
+        }
+
+        /// <summary>What a new mote holds: lumen gathers in the sunbeams, grit lies everywhere, the rest is sugar.</summary>
+        Nutrient Pick(Vector3 at, bool wet)
+        {
+            var t = Tuning;
+            double roll = _rng.NextDouble();
+            if (!wet) return roll < t.GritShare ? Nutrient.Mineral : Nutrient.Sugar;
+            if (_land.InSunbeam(at, out _) && roll < 0.7) return Nutrient.Lumen;
+            if (roll < t.GritShare) return Nutrient.Mineral;
+            if (roll < t.GritShare + t.LumenShare) return Nutrient.Lumen;
+            return Nutrient.Sugar;
         }
 
         void SpawnDenizen(Denizen.Role role, float view)
@@ -121,7 +154,7 @@ namespace LongMemory
             _denizens.Add(Denizen.Create(transform, form, size, role, species, _land.Surface(at), tint));
         }
 
-        /// <summary>The life form whose size is nearest, that can live where it would spawn.</summary>
+        /// <summary>The body whose size is nearest, that can live where it would spawn.</summary>
         LifeForm BodyFor(float size, bool wet)
         {
             LifeForm best = null;
@@ -129,8 +162,7 @@ namespace LongMemory
             foreach (var f in _bodies)
             {
                 if (!wet && !f.CanWalk) continue;
-                float mid = f.Size * Mathf.Sqrt(f.GrowsTo);
-                float gap = Mathf.Abs(Mathf.Log(size / mid));
+                float gap = Mathf.Abs(Mathf.Log(size / Mathf.Max(0.01f, f.Size * 1.3f)));
                 if (gap < bestGap) { bestGap = gap; best = f; }
             }
             return bestGap < 1.6f ? best : null;
@@ -151,7 +183,10 @@ namespace LongMemory
             return false;
         }
 
-        // ---- Motes and creatures -----------------------------------------------------------------
+        // ---- Motes -------------------------------------------------------------------------------
+
+        /// <summary>A filter mouth takes everything that drifts; any mouth at all can take grit.</summary>
+        bool CanTake(Nutrient n) => n == Nutrient.Mineral || _player.Kit.EatsMotes;
 
         void TickMotes(float dt, float view)
         {
@@ -169,8 +204,9 @@ namespace LongMemory
 
                 float dx = pos.x - p.x, dz = pos.z - p.z;
                 float d2 = dx * dx + dz * dz;
+                bool edible = _player.Alive && CanTake(m.Nutrient);
                 float pull = _player.Size * 1.8f;
-                if (_player.Alive && d2 < pull * pull && d2 > 0.0001f)
+                if (edible && d2 < pull * pull && d2 > 0.0001f)
                 {
                     // Close food is drawn in, so feeding is a sweep rather than a needle-threading.
                     float d = Mathf.Sqrt(d2);
@@ -181,9 +217,10 @@ namespace LongMemory
                     dx = pos.x - p.x; dz = pos.z - p.z;
                     d2 = dx * dx + dz * dz;
                 }
-                if (_player.Alive && d2 < (reach + m.Size) * (reach + m.Size))
+                if (edible && d2 < (reach + m.Size) * (reach + m.Size))
                 {
-                    AteMote?.Invoke(pos, m.Growth, m.Colour);
+                    _eaten++;
+                    AteMote?.Invoke(pos, m.Nutrient, m.Colour);
                     Destroy(m.T.gameObject);
                     _motes.RemoveAt(i);
                 }
@@ -195,26 +232,39 @@ namespace LongMemory
             }
         }
 
+        // ---- Creatures ---------------------------------------------------------------------------
+
         void TickDenizens(float dt, float view)
         {
             float forget = view * Tuning.ForgetBeyond;
             var p = _player.Position;
+            var kit = _player.Kit;
             for (int i = _denizens.Count - 1; i >= 0; i--)
             {
                 var d = _denizens[i];
                 if (d == null) { _denizens.RemoveAt(i); continue; }
-                if (d.Tick(dt, _player, _land)) Bit?.Invoke(d);
+                var quarry = d.Kind == Denizen.Role.Hunter ? QuarryFor(d) : null;
+                if (d.Tick(dt, _player, _land, quarry)) Bit?.Invoke(d);
+                if (quarry != null && Touching(d, quarry)) { HunterFeeds(d, quarry); continue; }
 
                 var pos = d.transform.position;
                 float dx = pos.x - p.x, dz = pos.z - p.z;
                 float dist = Mathf.Sqrt(dx * dx + dz * dz);
-                if (_player.Alive && dist < (_player.Size + d.Size) * 0.4f && SizeRules.CanEat(_player.Size, d.Size))
+                bool touching = _player.Alive && dist < (_player.Size + d.Size) * 0.42f;
+                if (touching && kit.EatsCreatures && SizeRules.CanEat(_player.Size, d.Size))
                 {
                     Eat(i);
                     continue;
                 }
-                // Same-sized bodies jostle rather than overlap.
-                if (_player.Alive && d.Kind == Denizen.Role.Peer && dist < (_player.Size + d.Size) * 0.45f)
+                // A dash with spines is a ram: whatever it hits is pricked.
+                if (touching && _player.Dashing && kit.HasSpines && d.Guard <= 0f)
+                {
+                    d.Guard = 0.5f;
+                    var away = new Vector3(dx, 0f, dz) / Mathf.Max(dist, 0.001f);
+                    if (Hurt(i, Tuning.SpineDamage * kit.Traits.Thorns / 7f, away * d.Size * 3f)) continue;
+                }
+                // Bodies that can't be eaten jostle rather than overlap.
+                if (touching && d.Kind != Denizen.Role.Hunter)
                     d.Knock(new Vector3(dx, 0f, dz) / Mathf.Max(dist, 0.001f) * d.Size * 2f, 0f);
 
                 if (dist > forget || d.Size < _player.Size * 0.12f)
@@ -225,15 +275,68 @@ namespace LongMemory
             }
         }
 
+        /// <summary>The nearest creature a hunter could eat, within its sense.</summary>
+        Denizen QuarryFor(Denizen hunter)
+        {
+            Denizen best = null;
+            float bestD = Tuning.Sense * hunter.Size;
+            var at = hunter.transform.position;
+            foreach (var d in _denizens)
+            {
+                if (d == hunter || d.Kind == Denizen.Role.Hunter || !SizeRules.CanEat(hunter.Size, d.Size)) continue;
+                var to = d.transform.position - at;
+                to.y = 0f;
+                float dist = to.magnitude;
+                if (dist < bestD) { bestD = dist; best = d; }
+            }
+            return best;
+        }
+
+        static bool Touching(Denizen a, Denizen b)
+        {
+            var to = a.transform.position - b.transform.position;
+            to.y = 0f;
+            return to.magnitude < (a.Size + b.Size) * 0.4f;
+        }
+
+        void HunterFeeds(Denizen hunter, Denizen prey)
+        {
+            var at = prey.Centre;
+            _denizens.Remove(prey);
+            hunter.Body.Snap();
+            hunter.Body.Punch(0.7f);
+            hunter.Frighten(0f);
+            Fed?.Invoke(hunter, at);
+            Destroy(prey.gameObject);
+        }
+
         void Eat(int index)
         {
             var d = _denizens[index];
             _denizens.RemoveAt(index);
+            _eaten++;
             AteCreature?.Invoke(d);
             Destroy(d.gameObject);
         }
 
-        /// <summary>A claw strike in front of the player. Kills what it can and shoves the rest.</summary>
+        /// <summary>Wounds a creature. Returns true if that killed it, in which case the player eats it if it can.</summary>
+        bool Hurt(int index, float damage, Vector3 push)
+        {
+            var d = _denizens[index];
+            d.Health -= damage;
+            if (d.Health > 0f)
+            {
+                d.Knock(push, 0.8f);
+                return false;
+            }
+            if (_player.Kit.EatsCreatures) { Eat(index); return true; }
+            _denizens.RemoveAt(index);
+            Killed?.Invoke(d);
+            Destroy(d.gameObject);
+            return true;
+        }
+
+        /// <summary>A jaw strike in front of the player. Kills what it can and shoves the rest.</summary>
         public void Strike(Vector3 at, Vector3 dir, float reach, float damage)
         {
             for (int i = _denizens.Count - 1; i >= 0; i--)
@@ -242,12 +345,7 @@ namespace LongMemory
                 var to = d.transform.position - at;
                 to.y = 0f;
                 if (to.magnitude > reach + d.Size * 0.4f) continue;
-                if (SizeRules.CanSnap(_player.Size, d.Size))
-                {
-                    d.Health -= damage;
-                    if (d.Health <= 0f) { Eat(i); continue; }
-                    d.Knock(dir * d.Size * 3f, 0.8f);
-                }
+                if (SizeRules.CanSnap(_player.Size, d.Size)) Hurt(i, damage, dir * d.Size * 3f);
                 else
                 {
                     d.Knock(dir * d.Size * 0.8f, 0.3f);
@@ -256,7 +354,21 @@ namespace LongMemory
             }
         }
 
-        /// <summary>Sends everything near a point bolting away, as when the player changes form.</summary>
+        /// <summary>A cloud of venom: everything inside it is poisoned, whatever its size.</summary>
+        public void Poison(Vector3 at, float radius, float damage)
+        {
+            for (int i = _denizens.Count - 1; i >= 0; i--)
+            {
+                var d = _denizens[i];
+                var to = d.transform.position - at;
+                to.y = 0f;
+                if (to.magnitude > radius + d.Size * 0.4f) continue;
+                d.Frighten(3f);
+                Hurt(i, damage, to.normalized * d.Size * 2f);
+            }
+        }
+
+        /// <summary>Sends everything near a point bolting away, as when the player changes size.</summary>
         public void Startle(Vector3 at, float radius)
         {
             foreach (var d in _denizens)
@@ -269,8 +381,21 @@ namespace LongMemory
             }
         }
 
-        static float RangeStatic(System.Random rng, float a, float b) => a + (float)rng.NextDouble() * (b - a);
+        /// <summary>Hides or shows every creature, as the genome editor does so nothing stands between the camera and the body.</summary>
+        public void Show(bool visible)
+        {
+            foreach (var d in _denizens) if (d != null) d.gameObject.SetActive(visible);
+        }
 
-        float Range(float a, float b) => RangeStatic(_rng, a, b);
+        /// <summary>Clears every mote and creature, so the world refills at a new scale.</summary>
+        public void Clear()
+        {
+            foreach (var m in _motes) if (m.T != null) Destroy(m.T.gameObject);
+            foreach (var d in _denizens) if (d != null) Destroy(d.gameObject);
+            _motes.Clear();
+            _denizens.Clear();
+        }
+
+        float Range(float a, float b) => a + (float)_rng.NextDouble() * (b - a);
     }
 }
