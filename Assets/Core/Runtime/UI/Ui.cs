@@ -146,7 +146,7 @@ namespace Core
             return field;
         }
 
-        /// <summary>A draggable 0 to 1 slider: a thin track, a coloured fill, and a diamond handle.</summary>
+        /// <summary>A draggable 0 to 1 slider: a thin track, a coloured fill, and an upright bar for a handle.</summary>
         public static Slider Slider(Transform parent, float value, Color fill, Action<float> onChanged)
         {
             var root = Rect("Slider", parent);
@@ -167,9 +167,8 @@ namespace Core
             var handleArea = Rect("Handle Area", root).Stretch();
             handleArea.offsetMin = new Vector2(9f, 0f);
             handleArea.offsetMax = new Vector2(-9f, 0f);
-            var handle = Image(handleArea, fill, null, "Handle");
-            handle.rectTransform.sizeDelta = new Vector2(14f, 14f);
-            handle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var handle = Image(handleArea, fill, Rounded, "Handle");
+            handle.rectTransform.sizeDelta = new Vector2(6f, 22f);
 
             var s = root.gameObject.AddComponent<Slider>();
             s.transition = Selectable.Transition.None;
