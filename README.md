@@ -31,14 +31,19 @@ found in the water lie in ancient fossils under amber beacons.
 **The tide (experimental, on by default).** The pool, shore and fire can be replaced by one continuous
 chapter seen through a fixed isometric camera. You keep one body from a speck in a tidal pool to a
 walker on the dunes, and every upgrade is your choice. Eat to gather nutrients (sugar and lumen from
-motes, minerals from grit, protein from other creatures), discover genes by living, and press Tab to open
-the genome editor in place: place parts on the body, or pay to grow to the next size (protocell,
-plankton, krill, shrimp, crawler), which gives the body room for more genes. Every verb comes from a gene:
+motes, minerals from grit, protein from other creatures), and press Tab to open the genome editor
+in place: place parts on the body, or pay to grow to the next size (protocell, plankton, krill, shrimp,
+crawler), which gives the body room for more genes. Every verb comes from a gene:
 jets dash, jaws snap and eat meat, spines prick, shells armour you and keep you wet, glands leave venom,
-eyes widen the view, and two pairs of cilia on a body big enough to stand are legs. The camera frames
-you at a constant number of body lengths, so the world grows as you do. Ashore you dry out, puddles wet
-you again, and gulls dive; reach the cairn on the dunes to lay your eggs. Turn `JourneySettings.Enabled`
-off to play the classic Pool, Shore and Fire chapters instead.
+eyes widen the view, and two pairs of cilia on a body big enough to stand are legs. You start as the
+pool's flat cell, nearly blind, in shallows too thin for anything big; field notes pace the first minutes
+as they do in the pool. Genes are items: the pale husks of older lines, found by exploring new water, and
+seeds left by creatures you kill. The deep water past the shallows holds the grit and lumen you need, and
+the hunters, which give up after a few lunges and leave you a quiet spell. The editor keeps a field-guide
+entry for your creature as it changes. The camera frames you at a constant number of body lengths, so the
+world grows as you do. Ashore you dry out, puddles wet you again, and gulls dive;
+reach the cairn on the dunes to lay your eggs. Turn `JourneySettings.Enabled` off to play the classic
+Pool, Shore and Fire chapters instead.
 
 ## Controls
 
@@ -46,7 +51,7 @@ off to play the classic Pool, Shore and Fire chapters instead.
 | --- | --- |
 | **Title** | Type a name for your world or press New to roll another; toggle field notes; Enter to begin |
 | **Intro** | Space, Esc or Enter skips the impact cinematic and the hatching |
-| **Tide** | WASD or hold LMB to move, Tab for the genome editor (Tab again keeps the changes, Esc undoes them), Space or Shift to dash with a jet, RMB or F to snap with jaws, wheel to zoom, Space to carry on at the end |
+| **Tide** | WASD or hold LMB to move, Tab for the genome editor (Tab or Esc to leave; with uncommitted edits it asks whether to commit or discard), Space or Shift to dash with a jet, RMB or F to snap with jaws, wheel to zoom, Space to carry on at the end |
 | **Pool** | WASD or hold LMB to swim, Shift (or Space) to dash once you have jets, E to signal peace, Tab for the genome editor (with field notes on, once you have seen a hunter feed), wheel to zoom, Esc skips a cutscene |
 | **Shore** | WASD to move, LMB to attack, Space to jump, R to answer a call (then 1 2 3), Tab at the nest for the editor, hold RMB to orbit, wheel to zoom |
 | **Fire** | Drag LMB to select; RMB orders them to a camp, a bush, your fire or open ground; WASD to pan, Q and E to rotate, wheel to zoom; on the overview map LMB looks and RMB orders. Idle kin gather and spears guard the fire |
@@ -76,14 +81,14 @@ a material to draw with, Core takes it as a parameter or a hook.
 | Folder | Purpose |
 | --- | --- |
 | `Code/Flow` | `GameRoot`, `Stage`, the session and debug switches. |
-| `Code/Genetics` | `Genome`, gene catalogue, lineage instinct, metamorphosis, editor rules. Plain C#. |
+| `Code/Genetics` | `Genome`, gene catalogue, lineage instinct, metamorphosis, editor rules, and the tide's rules: `TideDiscovery` (which gene a husk or kill gives), `HuntPatience` (when a hunter gives up), `FieldEntry` (the field-guide text). Plain C#. |
 | `Code/Memory` | `SpeciesRegistry`: kinship, grudges, extinction, co-evolution, and the chronicle. Plain C#. |
 | `Code/Planet` | Planet identity, the climate state machine, pool biomes, the planet's log lines. |
 | `Code/Settings` | The game's settings asset types (see below). |
 | `Code/Art`, `Code/Audio` | Materials for the game's shaders, the palette, camera rig, climate visuals, sounds and music. |
 | `Code/UI` | HUD, field notes, genome editor panels, pause menu, overview map, debug panel. |
 | `Code/Stages` | One `Stage` subclass per chapter, each owning everything beneath its transform. |
-| `Code/Stages/Journey` | The tide: `JourneyStage` and its collaborators (the land and water, the player, the wildlife, the iso camera, gulls, the trail). |
+| `Code/Stages/Journey` | The tide: `JourneyStage` and its collaborators (the land and water, the player and its body, `TideCell` and `GenomeBody` behind `ITideBody`, the wildlife, husks and gene seeds as `GeneRelic`, the field notes in `TideLessons`, the iso camera, gulls, the trail). |
 | `Data/Biomes` | One `BiomeProfile` asset per kind of pool. |
 | `Data/Forms` | One `LifeForm` asset per body plan the wildlife of the tide can wear. |
 | `Resources/Settings` | The settings assets. |
@@ -103,13 +108,13 @@ play mode**. Play-mode edits to an asset are not undone when play stops; that is
 | `GamePalette` | Every game colour: light, matter, food, lineage pigments, pool water and land by mood. |
 | `PlanetSettings` | Planet name parts, the list of pool biomes, hue jitter, climate timings and lean chance. |
 | `PoolSettings` | The size tiers (scale, growth needed, gene room, formation odds), vitals, growth and healing per nutrient, swimming and dashing, bending, wild cells, hazards, discovery thresholds, the hunter scene, camera. |
-| `GeneCatalog` | Every gene: prices in the pool and on land, names, blurbs, clues, trait effects; the innate genes; body-shape limits and reshape cost. |
+| `GeneCatalog` | Every gene: prices in the pool and on land, names, blurbs (and what each does in the tide), clues, trait effects; the innate genes; body-shape limits and reshape cost. |
 | `ShoreSettings` | Awakening goal, vitals, population, companions and calls, moving and fighting on land, food and fossils. |
 | `FireSettings` | The starting tribe, costs, gathering, rivals, fighting, serenades, the camp and its fire. |
 | `SpeciesSettings` | Attitude thresholds and what a kill does to a species. |
 | `SoundBank` | Every sound effect as a synth recipe (layers of waveform, pitch, envelope, wobble), and the music: bell, drone, scale, and each mood's key and tempo. In play mode, editing a recipe plays it. |
 | `InterfaceSettings` | Event log length, banner time, standing meter, field note pacing, chapter transitions, pause easing. |
-| `JourneySettings` | The tide: the switch back to the classic chapters, the sizes (gene room, cost to grow, soft or jointed), the bodies of the wild, the camera, feeding, vitals, what each gene does there, how genes are discovered, population, the shape of the pool, beach and dunes, how bright the sunbeams are, life on land, and the ending. |
+| `JourneySettings` | The tide: the switch back to the classic chapters, the sizes (gene room, cost to grow, soft or jointed), the bodies of the wild, the camera, feeding, vitals, what each gene does there, how husks and gene seeds are found, how long hunters chase and how deep they need, population, the shallows and trenches, the shape of the pool, beach and dunes, how bright the sunbeams are, life on land, and the ending. |
 
 **To add a world:** *Create > From Cells > Pool Biome*, fill it in (blurb, colours, feeding, life,
 hazards, climate lean, terrain rules), and add it to `PlanetSettings.Biomes`. No code is needed. Terrain
