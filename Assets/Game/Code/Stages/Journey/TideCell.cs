@@ -12,8 +12,12 @@ namespace LongMemory
     {
         /// <summary>How far above the floor the cell lies, in body lengths.</summary>
         const float Lie = 0.03f;
+        /// <summary>The body's thickness at its rim and at its middle, in body lengths: a thin lens, not a sheet.</summary>
+        const float RimHeight = 0.045f, Crown = 0.13f;
+        const int RimSteps = 36;
 
         CellBody _cell;
+        Mesh _bodyMesh;
         Genome _genome;
         float _scale;
 
@@ -32,7 +36,10 @@ namespace LongMemory
             c._scale = 0.5f / Mathf.Pow(Mathf.Max(0.1f, genome.Length), 0.75f);
             flat.localScale = Vector3.one * c._scale;
             c._cell = CellBody.Create(flat, genome, false);
+            // The drawn cell lies on top of a solid body, so it has some thickness seen from the side.
+            flat.localPosition = Vector3.up * (Crown + 0.005f);
             c.Layer();
+            c.BuildBody();
             return c;
         }
 
@@ -50,8 +57,69 @@ namespace LongMemory
             }
         }
 
+
+        /// <summary>
+        /// The solid lens under the drawn cell: its own outline, a little inside the membrane so the wobbling
+        /// rim still covers it, rising from a low edge to a gentle crown. Flat-shaded, in a darker shade of the
+        /// body's colour, so the membrane reads as the skin over it.
+        /// </summary>
+        void BuildBody()
+        {
+            var verts = new System.Collections.Generic.List<Vector3>();
+            var rim = new Vector3[RimSteps];
+            var mid = new Vector3[RimSteps];
+            for (int i = 0; i < RimSteps; i++)
+            {
+                float a = -1f + 2f * i / RimSteps;
+                var p = FromCell(_cell.RimPoint(Mathf.Abs(a), a < 0f ? -1f : 1f)) * 0.94f;
+                rim[i] = p;
+                mid[i] = p * 0.6f;
+            }
+            var bottom = new Vector3[RimSteps];
+            for (int i = 0; i < RimSteps; i++)
+            {
+                bottom[i] = rim[i] * 0.97f;
+                rim[i].y = RimHeight;
+                mid[i].y = Crown * 0.85f;
+            }
+            var top = Vector3.up * Crown;
+            void Tri(Vector3 x, Vector3 y, Vector3 z) { verts.Add(x); verts.Add(y); verts.Add(z); }
+            for (int i = 0; i < RimSteps; i++)
+            {
+                int j = (i + 1) % RimSteps;
+                // The side wall, the shoulder and the crown.
+                Tri(bottom[i], rim[i], rim[j]); Tri(bottom[i], rim[j], bottom[j]);
+                Tri(rim[i], mid[i], mid[j]); Tri(rim[i], mid[j], rim[j]);
+                Tri(mid[i], top, mid[j]);
+            }
+            var tris = new int[verts.Count];
+            for (int i = 0; i < tris.Length; i++) tris[i] = i;
+            var mesh = new Mesh { name = "CellBody" };
+            mesh.SetVertices(verts);
+            mesh.SetTriangles(tris, 0);
+            // Wind every face outward, whichever way the outline runs.
+            var n = mesh.vertices;
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                var c = (n[t] + n[t + 1] + n[t + 2]) / 3f;
+                var normal = Vector3.Cross(n[t + 1] - n[t], n[t + 2] - n[t]);
+                var outward = new Vector3(c.x, c.y + 0.02f, c.z);
+                if (Vector3.Dot(normal, outward) < 0f) (tris[t + 1], tris[t + 2]) = (tris[t + 2], tris[t + 1]);
+            }
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            _bodyMesh = mesh;
+            Sculpt.Make("Body", transform, mesh, Materials.Creature, Palette.Darken(_genome.Primary, 0.72f));
+        }
+
+        void OnDestroy()
+        {
+            if (_bodyMesh != null) Destroy(_bodyMesh);
+        }
+
         public float Stance => Lie;
-        public float PickHeight => 0f;
+        public float PickHeight => Crown;
 
         public void Punch(float amount) => _cell.Jelly.Punch(amount * 0.35f);
 
@@ -87,6 +155,7 @@ namespace LongMemory
             // Paired genes sit on the rim; single ones on the body's axis, as the cell places them.
             Vector2 p = side == 0 ? new Vector2(Mathf.Cos(along * Mathf.PI) * Rx, 0f) : _cell.RimPoint(along, side);
             var at = FromCell(p);
+            at.y = Crown;
             var outward = new Vector3(at.x, 0f, at.z);
             var normal = side == 0 || outward.sqrMagnitude < 0.0001f ? Vector3.up : outward.normalized;
             return (at, normal);
