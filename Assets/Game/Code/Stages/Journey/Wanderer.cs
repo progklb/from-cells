@@ -19,7 +19,7 @@ namespace LongMemory
         TideLand _land;
         Camera _camera;
         Transform _holder, _marker;
-        GenomeBody _body;
+        ITideBody _body;
         Vector3 _velocity;
         float _heading, _vigor = 1f, _mercy, _dash, _dashCool, _snapCool, _dead, _shownSize, _bob;
         Vector3 _dashDir;
@@ -47,7 +47,7 @@ namespace LongMemory
             return w;
         }
 
-        public GenomeBody Body => _body;
+        public ITideBody Body => _body;
         public float Size => _ladder.Size;
         /// <summary>What the genome lets the body do. Set again whenever the genome or the size changes.</summary>
         public TideKit Kit { get; set; }
@@ -69,11 +69,13 @@ namespace LongMemory
         public bool Dashing => _dash > 0f;
 
         /// <summary>Builds the body again from the genome at the current size, and returns the old one, detached, for the caller to dissolve.</summary>
-        public GenomeBody Wear(Genome genome)
+        public ITideBody Wear(Genome genome)
         {
             var old = _body;
             if (old != null) old.transform.SetParent(transform.parent, true);
-            _body = GenomeBody.Create(_holder, genome, _ladder.Current);
+            // The soft sizes are the pool's own flat cell; the jointed ones are built in the round.
+            var size = _ladder.Current;
+            _body = size.Jointed ? GenomeBody.Create(_holder, genome, size) : TideCell.Create(_holder, genome);
             _body.transform.localRotation = Quaternion.identity;
             return old;
         }

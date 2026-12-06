@@ -120,34 +120,160 @@ namespace LongMemory.Tests
         static Lineage Fresh() => new Lineage();
 
         [Test]
-        public void PainTeachesJetsAndRepeatedPainTeachesSpines()
+        public void SittingStillFindsNothing()
         {
-            var lineage = Fresh();
-            var d = new TideDiscovery(lineage, new System.Random(1));
-            d.Bitten(0.9f);
-            Assert.IsTrue(lineage.Knows(PartKind.Jet));
-            Assert.IsFalse(lineage.Knows(PartKind.Spike));
-            for (int i = 1; i < JourneySettings.Instance.BitesToLearnSpines; i++) d.Bitten(0.9f);
-            Assert.IsTrue(lineage.Knows(PartKind.Spike));
+            var d = new TideDiscovery(Fresh(), new System.Random(1));
+            for (int i = 0; i < 1000; i++) d.Travel(new Vector3(0.01f * (i % 3), 0f, 0f), 1f);
+            Assert.AreEqual(0f, d.Explored);
+            Assert.IsFalse(d.HuskDue);
         }
 
         [Test]
-        public void WhatYouEatTeachesYou()
+        public void CrossingNewWaterTurnsUpHusksButGoingBackAndForthDoesNot()
         {
-            var lineage = Fresh();
-            var d = new TideDiscovery(lineage, new System.Random(1));
-            d.Ate(Nutrient.Lumen);
-            Assert.IsTrue(lineage.Knows(PartKind.Eyespot));
-            for (int i = 0; i < JourneySettings.Instance.GritToLearnShell; i++) d.Ate(Nutrient.Mineral);
-            Assert.IsTrue(lineage.Knows(PartKind.Shell));
+            var t = JourneySettings.Instance;
+            var d = new TideDiscovery(Fresh(), new System.Random(1));
+            float step = t.NewGround * 0.5f;
+            for (float x = 0f; x < t.HuskEvery * 2f; x += step) d.Travel(new Vector3(x, 0f, 0f), 1f);
+            Assert.IsTrue(d.HuskDue, "a long swim through new water");
+
+            var e = new TideDiscovery(Fresh(), new System.Random(1));
+            for (int lap = 0; lap < 50; lap++)
+            for (float x = 0f; x < t.NewGround * 3f; x += step) e.Travel(new Vector3(x, 0f, 0f), 1f);
+            Assert.IsFalse(e.HuskDue, "laps of the same water");
         }
 
         [Test]
-        public void WatchingAHunterFeedTeachesJaws()
+        public void HusksHoldGenesInOrderAndNeverTheSameTwice()
         {
             var lineage = Fresh();
-            new TideDiscovery(lineage, new System.Random(1)).Witnessed();
-            Assert.IsTrue(lineage.Knows(PartKind.Jaw));
+            var d = new TideDiscovery(lineage, new System.Random(1));
+            var order = JourneySettings.Instance.HuskGenes;
+            var first = d.NextHusk();
+            var second = d.NextHusk();
+            Assert.AreEqual(order[0], first);
+            Assert.AreNotEqual(first, second, "a gene already lying in the water isn't offered again");
+            Assert.IsFalse(lineage.Knows(first.Value), "nothing is learned until it is taken");
+            Assert.IsTrue(d.Collect(first.Value));
+            Assert.IsTrue(lineage.Knows(first.Value));
+            Assert.IsFalse(d.Collect(first.Value), "taking a known gene teaches nothing");
+        }
+
+        [Test]
+        public void KilledCreaturesLeaveGenesTheyCarried()
+        {
+            var lineage = Fresh();
+            var d = new TideDiscovery(lineage, new System.Random(1));
+            var carrier = new Genome { Parts = { new PartGene(PartKind.Spike, 0.5f) } };
+            Assert.AreEqual(PartKind.Spike, d.DropFrom(carrier, 1f, false));
+            Assert.IsNull(d.DropFrom(carrier, 1f, false), "the spine is already lying in the water");
+            Assert.IsNull(d.DropFrom(carrier, 0f, true), "no chance, no drop");
+            Assert.IsNotNull(d.DropFrom(carrier, 1f, true), "a hunter leaves some other gene");
+        }
+
+        [Test]
+        public void AGeneLeftBehindCanTurnUpAgain()
+        {
+            var d = new TideDiscovery(Fresh(), new System.Random(1));
+            var first = d.NextHusk().Value;
+            d.Release(first);
+            Assert.AreEqual(first, d.NextHusk());
+        }
+    }
+
+    public class HuntPatienceTests
+    {
+        [Test]
+        public void AHunterGivesUpAfterItsLunges()
+        {
+            var p = new HuntPatience(new System.Random(4));
+            var t = JourneySettings.Instance;
+            Assert.That(p.Lunges, Is.InRange(t.Patience.x, t.Patience.y));
+            for (int i = 1; i < p.Lunges; i++) Assert.IsFalse(p.Lunged());
+            Assert.IsTrue(p.Lunged());
+            Assert.IsTrue(p.Resting);
+            p.Tick(t.GiveUpTime + 0.1f, false, false);
+            Assert.IsFalse(p.Resting, "it comes back, rested");
+        }
+
+        [Test]
+        public void AChaseRunsOutEvenWithoutALunge()
+        {
+            var p = new HuntPatience(new System.Random(4));
+            float chased = 0f;
+            while (!p.Tick(0.1f, true, false) && chased < 100f) chased += 0.1f;
+            Assert.LessOrEqual(chased, JourneySettings.Instance.ChaseTime.y + 0.2f);
+        }
+
+        [Test]
+        public void TheShallowsWearOutAHunterQuickly()
+        {
+            var p = new HuntPatience(new System.Random(4));
+            float waited = 0f;
+            while (!p.Tick(0.1f, true, true)) waited += 0.1f;
+            Assert.Less(waited, JourneySettings.Instance.ChaseTime.x);
+        }
+    }
+
+    public class FieldEntryTests
+    {
+        static SizeClass Cell => new SizeClass { Title = "Protocell", Likeness = "no bigger than a grain of sand" };
+        static SizeClass Krill => new SizeClass { Title = "Krill", Jointed = true };
+
+        [Test]
+        public void TheEntrySaysHowItEatsMovesAndSees()
+        {
+            var g = new Genome { Parts = { new PartGene(PartKind.Filter, 0f), new PartGene(PartKind.Flagellum, 1f) } };
+            string blind = FieldEntry.Describe(g, Cell, 4);
+            StringAssert.Contains("protocell", blind);
+            StringAssert.Contains("grain of sand", blind);
+            StringAssert.Contains("fringed mouth", blind);
+            StringAssert.Contains("no eyes", blind);
+            g.Parts.Add(new PartGene(PartKind.Eyespot, 0.3f));
+            StringAssert.Contains("eyespots", FieldEntry.Describe(g, Cell, 4));
+        }
+
+        [Test]
+        public void TheSameGenesReadDifferentlyWhenJointed()
+        {
+            var g = new Genome { Parts = { new PartGene(PartKind.Jaw, 0f), new PartGene(PartKind.Cilia, 0.4f), new PartGene(PartKind.Cilia, 0.6f) } };
+            string soft = FieldEntry.Describe(g, Cell, 4);
+            string jointed = FieldEntry.Describe(g, Krill, 4);
+            StringAssert.Contains("mandibles", soft);
+            StringAssert.Contains("cilia", soft);
+            StringAssert.Contains("claws", jointed);
+            StringAssert.Contains("four legs", jointed);
+        }
+    }
+
+    public class LabEditTests
+    {
+        [Test]
+        public void FreeChangesStillCountAsEdits()
+        {
+            var session = new GameSession(3);
+            var lab = new EvolutionLab(session, new NutrientPricing(session));
+            Assert.IsFalse(lab.IsEdited);
+            lab.Paint(Color.red, Color.blue);
+            Assert.IsTrue(lab.IsEdited, "pigment costs nothing but is still a change");
+            lab.Revert();
+            Assert.IsFalse(lab.IsEdited);
+            lab.Commit();
+            Assert.IsFalse(lab.IsEdited);
+        }
+    }
+
+    public class FilterReachTests
+    {
+        [Test]
+        public void MoreFilterMouthsSweepAWiderPath()
+        {
+            var t = JourneySettings.Instance;
+            var none = new TideKit(new Traits(), 0, false, 0);
+            var one = new TideKit(new Traits(), 0, false, 1);
+            var three = new TideKit(new Traits(), 0, false, 3);
+            Assert.Less(none.MoteReach(t.FilterReach, t.FilterSweep), one.MoteReach(t.FilterReach, t.FilterSweep));
+            Assert.Less(one.MoteReach(t.FilterReach, t.FilterSweep), three.MoteReach(t.FilterReach, t.FilterSweep));
         }
     }
 
@@ -226,6 +352,25 @@ namespace LongMemory.Tests
             float r = JourneySettings.Instance.PoolRadius * 1.5f;
             var seaward = TideLand.FromAxes(-r, 0f);
             Assert.Less(land.Height(seaward), land.Height(Vector3.zero) - 5f);
+        }
+
+        [Test]
+        public void TheStartIsAShallowRefugeAndThePoolHasDeepWater()
+        {
+            var t = JourneySettings.Instance;
+            var first = t.Sizes[0].Size;
+            foreach (int seed in new[] { 1, 7, 99 })
+            {
+                var land = new TideLand(seed);
+                Assert.IsTrue(land.IsWater(Vector3.zero));
+                Assert.IsFalse(land.DeepEnough(Vector3.zero, first * 1.6f), "the smallest hunter of the first size can't reach the start");
+                // Somewhere in the pool, the water is deep enough for the hunters of the third size.
+                float deepest = 0f;
+                for (float x = -300f; x <= 300f; x += 6f)
+                for (float z = -300f; z <= 300f; z += 6f)
+                    deepest = Mathf.Max(deepest, land.Depth(new Vector3(x, 0f, z)));
+                Assert.Greater(deepest, t.Sizes[2].Size * 1.6f * t.Draught, $"seed {seed} has deep trenches");
+            }
         }
 
         [Test]

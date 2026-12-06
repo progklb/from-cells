@@ -12,9 +12,18 @@ namespace LongMemory
     /// </summary>
     public sealed class LabScreen : MonoBehaviour
     {
-        readonly Dictionary<PartKind, (Image border, Text name, Text cost)> _rows = new Dictionary<PartKind, (Image, Text, Text)>();
+        /// <summary>One gene's button: its fill, outline, the strip that marks it buildable, and its texts.</summary>
+        sealed class Row
+        {
+            public Image Fill, Border, Strip;
+            public Text Name, Cost;
+        }
+
+        readonly Dictionary<PartKind, Row> _rows = new Dictionary<PartKind, Row>();
         EvolutionLab _lab;
-        Func<PartInfo, string> _naming;
+        Func<PartInfo, string> _naming, _blurb, _clue;
+        /// <summary>Genes found since the editor was last opened. Choosing one marks it seen.</summary>
+        ICollection<PartKind> _fresh;
         Text _title, _walletName, _biomassText, _bill, _speed, _bite, _thorns, _armor, _sight, _charm, _venom, _frost, _heat, _diet, _genes;
         bool _pigmentAccent, _hideUnknown;
 
@@ -24,12 +33,19 @@ namespace LongMemory
 
         /// <summary>Creates the screen as a child of the given root.</summary>
         /// <param name="hideUnknown">Leave undiscovered genes out entirely, rather than showing a clue to each.</param>
-        public static LabScreen Create(RectTransform root, EvolutionLab lab, string title, string tip, Func<PartInfo, string> naming, bool hideUnknown = false)
+        /// <param name="blurb">What each gene does here; the catalogue's blurb if null.</param>
+        /// <param name="clue">How to find an undiscovered gene; the catalogue's clue if null.</param>
+        /// <param name="fresh">Genes to mark as new until the player chooses them.</param>
+        public static LabScreen Create(RectTransform root, EvolutionLab lab, string title, string tip, Func<PartInfo, string> naming, bool hideUnknown = false,
+            Func<PartInfo, string> blurb = null, Func<PartInfo, string> clue = null, ICollection<PartKind> fresh = null)
         {
             var rt = Ui.Rect("LabScreen", root).Stretch();
             var s = rt.gameObject.AddComponent<LabScreen>();
             s._lab = lab;
             s._naming = naming;
+            s._blurb = blurb ?? (i => i.Blurb);
+            s._clue = clue ?? (i => i.Clue);
+            s._fresh = fresh;
             s._hideUnknown = hideUnknown;
             s.Build(title, tip);
             lab.Changed += s.Refresh;
@@ -69,10 +85,27 @@ namespace LongMemory
                 var rt = button.transform;
                 var name = button.GetComponentInChildren<Text>();
                 name.alignment = TextAnchor.UpperLeft;
+                name.verticalOverflow = VerticalWrapMode.Overflow;
+                name.lineSpacing = 0.9f;
+                // Tight top and bottom margins leave room for the name and two lines of blurb.
                 name.rectTransform.Stretch(10f);
+                name.rectTransform.offsetMin = new Vector2(16f, 3f);
+                name.rectTransform.offsetMax = new Vector2(-10f, -6f);
                 var cost = Ui.Label(rt, "", 18, Palette.Mint, TextAnchor.UpperRight, Ui.Mono);
                 cost.rectTransform.Stretch(10f);
-                _rows[kind] = (button.transform.GetChild(0).GetComponent<Image>(), name, cost);
+                cost.rectTransform.offsetMax = new Vector2(-10f, -6f);
+                // A bright strip down the left edge marks a gene you can build now.
+                var strip = Ui.Image(rt, Palette.Mint, null, "Strip");
+                strip.rectTransform.anchorMin = new Vector2(0f, 0f);
+                strip.rectTransform.anchorMax = new Vector2(0f, 1f);
+                strip.rectTransform.offsetMin = new Vector2(2f, 6f);
+                strip.rectTransform.offsetMax = new Vector2(6f, -6f);
+                _rows[kind] = new Row
+                {
+                    Fill = button.GetComponent<Image>(),
+                    Border = button.transform.GetChild(0).GetComponent<Image>(),
+                    Strip = strip, Name = name, Cost = cost,
+                };
             }
         }
 
@@ -139,6 +172,7 @@ namespace LongMemory
                 return;
             }
             Selected = Selected == kind ? (PartKind?)null : kind;
+            _fresh?.Remove(kind);
             Refresh();
         }
 
@@ -165,20 +199,32 @@ namespace LongMemory
             {
                 var info = PartCatalog.Info(kind);
                 if (!_rows.TryGetValue(kind, out var row)) continue;
-                var (border, name, cost) = row;
+                var theme = Ui.Theme;
                 if (!_lab.IsKnown(kind))
                 {
-                    // Undiscovered genes show only a clue, never their name or stats.
-                    border.color = new Color(Palette.Hairline.r, Palette.Hairline.g, Palette.Hairline.b, 0.45f);
-                    name.text = $"<color=#{Hex(Palette.Dim)}>Undiscovered</color>\n<size=15><color=#{Hex(Palette.Dim)}><i>{info.Clue}</i></color></size>";
-                    cost.text = "";
+                    // Undiscovered genes show only a clue, never their name or stats, on a faded, flat row.
+                    row.Fill.color = Faded(theme.Panel, 0.5f);
+                    row.Border.color = Faded(Palette.Hairline, 0.35f);
+                    row.Strip.enabled = false;
+                    row.Name.text = $"<color=#{Hex(Palette.Dim)}>Undiscovered</color>\n<size=14><color=#{Hex(Palette.Dim)}><i>{_clue(info)}</i></color></size>";
+                    row.Cost.text = "";
                     continue;
                 }
                 bool afford = _lab.CanAfford(kind) && !_lab.IsFull;
-                border.color = Selected == kind ? Palette.Accent : Palette.Hairline;
-                name.text = $"<color=#{Hex(afford ? Palette.Text : Palette.Dim)}>{_naming(info)}</color>\n<size=15><color=#{Hex(Palette.Dim)}>{info.Blurb}</color></size>";
-                cost.text = _lab.Pricing.PriceText(kind, bill);
-                cost.color = afford ? Palette.Mint : Palette.Rose;
+                bool selected = Selected == kind;
+                bool fresh = _fresh != null && _fresh.Contains(kind);
+                // Buildable genes look like buttons: a lit fill, a bright edge and a strip. The rest sit back.
+                row.Fill.color = selected ? Color.Lerp(theme.Control, Palette.Accent, 0.25f)
+                    : afford ? Color.Lerp(theme.Control, Palette.Accent, 0.1f)
+                    : Faded(theme.Panel, 0.7f);
+                row.Border.color = selected ? Palette.Accent : fresh ? Palette.Amber : afford ? Color.Lerp(Palette.Hairline, Palette.Accent, 0.35f) : Faded(Palette.Hairline, 0.5f);
+                row.Strip.enabled = afford;
+                row.Strip.color = selected ? Palette.Accent : Palette.Mint;
+                string tag = fresh ? "  <color=#" + Hex(Palette.Amber) + ">NEW</color>" : "";
+                string why = afford ? "" : _lab.IsFull ? "  <color=#" + Hex(Palette.Rose) + ">· no room</color>" : "  <color=#" + Hex(Palette.Rose) + ">· can't afford</color>";
+                row.Name.text = $"<color=#{Hex(afford ? Palette.Text : Palette.Dim)}>{_naming(info)}</color><size=14>{tag}{why}</size>\n<size=14><color=#{Hex(afford ? theme.Body : Palette.Dim)}>{_blurb(info)}</color></size>";
+                row.Cost.text = _lab.Pricing.PriceText(kind, bill);
+                row.Cost.color = afford ? Palette.Mint : Palette.Rose;
             }
 
             var t = _lab.Genome.ComputeTraits();
@@ -201,6 +247,7 @@ namespace LongMemory
         }
 
         static string Whole(float v) => Mathf.RoundToInt(v).ToString();
+        static Color Faded(Color c, float alpha) => new Color(c.r, c.g, c.b, c.a * alpha);
         static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
     }
 }

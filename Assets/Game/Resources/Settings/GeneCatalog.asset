@@ -31,6 +31,8 @@ MonoBehaviour:
     CellName: Filter Mouth
     CreatureName: Grazing Snout
     Blurb: Eats plants.
+    TideBlurb: Draws in drifting motes as you pass. Every extra mouth sweeps a wider
+      path.
     Clue: Known from the start.
     Mods:
       Speed: 0
@@ -56,6 +58,7 @@ MonoBehaviour:
     CellName: Mandibles
     CreatureName: Jaws
     Blurb: Eats meat. Bites hard. Makes enemies.
+    TideBlurb: Eat other creatures, and snap at them with the right mouse button.
     Clue: Watch something larger feed.
     Mods:
       Speed: 0
@@ -81,6 +84,7 @@ MonoBehaviour:
     CellName: Flagellum
     CreatureName: Tail
     Blurb: 'Raw speed. On land: balance.'
+    TideBlurb: Speed in the water.
     Clue: Known from the start.
     Mods:
       Speed: 0.3
@@ -106,6 +110,8 @@ MonoBehaviour:
     CellName: Cilia Row
     CreatureName: Leg Pair
     Blurb: Nimble in water. On land these become legs.
+    TideBlurb: 'A little speed. On a body big enough, each row is a pair of legs:
+      four legs take you ashore.'
     Clue: Grow larger.
     Mods:
       Speed: 0.12
@@ -131,6 +137,7 @@ MonoBehaviour:
     CellName: Spine
     CreatureName: Horn
     Blurb: Damages whatever it touches. Hits harder in a dash.
+    TideBlurb: Wounds whatever bites you, and turns a dash into a ram.
     Clue: The line remembers what wounds it.
     Mods:
       Speed: 0
@@ -156,6 +163,8 @@ MonoBehaviour:
     CellName: Ocellus
     CreatureName: Eye
     Blurb: Widens your field of view.
+    TideBlurb: Lets you see the water around you. Without eyes you sense only what
+      is close.
     Clue: Absorb lumen from the glowing drifters.
     Mods:
       Speed: 0
@@ -181,6 +190,7 @@ MonoBehaviour:
     CellName: Toxin Gland
     CreatureName: Venom Gland
     Blurb: Leaves a damaging cloud when you dash.
+    TideBlurb: Leaves a cloud of venom behind you when you dash.
     Clue: Survive a sting.
     Mods:
       Speed: 0
@@ -206,6 +216,8 @@ MonoBehaviour:
     CellName: Carapace
     CreatureName: Armor Plate
     Blurb: Absorbs hits. Resists Scorch.
+    TideBlurb: Takes the edge off every bite and off the scorch, and keeps you wet
+      out of the water.
     Clue: Absorb minerals from rock and ice.
     Mods:
       Speed: -0.04
@@ -231,6 +243,7 @@ MonoBehaviour:
     CellName: Insulation
     CreatureName: Fur
     Blurb: Resists Frost.
+    TideBlurb: Holds off the frost.
     Clue: Endure the frost.
     Mods:
       Speed: 0
@@ -256,6 +269,8 @@ MonoBehaviour:
     CellName: Photophore
     CreatureName: Display Crest
     Blurb: Signals peaceful intent. Eases alliances.
+    TideBlurb: A soft glow that puts other creatures at ease. Hunters take longer
+      to notice you.
     Clue: Earn a species' trust.
     Mods:
       Speed: 0
@@ -281,6 +296,7 @@ MonoBehaviour:
     CellName: Contractile Jet
     CreatureName: Spiracle
     Blurb: 'Dash with Shift: ram, or escape. On land: a little speed.'
+    TideBlurb: 'Dash with Space: escape, or ram.'
     Clue: Learned in a moment of pain.
     Mods:
       Speed: 0.04

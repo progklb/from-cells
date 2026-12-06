@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,7 +11,8 @@ namespace LongMemory
     /// The genome editor, opened in place in the tide. The world holds still, the camera closes in on the
     /// body where it is, and the player places parts on it directly: left click to attach the chosen gene,
     /// right click to take a part off. Nutrients pay for parts and for growing to the next size, which gives
-    /// the body room for more genes. The panels are the same ones the pool used.
+    /// the body room for more genes. A field guide entry describes the creature as it is being made, and
+    /// leaving with changes not yet committed asks whether to keep them.
     /// </summary>
     public sealed class TideLab : MonoBehaviour
     {
@@ -24,12 +26,15 @@ namespace LongMemory
         IsoCamera _camera;
         Bursts _bursts;
         Transform _ghost;
-        Text _growTitle, _growCost;
+        Text _growTitle, _growCost, _entry, _askBill;
         Button _growButton;
+        GameObject _ask;
         Action _refit;
         Action _onDone;
+        bool _closed;
 
-        public static TideLab Open(Transform parent, GameContext ctx, Wanderer player, SizeLadder ladder, IsoCamera camera, Bursts bursts, Action refit, Action onDone)
+        public static TideLab Open(Transform parent, GameContext ctx, Wanderer player, SizeLadder ladder, IsoCamera camera, Bursts bursts,
+            ICollection<PartKind> fresh, Action refit, Action onDone)
         {
             var go = new GameObject("TideLab");
             go.transform.SetParent(parent, false);
@@ -41,11 +46,11 @@ namespace LongMemory
             lab._bursts = bursts;
             lab._refit = refit;
             lab._onDone = onDone;
-            lab.Build();
+            lab.Build(fresh);
             return lab;
         }
 
-        void Build()
+        void Build(ICollection<PartKind> fresh)
         {
             var session = _ctx.Session;
             _lab = new EvolutionLab(session, new NutrientPricing(session), _ladder.Current.GeneRoom, session.Lineage.Knows);
@@ -54,11 +59,15 @@ namespace LongMemory
             _ctx.Hud.ShowVitals(false);
             _ctx.Hud.SetHint("");
             _screen = LabScreen.Create(_ctx.UiRoot, _lab, _ladder.Current.Title,
-                "Select a gene, click the body to attach it  ·  right-click a part to remove it  ·  Tab keeps the changes, Esc undoes them",
-                i => _ladder.Current.Jointed ? i.CreatureName : i.CellName);
+                "Select a gene, click the body to attach it  ·  right-click a part to remove it  ·  Tab or Esc to leave",
+                i => _ladder.Current.Jointed ? i.CreatureName : i.CellName,
+                blurb: i => string.IsNullOrEmpty(i.TideBlurb) ? i.Blurb : i.TideBlurb,
+                clue: _ => "Found in old husks, or left by creatures that carry it.",
+                fresh: fresh);
             _screen.transform.SetAsFirstSibling();
             _screen.Done += Close;
             BuildGrowPanel();
+            BuildEntry();
 
             var (ghost, paint) = Sculpt.Make("Ghost", transform, Mesh3D.Ball(), Materials.Creature, Palette.Amber);
             paint.Glow(Palette.Amber);
@@ -69,7 +78,10 @@ namespace LongMemory
             _player.Face(Flat(_ctx.Rig.Camera.transform.right));
             Sfx.Play(Sound.Levelup, 0.5f);
             RefreshGrow();
+            RefreshEntry();
         }
+
+        // ---- Panels ------------------------------------------------------------------------------
 
         /// <summary>The growth panel: what the next size is, what it costs, and the button that buys it.</summary>
         void BuildGrowPanel()
@@ -86,6 +98,20 @@ namespace LongMemory
             _growButton = Ui.Button(panel.transform, "Grow", Grow, 22, Palette.Mint);
             ((RectTransform)_growButton.transform).Place(new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(170f, 64f));
         }
+
+        /// <summary>The field guide's entry for the creature, at the foot of the screen between the panels.</summary>
+        void BuildEntry()
+        {
+            var panel = Ui.Panel(_screen.transform);
+            panel.raycastTarget = true;
+            panel.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(40f, 52f), new Vector2(1060f, 176f));
+            var heading = Ui.Label(panel.transform, "FIELD GUIDE", 15, Palette.Accent);
+            heading.rectTransform.Place(new Vector2(0f, 1f), new Vector2(18f, -12f), new Vector2(300f, 22f));
+            _entry = Ui.Label(panel.transform, "", 18, Ui.Theme.Body);
+            _entry.rectTransform.Place(new Vector2(0f, 1f), new Vector2(18f, -38f), new Vector2(1024f, 130f));
+        }
+
+        void RefreshEntry() => _entry.text = FieldEntry.Describe(_lab.Genome, _ladder.Current, Tuning.LegsToWalk);
 
         void RefreshGrow()
         {
@@ -139,28 +165,105 @@ namespace LongMemory
             _refit?.Invoke();
             _player.Body.Punch(0.6f);
             RefreshGrow();
+            RefreshEntry();
         }
+
+        // ---- Leaving -----------------------------------------------------------------------------
+
+        /// <summary>Leaving with nothing changed just closes. Otherwise it asks whether to keep the changes.</summary>
+        void Leave()
+        {
+            if (_lab.IsEdited) Ask();
+            else Close();
+        }
+
+        void Ask()
+        {
+            if (_ask != null) return;
+            _ghost.gameObject.SetActive(false);
+            var shade = Ui.Image(_ctx.UiRoot, new Color(0f, 0f, 0f, 0.45f), null, "Ask");
+            shade.raycastTarget = true;
+            shade.rectTransform.Stretch();
+            _ask = shade.gameObject;
+            var panel = Ui.Panel(shade.transform);
+            panel.raycastTarget = true;
+            panel.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 250f));
+            var heading = Ui.Label(panel.transform, "UNCOMMITTED CHANGES", 15, Palette.Amber);
+            heading.rectTransform.Place(new Vector2(0f, 1f), new Vector2(22f, -18f), new Vector2(500f, 22f));
+            var title = Ui.Label(panel.transform, "Keep the changes to your genome?", 26, Palette.Text);
+            title.rectTransform.Place(new Vector2(0f, 1f), new Vector2(22f, -46f), new Vector2(520f, 36f));
+            var bill = _lab.Bill;
+            _askBill = Ui.Label(panel.transform, bill.IsEmpty ? "They cost nothing." : $"They cost {_lab.Pricing.BillText(bill)}.", 18, Ui.Theme.Body);
+            _askBill.rectTransform.Place(new Vector2(0f, 1f), new Vector2(22f, -92f), new Vector2(520f, 30f));
+
+            var keep = Ui.Button(panel.transform, "Commit", Commit, 22, Palette.Mint);
+            ((RectTransform)keep.transform).Place(new Vector2(0f, 0f), new Vector2(22f, 22f), new Vector2(160f, 58f));
+            keep.transform.GetChild(0).GetComponent<Image>().color = Palette.Mint;
+            var discard = Ui.Button(panel.transform, "Discard", Discard, 22, Palette.Rose);
+            ((RectTransform)discard.transform).Place(new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(160f, 58f));
+            var stay = Ui.Button(panel.transform, "Keep editing", Stay, 20);
+            ((RectTransform)stay.transform).Place(new Vector2(1f, 0f), new Vector2(-22f, 22f), new Vector2(160f, 58f));
+            var keys = Ui.Label(panel.transform, "Enter: commit  ·  Esc: keep editing", 14, Palette.Dim, TextAnchor.UpperCenter);
+            keys.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 92f), new Vector2(520f, 20f));
+            Sfx.Play(Sound.Note, 0.5f);
+        }
+
+        void Commit()
+        {
+            _lab.Commit();
+            Close();
+        }
+
+        /// <summary>Puts the body back as it was. Growth already paid for stays.</summary>
+        void Discard()
+        {
+            _lab.Revert();
+            Close();
+        }
+
+        void Stay()
+        {
+            if (_ask != null) Destroy(_ask);
+            _ask = null;
+        }
+
+        void Close()
+        {
+            if (_closed) return;
+            _closed = true;
+            if (_ask != null) Destroy(_ask);
+            _lab.Changed -= OnChanged;
+            Metamorphosis.EnsureMouth(_ctx.Session.Player);
+            var old = _player.Wear(_ctx.Session.Player);
+            if (old != null) Destroy(old.gameObject);
+            _refit?.Invoke();
+            if (_screen != null) Destroy(_screen.gameObject);
+            Destroy(gameObject);
+            _ctx.Hud.ShowVitals(true);
+            _onDone?.Invoke();
+        }
+
+        // ---- Placing -----------------------------------------------------------------------------
 
         void Update()
         {
+            if (_closed) return;
             float dt = Time.unscaledDeltaTime;
             _player.Idle(dt);
             _camera.Frame(dt, _player.Centre, _player.Size * Tuning.EditorView, 8f);
             RefreshGrow();
 
             var kb = Keyboard.current;
-            if (kb != null && kb.tabKey.wasPressedThisFrame)
+            if (_ask != null)
             {
-                // Tab keeps the changes, as the commit button does. Every change made is already affordable.
-                _lab.Commit();
-                Close();
+                if (kb == null) return;
+                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) Commit();
+                else if (kb.escapeKey.wasPressedThisFrame) Stay();
                 return;
             }
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            if (kb != null && (kb.tabKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
             {
-                // Escape puts the body back as it was. Growth already paid for stays.
-                _lab.Revert();
-                Close();
+                Leave();
                 return;
             }
 
@@ -187,11 +290,11 @@ namespace LongMemory
         }
 
         /// <summary>Where the pointer meets the body, in the body's own space, if it is on or near it.</summary>
-        bool Pick(Mouse mouse, GenomeBody body, out Vector3 local)
+        bool Pick(Mouse mouse, ITideBody body, out Vector3 local)
         {
             local = default;
             var ray = _ctx.Rig.Camera.ScreenPointToRay(mouse.position.ReadValue());
-            var plane = new Plane(Vector3.up, body.transform.position + Vector3.up * _player.Size * 0.1f);
+            var plane = new Plane(Vector3.up, body.transform.position + Vector3.up * _player.Size * body.PickHeight);
             if (!plane.Raycast(ray, out float d)) return false;
             local = body.transform.InverseTransformPoint(ray.GetPoint(d));
             float along = Mathf.Clamp01(0.5f - local.z);
@@ -235,19 +338,6 @@ namespace LongMemory
             if (best < 0) return;
             _lab.RemoveAt(best);
             Sfx.Play(Sound.Remove);
-        }
-
-        void Close()
-        {
-            _lab.Changed -= OnChanged;
-            Metamorphosis.EnsureMouth(_ctx.Session.Player);
-            var old = _player.Wear(_ctx.Session.Player);
-            if (old != null) Destroy(old.gameObject);
-            _refit?.Invoke();
-            if (_screen != null) Destroy(_screen.gameObject);
-            Destroy(gameObject);
-            _ctx.Hud.ShowVitals(true);
-            _onDone?.Invoke();
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

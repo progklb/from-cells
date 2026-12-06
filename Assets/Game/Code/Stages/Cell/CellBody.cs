@@ -309,7 +309,13 @@ namespace LongMemory
         }
 
         /// <summary>Called every frame. speed01 drives tails and stretch; look is a world direction.</summary>
-        public void Animate(float dt, float speed01, Vector2 lookWorld)
+        public void Animate(float dt, float speed01, Vector2 lookWorld) => Animate(dt, speed01, lookWorld, transform.eulerAngles.z);
+
+        /// <summary>
+        /// As above, with the heading given in degrees anticlockwise, for a body that doesn't turn in its own plane:
+        /// the tide lays the cell flat on the floor and turns it about the vertical.
+        /// </summary>
+        public void Animate(float dt, float speed01, Vector2 lookWorld, float heading)
         {
             foreach (var p in _waving) p.Wave(Mathf.Lerp(0.06f, 0.2f, speed01));
             _jelly.Lean(speed01 * 0.1f);
@@ -329,7 +335,7 @@ namespace LongMemory
 
             if (Flexible)
             {
-                _spine.Tick(dt, transform.eulerAngles.z, speed01);
+                _spine.Tick(dt, heading, speed01);
                 Bend();
             }
             if (SkeletonOverlay.On) DrawSkeleton();

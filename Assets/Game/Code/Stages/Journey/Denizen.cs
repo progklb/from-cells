@@ -17,6 +17,7 @@ namespace LongMemory
         Vector3 _velocity;
         float _heading, _wander, _seed, _cool, _stun, _afraid, _bob;
         Transform _holder;
+        HuntPatience _patience;
 
         public LifeForm Form { get; private set; }
         public FormBody Body { get; private set; }
@@ -29,6 +30,12 @@ namespace LongMemory
         /// <summary>Seconds before the player can ram this creature again.</summary>
         public float Guard { get; set; }
         public bool Afraid => _afraid > 0f;
+        /// <summary>A hunter that has given up on you, for now.</summary>
+        public bool Resting => _patience.Resting;
+        /// <summary>True for the one frame in which a hunter gives up the chase.</summary>
+        public bool GaveUp { get; private set; }
+        /// <summary>A hunter that is after you right now.</summary>
+        public bool Chasing { get; private set; }
 
         public static Denizen Create(Transform parent, LifeForm form, float size, Role role, Species species, Vector3 at, Color tint)
         {
@@ -50,6 +57,7 @@ namespace LongMemory
             d._wander = d._heading * Mathf.Deg2Rad;
             d._seed = Random.Range(0f, 100f);
             d._bob = Random.Range(0f, 6f);
+            d._patience = new HuntPatience(new System.Random(Random.Range(0, int.MaxValue)));
             return d;
         }
 
@@ -86,7 +94,13 @@ namespace LongMemory
             float sense = Tuning.Sense * Size;
             if (Kind == Role.Hunter && Species != null && Species.IsHostile) sense *= Tuning.GrudgeSense;
             if (Kind == Role.Hunter) sense *= 1f - Mathf.Clamp01(player.Kit.Traits.Charm * Tuning.CharmStealth);
-            bool threat = Kind == Role.Hunter && SizeRules.Threatens(Size, player.Size);
+            bool hunter = Kind == Role.Hunter;
+            bool threat = hunter && SizeRules.Threatens(Size, player.Size) && !_patience.Resting;
+            // In water too shallow for it, you are out of its reach, and it soon loses interest.
+            bool stranded = hunter && !land.DeepEnough(player.Position, Size);
+            Chasing = threat && player.Alive && _afraid <= 0f && dist < sense;
+            GaveUp = hunter && _patience.Tick(dt, Chasing, stranded);
+            if (GaveUp) TurnAway(to);
 
             if (player.Alive && dist < sense)
             {
@@ -111,11 +125,18 @@ namespace LongMemory
                 Body.Snap();
                 Body.Punch(0.6f);
                 bites = true;
+                if (_patience.Lunged())
+                {
+                    GaveUp = true;
+                    TurnAway(to);
+                }
             }
 
             var next = pos + _velocity * dt;
             bool wet = land.IsWater(next);
-            if (!Form.CanWalk && !wet)
+            // Hunters keep to water deep enough for them; the shallows stop them as the shore stops a swimmer.
+            bool blocked = (!Form.CanWalk && !wet) || (hunter && !land.DeepEnough(next, Size) && land.DeepEnough(pos, Size));
+            if (blocked)
             {
                 _velocity = -_velocity * 0.5f;
                 _wander += Mathf.PI;
@@ -133,6 +154,13 @@ namespace LongMemory
             _holder.localRotation = Quaternion.Euler(0f, _heading, 0f);
             Body.Animate(dt, v / Mathf.Max(0.001f, speed));
             return bites;
+        }
+
+        /// <summary>Gives up the chase: it turns and swims off the way it was facing away from you.</summary>
+        void TurnAway(Vector3 toPlayer)
+        {
+            _wander = Mathf.Atan2(-toPlayer.x, -toPlayer.z);
+            _afraid = Mathf.Max(_afraid, 3f);
         }
     }
 }

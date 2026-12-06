@@ -18,6 +18,8 @@ namespace LongMemory
         public string Epithet = "A membrane with an appetite";
         [Tooltip("A few sentences for the summary panel.")]
         [TextArea(2, 4)] public string Blurb = "";
+        [Tooltip("How big a body this size is, in everyday terms, for the field guide entry. Leave empty to say nothing.")]
+        public string Likeness = "";
         [Tooltip("Body length in metres. The whole view is framed around it.")]
         public float Size = 0.3f;
         [Tooltip("How many genes a body of this size has room for.")]

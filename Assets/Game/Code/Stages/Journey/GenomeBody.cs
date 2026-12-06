@@ -6,11 +6,12 @@ namespace LongMemory
 {
     /// <summary>
     /// The player's body in the tide, built from its genome: one body length long, facing +Z, every part where
-    /// the player placed it. The size class decides how each gene reads. A soft body is a lobed cell with
-    /// cilia, mandibles and a whip; a jointed one is a chain of segments with legs, claws and a tail fan.
-    /// The same genes, read at a larger scale, which is the game's whole idea.
+    /// the player placed it. The size class decides how each gene reads: a jointed body is a chain of segments
+    /// with legs, claws and a tail fan. The same genes, read at a larger scale, which is the game's whole idea.
+    /// Soft sizes are now drawn by <see cref="TideCell"/>, the flat cell of the pool; the lobed soft build
+    /// below is no longer reached by the player and is kept only until it is removed.
     /// </summary>
-    public sealed class GenomeBody : MonoBehaviour
+    public sealed class GenomeBody : MonoBehaviour, ITideBody
     {
         sealed class Swing
         {
@@ -56,6 +57,8 @@ namespace LongMemory
         }
 
         public bool Jointed => _size.Jointed;
+
+        public float PickHeight => 0.1f;
 
         /// <summary>How tall the body stands off the ground, in body lengths, legs included.</summary>
         public float Stance => MaxHalfHeight + (_legLength > 0f ? _legLength * 0.55f : 0.04f);

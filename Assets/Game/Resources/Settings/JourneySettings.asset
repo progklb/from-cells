@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: JourneySettings
   m_EditorClassIdentifier: LongMemory::LongMemory.JourneySettings
   Enabled: 1
+  ReadingTimeScale: 0.1
   Sizes:
   - Title: Protocell
     Epithet: A membrane with an appetite
     Blurb: A speck in a warm pool. Everything smaller than you is food; everything
       bigger is weather.
+    Likeness: no bigger than a grain of sand
     Size: 0.3
     GeneRoom: 4
     GrowCost:
@@ -32,6 +34,7 @@ MonoBehaviour:
     Epithet: Adrift, and hungry
     Blurb: Big enough to be noticed. The motes are smaller now, and so are you, to
       the things that hunt.
+    Likeness: about the size of a sesame seed
     Size: 0.75
     GeneRoom: 6
     GrowCost:
@@ -46,6 +49,7 @@ MonoBehaviour:
     Epithet: A body in sections
     Blurb: Jointed now. Cilia grow as legs, mandibles as claws, and a tail whip opens
       into a fan.
+    Likeness: as long as a fingernail
     Size: 1.9
     GeneRoom: 8
     GrowCost:
@@ -60,6 +64,7 @@ MonoBehaviour:
     Epithet: Armour, and a reason to use it
     Blurb: Heavy enough to stand. With legs enough under you, the shallows lead up
       onto the sand.
+    Likeness: as long as a finger
     Size: 4.5
     GeneRoom: 11
     GrowCost:
@@ -74,6 +79,7 @@ MonoBehaviour:
     Epithet: Lungs, of a kind
     Blurb: The largest thing in the pool. The beach is open, and the dunes beyond
       it.
+    Likeness: as long as a hand
     Size: 11
     GeneRoom: 14
     GrowCost:
@@ -102,10 +108,14 @@ MonoBehaviour:
   EatRatio: 0.72
   ThreatRatio: 1.45
   SnapRatio: 1.5
-  LumenShare: 0.2
-  GritShare: 0.2
+  ShallowLumen: 0.04
+  ShallowGrit: 0.06
+  DeepLumen: 0.25
+  DeepGrit: 0.3
+  SunbeamLumen: 0.6
   MealProtein: 2
-  RemainsInsight: 0.3
+  FilterReach: 1.2
+  FilterSweep: 0.6
   Toughness: 3
   BiteDamage: 1
   BiteCooldown: 1.1
@@ -129,15 +139,23 @@ MonoBehaviour:
   SpineDamage: 1
   VenomDamage: 1.5
   VenomRadius: 1.4
+  BlindView: 0.45
   SightView: 0.2
   CharmStealth: 0.6
   LegsToWalk: 4
-  BitesToLearnSpines: 3
-  CloseCall: 0.3
-  GritToLearnShell: 6
-  FrostToLearnFur: 10
-  CompanyToLearnLure: 10
-  CompanyDistance: 2.5
+  HuskGenes: 05000000030000000a000000070000000100000004000000080000000600000009000000
+  HuskEvery: 70
+  NewGround: 6
+  PreyDrop: 0.2
+  PeerDrop: 0.4
+  HunterDrop: 1
+  DropLifetime: 40
+  Draught: 1
+  Patience: {x: 2, y: 5}
+  ChaseTime: {x: 6, y: 12}
+  GiveUpTime: 14
+  Respite: 20
+  ShallowsPatience: 1.5
   Motes: 34
   Prey: 7
   Peers: 4
@@ -155,6 +173,10 @@ MonoBehaviour:
   PoolRelief: 3
   Reefs: 2.6
   OpenSeaDepth: 30
+  ShallowsDepth: 0.4
+  ShallowsRadius: 28
+  TrenchDepth: 9
+  TrenchScale: 0.011
   ShelfWidth: 50
   BeachSlope: 0.03
   BeachWidth: 70
@@ -167,6 +189,9 @@ MonoBehaviour:
   Sunbeams: 36
   SunbeamField: 140
   SunbeamRadius: 2.4
+  SunbeamBrightness: 1.3
+  SunbeamClearing: 0.6
+  SunbeamCaustics: 1.2
   Drying: 0.03
   Soaking: 0.35
   GullInterval: 7

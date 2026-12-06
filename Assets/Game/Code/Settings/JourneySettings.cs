@@ -16,23 +16,25 @@ namespace LongMemory
         [Header("Flow")]
         [Tooltip("Play the tide (one continuous chapter, isometric throughout) instead of the separate pool, shore and fire chapters.")]
         public bool Enabled = true;
+        [Tooltip("Game speed while a new field note is being read.")]
+        [Range(0.02f, 1f)] public float ReadingTimeScale = 0.1f;
 
         [Header("Sizes")]
         [Tooltip("The sizes the player can grow through, smallest first. Growing is bought in the genome editor.")]
         public List<SizeClass> Sizes = new List<SizeClass>
         {
-            new SizeClass { Title = "Protocell", Epithet = "A membrane with an appetite", Size = 0.3f, GeneRoom = 4, Segments = 1,
+            new SizeClass { Title = "Protocell", Epithet = "A membrane with an appetite", Size = 0.3f, GeneRoom = 4, Segments = 1, Likeness = "no bigger than a grain of sand",
                 Blurb = "A speck in a warm pool. Everything smaller than you is food; everything bigger is weather." },
-            new SizeClass { Title = "Plankton", Epithet = "Adrift, and hungry", Size = 0.75f, GeneRoom = 6, Segments = 1,
+            new SizeClass { Title = "Plankton", Epithet = "Adrift, and hungry", Size = 0.75f, GeneRoom = 6, Segments = 1, Likeness = "about the size of a sesame seed",
                 GrowCost = new NutrientBag(8, 0, 2, 2),
                 Blurb = "Big enough to be noticed. The motes are smaller now, and so are you, to the things that hunt." },
-            new SizeClass { Title = "Krill", Epithet = "A body in sections", Size = 1.9f, GeneRoom = 8, Segments = 5, Jointed = true,
+            new SizeClass { Title = "Krill", Epithet = "A body in sections", Size = 1.9f, GeneRoom = 8, Segments = 5, Jointed = true, Likeness = "as long as a fingernail",
                 GrowCost = new NutrientBag(10, 4, 3),
                 Blurb = "Jointed now. Cilia grow as legs, mandibles as claws, and a tail whip opens into a fan." },
-            new SizeClass { Title = "Shrimp", Epithet = "Armour, and a reason to use it", Size = 4.5f, GeneRoom = 11, Segments = 6, Jointed = true, CanLeaveWater = true,
+            new SizeClass { Title = "Shrimp", Epithet = "Armour, and a reason to use it", Size = 4.5f, GeneRoom = 11, Segments = 6, Jointed = true, CanLeaveWater = true, Likeness = "as long as a finger",
                 GrowCost = new NutrientBag(12, 8, 5),
                 Blurb = "Heavy enough to stand. With legs enough under you, the shallows lead up onto the sand." },
-            new SizeClass { Title = "Crawler", Epithet = "Lungs, of a kind", Size = 11f, GeneRoom = 14, Segments = 7, Jointed = true, CanLeaveWater = true,
+            new SizeClass { Title = "Crawler", Epithet = "Lungs, of a kind", Size = 11f, GeneRoom = 14, Segments = 7, Jointed = true, CanLeaveWater = true, Likeness = "as long as a hand",
                 GrowCost = new NutrientBag(14, 12, 8, 4),
                 Blurb = "The largest thing in the pool. The beach is open, and the dunes beyond it." },
         };
@@ -65,14 +67,24 @@ namespace LongMemory
         public float ThreatRatio = 1.45f;
         [Tooltip("A jaw snap can kill anything up to this multiple of your length.")]
         public float SnapRatio = 1.5f;
-        [Tooltip("Share of motes that glow with lumen rather than holding sugar.")]
-        [Range(0f, 1f)] public float LumenShare = 0.2f;
-        [Tooltip("Share of motes that are mineral grit. Any mouth can take grit.")]
-        [Range(0f, 1f)] public float GritShare = 0.2f;
+        [Tooltip("Share of motes in the shallows that glow with lumen. Lumen is scarce where it is safe.")]
+        [Range(0f, 1f)] public float ShallowLumen = 0.04f;
+        [Tooltip("Share of motes in the shallows that are mineral grit.")]
+        [Range(0f, 1f)] public float ShallowGrit = 0.06f;
+        [Tooltip("Share of motes in deep water that glow with lumen.")]
+        [FormerlySerializedAs("LumenShare")]
+        [Range(0f, 1f)] public float DeepLumen = 0.25f;
+        [Tooltip("Share of motes in deep water that are mineral grit. Any mouth can take grit.")]
+        [FormerlySerializedAs("GritShare")]
+        [Range(0f, 1f)] public float DeepGrit = 0.3f;
+        [Tooltip("Chance that a mote in a sunbeam glows with lumen, in deep water. Half as likely in the shallows.")]
+        [Range(0f, 1f)] public float SunbeamLumen = 0.6f;
         [Tooltip("Protein from eating a creature half your length. Bigger meals give more.")]
         public float MealProtein = 2f;
-        [Tooltip("Chance that eating a creature teaches the line one part of its species' body.")]
-        [Range(0f, 1f)] public float RemainsInsight = 0.3f;
+        [Tooltip("How far a filter mouth draws motes in, in body lengths. Grit is drawn in from this far even without one.")]
+        public float FilterReach = 1.2f;
+        [Tooltip("Extra reach for each filter mouth after the first, in body lengths: more mouths sweep a wider path.")]
+        public float FilterSweep = 0.6f;
 
         [Header("Vitals")]
         [Tooltip("How many bites a body can take before it is torn apart, at full vigor and with no armour.")]
@@ -123,7 +135,9 @@ namespace LongMemory
         public float VenomDamage = 1.5f;
         [Tooltip("Radius of the venom cloud, in body lengths.")]
         public float VenomRadius = 1.4f;
-        [Tooltip("Extra view for each pair of eyes, as a share of the normal view.")]
+        [Tooltip("How much of the normal view a body without eyes sees. Eyes open it up.")]
+        [Range(0.2f, 1f)] public float BlindView = 0.45f;
+        [Tooltip("Extra view for each pair of eyes after the first, as a share of the normal view. The first pair opens the normal view.")]
         public float SightView = 0.2f;
         [Tooltip("How much a lure dims a hunter's notice of you, per unit of charm, 0 to 1.")]
         public float CharmStealth = 0.6f;
@@ -131,18 +145,39 @@ namespace LongMemory
         public int LegsToWalk = 4;
 
         [Header("Discovery")]
-        [Tooltip("Bites survived before the line learns spines.")]
-        public int BitesToLearnSpines = 3;
-        [Tooltip("Surviving a bite with this little vigor left teaches the toxin gland, 0 to 1.")]
-        [Range(0f, 1f)] public float CloseCall = 0.3f;
-        [Tooltip("Grit eaten before the line learns to build a shell.")]
-        public int GritToLearnShell = 6;
-        [Tooltip("Seconds endured in a hard frost before the line learns fur.")]
-        public float FrostToLearnFur = 10f;
-        [Tooltip("Seconds swimming peaceably beside a creature your size before the line learns the lure.")]
-        public float CompanyToLearnLure = 10f;
-        [Tooltip("How near a creature must be to count as company, in body lengths.")]
-        public float CompanyDistance = 2.5f;
+        [Tooltip("The genes the husks of older lines hold, in the order they are found. Each husk holds the first one the line doesn't know yet.")]
+        public List<PartKind> HuskGenes = new List<PartKind>
+        {
+            PartKind.Eyespot, PartKind.Cilia, PartKind.Jet, PartKind.Shell, PartKind.Jaw,
+            PartKind.Spike, PartKind.Fuzz, PartKind.Toxin, PartKind.Lure,
+        };
+        [Tooltip("Distance travelled through new water between one husk and the next, in body lengths. Sitting still finds nothing.")]
+        public float HuskEvery = 70f;
+        [Tooltip("Ground already crossed doesn't count again: travel only counts while you are this many body lengths from everywhere you have been.")]
+        public float NewGround = 6f;
+        [Tooltip("Chance that a killed creature smaller than you leaves behind a gene it carries that your line doesn't know.")]
+        [Range(0f, 1f)] public float PreyDrop = 0.2f;
+        [Tooltip("The same chance for a creature about your size.")]
+        [Range(0f, 1f)] public float PeerDrop = 0.4f;
+        [Tooltip("The same chance for a hunter. Hunters carry the genes worth having.")]
+        [Range(0f, 1f)] public float HunterDrop = 1f;
+        [Tooltip("Seconds a gene left behind by a kill lasts before it dissolves.")]
+        public float DropLifetime = 40f;
+
+        [Header("Hunting")]
+        [Tooltip("A hunter needs water at least this many times its own length deep, so the shallows are safe from anything much larger than you.")]
+        public float Draught = 1f;
+        [Tooltip("Fewest and most lunges a hunter makes at you before it gives up the chase. Each hunter picks a number in between.")]
+        public Vector2Int Patience = new Vector2Int(2, 5);
+        [Tooltip("Shortest and longest a hunter keeps up a chase, in seconds, however many lunges it has made.")]
+        public Vector2 ChaseTime = new Vector2(6f, 12f);
+        [Tooltip("Seconds a hunter that has given up leaves you alone.")]
+        public float GiveUpTime = 14f;
+        [Tooltip("Seconds after a hunter gives up before another comes looking for you, so an escape buys real quiet.")]
+        public float Respite = 20f;
+        [Tooltip("Seconds a hunter waits at the edge of water too shallow for it before giving up.")]
+        public float ShallowsPatience = 1.5f;
+
         [Header("Life around you")]
         [Tooltip("Motes of food kept within view.")]
         public int Motes = 34;
@@ -152,7 +187,7 @@ namespace LongMemory
         public int Peers = 4;
         [Tooltip("Creatures big enough to eat you kept near the view.")]
         public int Hunters = 2;
-        [Tooltip("Hunters only appear once you have eaten this many nutrients, so the first moments are calm.")]
+        [Tooltip("Hunters only appear once you have eaten this many nutrients, so the first moments are calm. With the field notes on, they also wait for the notes to introduce the deep water.")]
         public int HuntersAfter = 20;
         [Tooltip("Hunters kept near the view while you are still the smallest size, before you have built anything to meet them with.")]
         public int FirstSizeHunters = 1;
@@ -180,6 +215,14 @@ namespace LongMemory
         public float Reefs = 2.6f;
         [Tooltip("How deep the open sea is beyond the pool, in metres.")]
         public float OpenSeaDepth = 30f;
+        [Tooltip("Depth of the warm shallows around the start, in metres. Keep it below a first hunter's length times Draught, so they are safe.")]
+        public float ShallowsDepth = 0.4f;
+        [Tooltip("Radius of the shallows around the start, in metres.")]
+        public float ShallowsRadius = 28f;
+        [Tooltip("How much deeper the floor of a trench is than the pool around it, in metres.")]
+        public float TrenchDepth = 9f;
+        [Tooltip("How closely the trenches are spaced. Smaller numbers spread them further apart.")]
+        public float TrenchScale = 0.011f;
         [Tooltip("Width of the shelf that rises to the waterline, in metres.")]
         public float ShelfWidth = 50f;
         [Tooltip("Rise of the beach per metre inland.")]

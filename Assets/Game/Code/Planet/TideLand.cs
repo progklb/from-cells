@@ -85,6 +85,23 @@ namespace LongMemory
             return h < 0f || InPuddle(p, h);
         }
 
+        /// <summary>How deep the water is over a point, in metres: 0 on dry ground.</summary>
+        public float Depth(Vector3 p)
+        {
+            float h = Height(p.x, p.z);
+            if (h < 0f) return -h;
+            var q = new Vector2(p.x, p.z);
+            foreach (var pd in _puddles)
+                if (h < pd.Level && Vector2.Distance(q, pd.Centre) < pd.WaterRadius) return pd.Level - h;
+            return 0f;
+        }
+
+        /// <summary>
+        /// Whether the water at a point is deep enough for a swimmer of this length. Large hunters keep to deep
+        /// water, so the shallows are a refuge for anything small enough to stay in them.
+        /// </summary>
+        public bool DeepEnough(Vector3 p, float length) => Depth(p) >= length * Tuning.Draught;
+
         public IReadOnlyList<Puddle> Puddles => _puddles;
 
         /// <summary>The ground point under a position, at its height.</summary>
@@ -131,7 +148,13 @@ namespace LongMemory
                 float relief = Fbm(x * 0.03f, z * 0.03f) - 0.5f;
                 float reef = 1f - Mathf.Abs(Mathf.PerlinNoise(x * 0.012f + _oz, z * 0.012f + _ox) * 2f - 1f);
                 float floor = -t.PoolDepth - relief * t.PoolRelief + Mathf.Pow(reef, 6f) * t.Reefs;
+                // Trenches: a network of narrow channels where the floor drops away, and the big hunters live.
+                float channel = Mathf.PerlinNoise(x * t.TrenchScale + _oz * 0.7f, z * t.TrenchScale + _ox * 0.7f) * 2f - 1f;
+                floor -= Mathf.Pow(1f - Mathf.Abs(channel), 8f) * t.TrenchDepth;
                 float r = Mathf.Sqrt(x * x + z * z);
+                // The shallows around the start: a warm flat too shallow for anything large to follow you into.
+                float flats = 1f - Smooth(t.ShallowsRadius * 0.6f, t.ShallowsRadius, r);
+                floor = Mathf.Lerp(floor, -t.ShallowsDepth * (1f + relief * 0.6f), flats);
                 floor -= t.OpenSeaDepth * Smooth(t.PoolRadius, t.PoolRadius * 1.35f, r);
                 return Mathf.Lerp(floor, 0f, Smooth(-t.ShelfWidth, 0f, inland));
             }

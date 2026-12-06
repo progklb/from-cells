@@ -58,6 +58,24 @@ namespace LongMemory
         public GeneBill Bill => BillFor(Genome, _girthSteps);
         public bool HasChanges => !Bill.IsEmpty;
 
+        /// <summary>
+        /// Whether the body differs in any way from when the editor opened or was last committed, free changes
+        /// such as pigment included. Leaving with an edited body asks whether to keep it.
+        /// </summary>
+        public bool IsEdited
+        {
+            get
+            {
+                if (HasChanges || _girthSteps != 0 || Genome.Primary != _before.Primary || Genome.Secondary != _before.Secondary) return true;
+                if (!UnityEngine.Mathf.Approximately(Genome.Length, _before.Length) || Genome.Parts.Count != _before.Parts.Count) return true;
+                for (int i = 0; i < Genome.Parts.Count; i++)
+                    if (!Genome.Parts[i].Equals(_before.Parts[i])) return true;
+                for (int i = 0; i < Genome.Girth.Length; i++)
+                    if (i >= _before.Girth.Length || !UnityEngine.Mathf.Approximately(Genome.Girth[i], _before.Girth[i])) return true;
+                return false;
+            }
+        }
+
         public bool IsKnown(PartKind kind) => _knows(kind);
         public bool IsFull => Genome.Parts.Count >= Capacity;
 

@@ -6,10 +6,12 @@ using UnityEngine;
 namespace LongMemory
 {
     /// <summary>
-    /// The life around the player, kept at the player's scale: motes of sugar, lumen and grit, and creatures
-    /// smaller, equal and bigger, each wearing whichever body is nearest its size. Hunters feed on smaller
-    /// creatures as well as on you. Things spawn just out of view and are forgotten once far behind. What the
-    /// player can eat depends on its mouth: a filter takes motes, jaws take creatures, and any mouth takes grit.
+    /// The life around the player, kept at the player's scale: motes of sugar, lumen and grit, creatures
+    /// smaller, equal and bigger, each wearing whichever body is nearest its size, and the genes lying in the
+    /// water. Hunters keep to water deep enough for them and feed on smaller creatures as well as on you; the
+    /// deep water they live in is also where grit, lumen and the husks of older lines are richest. Things spawn
+    /// just out of view and are forgotten once far behind. What the player can eat depends on its mouth: a
+    /// filter draws in motes, jaws take creatures, and any mouth takes grit.
     /// </summary>
     public sealed class Wilds : MonoBehaviour
     {
@@ -22,15 +24,20 @@ namespace LongMemory
         }
 
         static JourneySettings Tuning => JourneySettings.Instance;
+        /// <summary>The smallest hunter, as a multiple of your length.</summary>
+        const float MinHunter = 1.6f;
 
         readonly List<Mote> _motes = new List<Mote>();
         readonly List<Denizen> _denizens = new List<Denizen>();
         readonly List<LifeForm> _bodies = new List<LifeForm>();
+        readonly List<GeneRelic> _relics = new List<GeneRelic>();
         TideLand _land;
         SpeciesRegistry _species;
         Wanderer _player;
         System.Random _rng;
         float _clock;
+        // Seconds left in the quiet after a hunter gives up, when no new hunter comes.
+        float _respite;
         int _eaten;
 
         /// <summary>The player swallowed a mote: where, what it held, its colour.</summary>
@@ -45,6 +52,15 @@ namespace LongMemory
         public event Action<Denizen> Clanged;
         /// <summary>A hunter caught and ate another creature, at this point.</summary>
         public event Action<Denizen, Vector3> Fed;
+        /// <summary>A hunter gave up chasing you.</summary>
+        public event Action<Denizen> GaveUp;
+        /// <summary>The player took a gene lying in the water: which, whether from a husk, and where.</summary>
+        public event Action<PartKind, bool, Vector3> Found;
+        /// <summary>A gene lying in the water dissolved or was left behind, untaken.</summary>
+        public event Action<PartKind> Lost;
+
+        /// <summary>Whether hunters may come at all. The field notes hold them back until the basics are learned.</summary>
+        public bool HuntersWelcome { get; set; }
 
         public static Wilds Create(Transform parent, TideLand land, SpeciesRegistry species, Wanderer player, int seed)
         {
@@ -61,27 +77,26 @@ namespace LongMemory
 
         public IReadOnlyList<Denizen> Denizens => _denizens;
         public int MoteCount => _motes.Count;
+        public IReadOnlyList<GeneRelic> Relics => _relics;
+
+        /// <summary>Whether a hunter is after you right now.</summary>
+        public bool HunterChasing
+        {
+            get
+            {
+                foreach (var d in _denizens) if (d != null && d.Chasing) return true;
+                return false;
+            }
+        }
 
         public void Tick(float dt, float view)
         {
             _clock += dt;
+            _respite = Mathf.Max(0f, _respite - dt);
             Populate(view);
             TickMotes(dt, view);
             TickDenizens(dt, view);
-        }
-
-        /// <summary>Whether a creature about the player's size is within this distance, and none of them is fleeing.</summary>
-        public bool InCompany(float range)
-        {
-            var p = _player.Position;
-            foreach (var d in _denizens)
-            {
-                if (d.Kind != Denizen.Role.Peer || d.Afraid) continue;
-                var to = d.transform.position - p;
-                to.y = 0f;
-                if (to.magnitude < range) return true;
-            }
-            return false;
+            TickRelics(dt, view);
         }
 
         // ---- Population --------------------------------------------------------------------------
@@ -104,46 +119,63 @@ namespace LongMemory
             }
             if (prey < t.Prey) SpawnDenizen(Denizen.Role.Prey, view);
             if (peers < t.Peers) SpawnDenizen(Denizen.Role.Peer, view);
-            bool huntersDue = _eaten >= t.HuntersAfter;
+            bool huntersDue = HuntersWelcome && _eaten >= t.HuntersAfter;
             int hunterCap = _player.Size <= t.Sizes[0].Size ? Mathf.Min(t.Hunters, t.FirstSizeHunters) : t.Hunters;
-            if (hunters < hunterCap && huntersDue && !ashore) SpawnDenizen(Denizen.Role.Hunter, view);
+            if (hunters < hunterCap && huntersDue && !ashore && _respite <= 0f) SpawnDenizen(Denizen.Role.Hunter, view);
         }
 
-        void SpawnMote(float view, bool inView)
+        /// <summary>Puts a few motes of one food close by, in view, as the field notes do when they ask you to taste it.</summary>
+        public void Offer(Nutrient n, int count, float view)
+        {
+            for (int i = 0; i < count; i++) SpawnMote(view * 0.5f, true, n);
+        }
+
+        void SpawnMote(float view, bool inView, Nutrient? only = null)
         {
             float size = _player.Size * Range(0.16f, 0.28f);
             if (!Place(view, inView ? 0.15f : 1.05f, inView ? 1.3f : 1.6f, true, out var at)) return;
             bool wet = _land.IsWater(at);
             if (!wet && _land.Inland(at) > Tuning.BeachWidth * 1.6f) return;
-            var nutrient = Pick(at, wet);
+            var nutrient = only ?? Pick(at, wet);
             Color colour = !wet && nutrient == Nutrient.Sugar ? Palette.Forest : Palette.ForNutrient(nutrient);
             var mesh = nutrient == Nutrient.Mineral ? Mesh3D.Box() : Mesh3D.Ball();
             var (go, paint) = Sculpt.Make("Mote", transform, mesh, Materials.Creature, colour);
             paint.Glow(colour * (nutrient == Nutrient.Lumen ? 0.9f : nutrient == Nutrient.Mineral ? 0.1f : 0.35f));
             go.transform.position = _land.Surface(at);
-            go.transform.localScale = nutrient == Nutrient.Mineral ? Vector3.one * size * 0.8f : Vector3.one * size;
+            // Drawn a little smaller than they reach, so food reads as food beside a flat cell.
+            go.transform.localScale = Vector3.one * size * (nutrient == Nutrient.Mineral ? 0.6f : 0.65f);
             if (nutrient == Nutrient.Mineral) go.transform.rotation = Quaternion.Euler(Range(0f, 360f), Range(0f, 360f), 0f);
             go.AddComponent<PopIn>();
             _motes.Add(new Mote { T = go.transform, Size = size, Phase = Range(0f, 6f), Colour = colour, Nutrient = nutrient });
         }
 
-        /// <summary>What a new mote holds: lumen gathers in the sunbeams, grit lies everywhere, the rest is sugar.</summary>
+        /// <summary>
+        /// What a new mote holds. The safe shallows are mostly sugar; grit and lumen, which growing needs, are
+        /// richest in water deep enough for the hunters of your size. Lumen gathers in the sunbeams.
+        /// </summary>
         Nutrient Pick(Vector3 at, bool wet)
         {
             var t = Tuning;
             double roll = _rng.NextDouble();
-            if (!wet) return roll < t.GritShare ? Nutrient.Mineral : Nutrient.Sugar;
-            if (_land.InSunbeam(at, out _) && roll < 0.7) return Nutrient.Lumen;
-            if (roll < t.GritShare) return Nutrient.Mineral;
-            if (roll < t.GritShare + t.LumenShare) return Nutrient.Lumen;
+            if (!wet) return roll < t.ShallowGrit ? Nutrient.Mineral : Nutrient.Sugar;
+            bool deep = Hunted(at);
+            float grit = deep ? t.DeepGrit : t.ShallowGrit, lumen = deep ? t.DeepLumen : t.ShallowLumen;
+            if (_land.InSunbeam(at, out _) && roll < t.SunbeamLumen * (deep ? 1f : 0.5f)) return Nutrient.Lumen;
+            if (roll < grit) return Nutrient.Mineral;
+            if (roll < grit + lumen) return Nutrient.Lumen;
             return Nutrient.Sugar;
         }
 
+        /// <summary>Whether a point is deep enough for the smallest hunter of your size to reach you there.</summary>
+        public bool Hunted(Vector3 at) => _land.DeepEnough(at, _player.Size * MinHunter);
+
         void SpawnDenizen(Denizen.Role role, float view)
         {
-            float k = role == Denizen.Role.Prey ? Range(0.3f, 0.6f) : role == Denizen.Role.Peer ? Range(0.85f, 1.15f) : Range(1.6f, 2.4f);
+            float k = role == Denizen.Role.Prey ? Range(0.3f, 0.6f) : role == Denizen.Role.Peer ? Range(0.85f, 1.15f) : Range(MinHunter, 2.4f);
             float size = _player.Size * k;
             if (!Place(view, 1.05f, 1.7f, false, out var at)) return;
+            // Hunters live only where the water is deep enough for them.
+            if (role == Denizen.Role.Hunter && !_land.DeepEnough(at, size)) return;
             bool wet = _land.IsWater(at);
             var form = BodyFor(size, wet);
             if (form == null) return;
@@ -205,7 +237,7 @@ namespace LongMemory
                 float dx = pos.x - p.x, dz = pos.z - p.z;
                 float d2 = dx * dx + dz * dz;
                 bool edible = _player.Alive && CanTake(m.Nutrient);
-                float pull = _player.Size * 1.8f;
+                float pull = _player.Size * _player.Kit.MoteReach(Tuning.FilterReach, Tuning.FilterSweep);
                 if (edible && d2 < pull * pull && d2 > 0.0001f)
                 {
                     // Close food is drawn in, so feeding is a sweep rather than a needle-threading.
@@ -245,6 +277,11 @@ namespace LongMemory
                 if (d == null) { _denizens.RemoveAt(i); continue; }
                 var quarry = d.Kind == Denizen.Role.Hunter ? QuarryFor(d) : null;
                 if (d.Tick(dt, _player, _land, quarry)) Bit?.Invoke(d);
+                if (d.GaveUp)
+                {
+                    _respite = Tuning.Respite;
+                    GaveUp?.Invoke(d);
+                }
                 if (quarry != null && Touching(d, quarry)) { HunterFeeds(d, quarry); continue; }
 
                 var pos = d.transform.position;
@@ -385,9 +422,77 @@ namespace LongMemory
         public void Show(bool visible)
         {
             foreach (var d in _denizens) if (d != null) d.gameObject.SetActive(visible);
+            foreach (var r in _relics) if (r != null) r.gameObject.SetActive(visible);
         }
 
-        /// <summary>Clears every mote and creature, so the world refills at a new scale.</summary>
+        // ---- Genes lying in the water ------------------------------------------------------------
+
+        /// <summary>
+        /// Lays a husk holding a gene. Nearby puts it in view in the water you are in, for the first lesson;
+        /// otherwise it turns up just out of view, in water deep enough to be hunted. Returns false if there was
+        /// no such water to put it in.
+        /// </summary>
+        public bool PlaceHusk(PartKind kind, float view, bool nearby)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                if (!Place(view, nearby ? 0.35f : 1.0f, nearby ? 0.6f : 1.5f, false, out var at)) continue;
+                if (!_land.IsWater(at) || (!nearby && !Hunted(at))) continue;
+                _relics.Add(GeneRelic.Create(transform, kind, true, _land.Surface(at), _player.Size, 0f));
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A gene left behind where a creature was killed.</summary>
+        public void Drop(PartKind kind, Vector3 at)
+        {
+            _relics.Add(GeneRelic.Create(transform, kind, false, _land.Surface(at), _player.Size, Tuning.DropLifetime));
+        }
+
+        /// <summary>Whether a gene lying in the water is within this distance of you; husks or seeds as asked.</summary>
+        public bool RelicNear(float range, bool husk)
+        {
+            var p = _player.Position;
+            foreach (var r in _relics)
+            {
+                if (r == null || r.IsHusk != husk) continue;
+                var to = r.transform.position - p;
+                to.y = 0f;
+                if (to.magnitude < range) return true;
+            }
+            return false;
+        }
+
+        void TickRelics(float dt, float view)
+        {
+            float forget = view * Tuning.ForgetBeyond * 1.5f;
+            var p = _player.Position;
+            for (int i = _relics.Count - 1; i >= 0; i--)
+            {
+                var r = _relics[i];
+                if (r == null) { _relics.RemoveAt(i); continue; }
+                bool alive = r.Tick(dt);
+                var to = r.transform.position - p;
+                to.y = 0f;
+                float d = to.magnitude;
+                if (_player.Alive && d < (_player.Size + r.Size) * 0.45f)
+                {
+                    _relics.RemoveAt(i);
+                    Found?.Invoke(r.Kind, r.IsHusk, r.transform.position + Vector3.up * r.Size * 0.3f);
+                    Destroy(r.gameObject);
+                }
+                // Husks keep wherever they lie, so a swim away from one never loses its gene; seeds are forgotten.
+                else if (!alive || (!r.IsHusk && d > forget))
+                {
+                    _relics.RemoveAt(i);
+                    Lost?.Invoke(r.Kind);
+                    Destroy(r.gameObject);
+                }
+            }
+        }
+
+        /// <summary>Clears every mote and creature, so the world refills at a new scale. Genes lying in the water stay.</summary>
         public void Clear()
         {
             foreach (var m in _motes) if (m.T != null) Destroy(m.T.gameObject);

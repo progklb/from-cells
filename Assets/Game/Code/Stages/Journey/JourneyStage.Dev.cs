@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace LongMemory
 {
-    /// <summary>The tide's debug controls: nutrients, genes, sizes, ready-made bodies, and jumps to the shore or the dunes.</summary>
+    /// <summary>The tide's debug controls: the field notes, nutrients, genes and husks, sizes, ready-made bodies, and jumps to the shore or the dunes.</summary>
     public sealed partial class JourneyStage
     {
         public void BuildDevMenu(DevMenu menu)
@@ -12,8 +12,17 @@ namespace LongMemory
                 $"{_ladder.Current.Title}  size {_ladder.Size:0.00} m  view {_camera.View:0.0} m  genes {Session.Player.Parts.Count}/{_ladder.Current.GeneRoom}");
             menu.Readout(() => _wilds == null ? "" :
                 $"{Session.Nutrients}  motes {_wilds.MoteCount}  creatures {_wilds.Denizens.Count}  {(_player.InWater ? "wet" : "dry")}  legs {_player.Kit.Legs}{(_player.Kit.CanWalk ? " walks" : "")}");
+            menu.Readout(() => _wilds == null ? "" :
+                $"explored {_discovery.Explored:0}/{Tuning.HuskEvery:0} lengths  depth {_land.Depth(_player.Position):0.00} m  {(_wilds.Hunted(_player.Position) ? "hunted" : "safe")}  hunters {(_wilds.HuntersWelcome ? "on" : "held")}");
+            menu.Button("Skip the field notes", DevSkipNotes);
             menu.Button("+10 of each nutrient", () => Session.Nutrients += new NutrientBag(10, 10, 10, 10));
             menu.Button("Learn every gene", () => Session.Lineage.LearnEverything());
+            menu.Button("Lay a husk nearby", () => LayHusk(true));
+            menu.Button("Drop a gene here", () =>
+            {
+                var kind = _discovery.DropFrom(null, 1f, true);
+                if (kind.HasValue) _wilds.Drop(kind.Value, _player.Position + _player.Forward * _ladder.Size * 2f);
+            });
             menu.Button("Open the genome editor", () => { if (_lab == null) OpenLab(); });
             menu.Button("Grow a size", () => DevSetSize(_ladder.Index + 1));
             menu.Button("Rebuild the body", Rebuild);
@@ -29,6 +38,14 @@ namespace LongMemory
         {
             if (_player == null) return;
             if (DevSettings.God) _player.Mend(1f);
+        }
+
+        /// <summary>Drops every field note, shows the whole HUD and lets the hunters in, as unguided play does.</summary>
+        void DevSkipNotes()
+        {
+            _guide.Clear();
+            _wilds.HuntersWelcome = true;
+            Ctx.Hud.SetRevealed(AllHud);
         }
 
         void DevSetSize(int index)

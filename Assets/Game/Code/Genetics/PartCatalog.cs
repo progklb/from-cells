@@ -11,6 +11,9 @@ namespace LongMemory
         public NutrientBag PoolCost;
         public string CellName, CreatureName;
         [UnityEngine.TextArea(1, 3)] public string Blurb;
+        /// <summary>What the part does in the tide, where it can work differently. Empty falls back to the blurb.</summary>
+        [UnityEngine.Tooltip("What this gene does in the tide, shown in the genome editor there. Leave empty to use the blurb.")]
+        [UnityEngine.TextArea(1, 3)] public string TideBlurb;
         /// <summary>A clue shown in the pool's editor while the part is still undiscovered.</summary>
         public string Clue;
         /// <summary>What one of these does to the body (twice over when paired).</summary>
