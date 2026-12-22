@@ -21,14 +21,15 @@ explains how to write code that fits into it.
 
 | Layer | Path | Assembly | Namespace | May reference |
 | --- | --- | --- | --- | --- |
+| Groundwork | `shared/groundwork` (submodule) | `Groundwork.*` | `Groundwork.*` | see its README |
 | Core | `Assets/Core/Runtime` | `Core` | `Core` | Unity only |
 | Core editor | `Assets/Core/Editor` | `Core.Editor` | `Core.EditorTools` | Core |
-| Game | `Assets/Game/Code` | `LongMemory` | `LongMemory` | Core |
+| Game | `Assets/Game/Code` | `LongMemory` | `LongMemory` | Core, Groundwork |
 | Game editor | `Assets/Game/Editor` | `LongMemory.Editor` | `LongMemory` | Game, Core |
 | Tests | `Assets/*/Tests` | `*.Tests` | `*.Tests` | their layer |
 
 - **Decide Core or Game before you write anything.** Ask: would this code make sense in a different
-  game? If it would, it goes in Core.
+  game? If it would, it goes in Core. If it would also make sense outside Unity, it goes in Groundwork.
 - **Core never references Game.** The asmdefs enforce this. When Core needs something only the game
   knows (a click sound, a material, a debug toggle), take it as a parameter, a delegate or a settable
   hook: see `Ui.ClickSound`, `Bursts.Create(parent, material)` and `SkeletonOverlay.Enabled`.

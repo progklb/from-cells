@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Core;
+using Groundwork.Sound.Unity;
 
 namespace LongMemory
 {
@@ -65,7 +66,7 @@ namespace LongMemory
                 if (effect.Recipe == null) continue;
                 string recipe = JsonUtility.ToJson(effect.Recipe);
                 if (_rendered.TryGetValue(effect.Sound, out var was) && was == recipe) continue;
-                _clips[effect.Sound] = effect.Recipe.Render(effect.Sound.ToString());
+                _clips[effect.Sound] = effect.Recipe.ToClip(effect.Sound.ToString());
                 _rendered[effect.Sound] = recipe;
                 changed.Add(effect.Sound);
             }
@@ -128,12 +129,12 @@ namespace LongMemory
             string bell = JsonUtility.ToJson(Bank.Bell), pad = JsonUtility.ToJson(Bank.Pad);
             if (bell != _bellRecipe)
             {
-                _bell = Bank.Bell.Render("Bell");
+                _bell = Bank.Bell.ToClip("Bell");
                 _bellRecipe = bell;
             }
             if (pad != _padRecipe)
             {
-                _pad.clip = Bank.Pad.Render("Pad");
+                _pad.clip = Bank.Pad.ToClip("Pad");
                 _padRecipe = pad;
                 _pad.Play();
             }
