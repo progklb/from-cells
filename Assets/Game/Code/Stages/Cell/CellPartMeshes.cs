@@ -1,5 +1,7 @@
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -10,7 +12,7 @@ namespace LongMemory
         static readonly Color RimShade = new Color(1f, 1f, 1f, 0.9f);
 
         static Mesh Shape(string key, Vector2[] outline, Vector2 center) => Mesh2D.Cached(key, () =>
-            new Mesh2D().Facets(outline, center, 0.6f, 1f, 0.2f).Stroke(outline, Rim, RimShade, 0.2f).Build(key));
+            new ShapeBatch().Facets(outline, center, 0.6f, 1f, 0.2f).Stroke(outline, Rim, RimShade, 0.2f).ToDriftingMesh(key));
 
         public static Mesh Taper(string key, float length, float baseWidth, float tipWidth) =>
             Shape("taper" + key, Mesh2D.Taper(length, baseWidth, tipWidth), new Vector2(length * 0.3f, 0f));
@@ -29,7 +31,7 @@ namespace LongMemory
         /// <summary>A comb of fine hairs, for cilia and insulation.</summary>
         public static Mesh Hairs(string key, int count, float spread, float length) => Mesh2D.Cached(key, () =>
         {
-            var m = new Mesh2D();
+            var m = new ShapeBatch();
             for (int i = 0; i < count; i++)
             {
                 float y = count == 1 ? 0f : Mathf.Lerp(-spread, spread, i / (float)(count - 1));
@@ -42,7 +44,7 @@ namespace LongMemory
                 }
                 m.Facets(hair, new Vector2(length * 0.25f * Mathf.Cos(tilt), y + length * 0.25f * Mathf.Sin(tilt)), 0.8f, 1f, 0f);
             }
-            return m.Build(key);
+            return m.ToDriftingMesh(key);
         });
     }
 }

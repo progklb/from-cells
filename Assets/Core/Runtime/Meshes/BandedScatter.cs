@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace Core
 {
@@ -107,7 +109,7 @@ namespace Core
 
             var go = new GameObject($"Scatter{key.band}");
             go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = batch.Build("Scatter");
+            go.AddComponent<MeshFilter>().sharedMesh = batch.Build().ToMesh("Scatter");
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = _material;
             r.shadowCastingMode = CastShadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;

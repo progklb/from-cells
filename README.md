@@ -73,15 +73,15 @@ a material to draw with, Core takes it as a parameter or a hook.
 
 | Folder | Assembly | Contents |
 | --- | --- | --- |
-| `Runtime` | `Core` | Mesh builders, springs and easing, particle bursts, the volume settings, debug helpers (skeleton overlay, infinite stash), the code-built uGUI toolkit (`Ui`, `Column`, hold to continue, letterbox, edge tint) and its `UiTheme`, and `SettingsAsset<T>`. |
+| `Runtime` | `Core` | Mesh helpers, jelly and pop-in effects, particle bursts, the volume settings, debug helpers (skeleton overlay, infinite stash), the code-built uGUI toolkit (`Ui`, `Column`, hold to continue, letterbox, edge tint) and its `UiTheme`, and `SettingsAsset<T>`. |
 | `Editor` | `Core.Editor` | **Core > Create Missing Settings Assets**. |
 | `Tests` | `Core.Tests` | EditMode tests for Core. |
 
 ### `shared/groundwork`: shared with other projects
 
 A git submodule holding [Groundwork](https://github.com/progklb/groundwork), engine-agnostic packages with their own tests.
-`Packages/manifest.json` lists the ones used here: `Groundwork.Sound` (the synth and its recipes) and
-`Groundwork.Sound.Unity` (recipes as AudioClips, and how they look in the Inspector). Code that would be useful outside
+`Packages/manifest.json` lists the ones used here: `Groundwork.Sound` (the synth and its recipes), `Groundwork.Geometry` (mesh and shape builders), `Groundwork.Motion` (springs and easing) and
+the Unity adapters for sound (AudioClips and the Inspector) and geometry (Unity meshes). Code that would be useful outside
 Unity belongs there rather than in Core.
 
 ### `Assets/Game`: From Cells (assembly `LongMemory`, references Core and Groundwork)

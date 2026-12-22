@@ -1,5 +1,7 @@
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -31,7 +33,7 @@ namespace LongMemory
                     AddRock(batch, rng, new Vector3(x, h, z));
                 }
             }
-            Sculpt.Make("Forest", parent, batch.Build("Forest"), Materials.Flat, Color.white, castShadow: true);
+            Sculpt.Make("Forest", parent, batch.Build().ToMesh("Forest"), Materials.Flat, Color.white, castShadow: true);
         }
 
         /// <summary>The dark grid beneath the world's edge. Returned so that it can follow the camera.</summary>

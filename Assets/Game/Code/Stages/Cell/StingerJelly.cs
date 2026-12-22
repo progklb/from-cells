@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -62,7 +64,7 @@ namespace LongMemory
             var mesh = Mesh2D.Cached("bell", () =>
             {
                 var outline = Mesh2D.Ellipse(1f, 1f, 14);
-                return new Mesh2D().Facets(outline, new Vector2(-0.15f, 0.1f), 0.7f, 1f).Stroke(outline, 0.04f, new Color(1f, 1f, 1f, 0.8f)).Build("Bell");
+                return new ShapeBatch().Facets(outline, new Vector2(-0.15f, 0.1f), 0.7f, 1f).Stroke(outline, 0.04f, new Color(1f, 1f, 1f, 0.8f)).ToDriftingMesh("Bell");
             });
             var (_, bp) = Sculpt.Make("Bell", _bell, mesh, Materials.Cell, new Color(tint.r, tint.g, tint.b, 0.55f));
             bp.Wobble(0.03f);

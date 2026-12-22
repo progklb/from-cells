@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -243,15 +245,15 @@ namespace LongMemory
     {
         public static Mesh Cell() => Mesh2D.Cached("sil-cell", () =>
         {
-            var m = new Mesh2D();
+            var m = new ShapeBatch();
             m.Facets(Mesh2D.Ellipse(0.5f, 0.32f, 16), Vector2.zero, 0.85f, 1f, 0.5f);
             m.Facets(Mesh2D.Taper(0.6f, 0.04f, 0.005f), new Vector2(0.75f, 0f), 1f, 1f, 0f);
-            return m.Build("SilCell");
+            return m.ToDriftingMesh("SilCell");
         });
 
         public static Mesh Jelly() => Mesh2D.Cached("sil-jelly", () =>
         {
-            var m = new Mesh2D();
+            var m = new ShapeBatch();
             m.Facets(Mesh2D.Ellipse(0.32f, 0.32f, 14), Vector2.zero, 0.85f, 1f, 0.5f);
             for (int i = 0; i < 6; i++)
             {
@@ -260,24 +262,24 @@ namespace LongMemory
                 for (int k = 0; k < thread.Length; k++) thread[k] += new Vector2(0.1f, y);
                 m.Facets(thread, new Vector2(0.4f, y), 1f, 1f, 0f);
             }
-            return m.Build("SilJelly");
+            return m.ToDriftingMesh("SilJelly");
         });
 
         public static Mesh Fish() => Mesh2D.Cached("sil-fish", () =>
         {
-            var m = new Mesh2D();
+            var m = new ShapeBatch();
             // Body from nose (-x) to tail stalk (+x), then a forked tail and two pectoral fins.
             var body = new[] { new Vector2(-0.5f, 0f), new Vector2(-0.35f, 0.12f), new Vector2(0f, 0.15f), new Vector2(0.3f, 0.07f), new Vector2(0.38f, 0.02f), new Vector2(0.38f, -0.02f), new Vector2(0.3f, -0.07f), new Vector2(0f, -0.15f), new Vector2(-0.35f, -0.12f) };
             m.Facets(body, new Vector2(-0.05f, 0f), 0.85f, 1f, 0.3f);
             m.Facets(new[] { new Vector2(0.36f, 0f), new Vector2(0.55f, 0.16f), new Vector2(0.48f, 0f), new Vector2(0.55f, -0.16f) }, new Vector2(0.47f, 0f), 1f, 1f, 0f);
             m.Facets(new[] { new Vector2(-0.18f, 0.12f), new Vector2(-0.02f, 0.3f), new Vector2(0.02f, 0.13f) }, new Vector2(-0.06f, 0.18f), 1f, 1f, 0f);
             m.Facets(new[] { new Vector2(-0.18f, -0.12f), new Vector2(0.02f, -0.13f), new Vector2(-0.02f, -0.3f) }, new Vector2(-0.06f, -0.18f), 1f, 1f, 0f);
-            return m.Build("SilFish");
+            return m.ToDriftingMesh("SilFish");
         });
 
         public static Mesh Leviathan() => Mesh2D.Cached("sil-leviathan", () =>
         {
-            var m = new Mesh2D();
+            var m = new ShapeBatch();
             var body = new List<Vector2>();
             for (int i = 0; i <= 12; i++)
             {
@@ -293,7 +295,7 @@ namespace LongMemory
             m.Facets(new[] { new Vector2(0.48f, 0f), new Vector2(0.58f, 0.1f), new Vector2(0.54f, 0f), new Vector2(0.58f, -0.1f) }, new Vector2(0.54f, 0f), 1f, 1f, 0f);
             m.Facets(new[] { new Vector2(-0.25f, 0.08f), new Vector2(-0.1f, 0.24f), new Vector2(-0.08f, 0.08f) }, new Vector2(-0.14f, 0.13f), 1f, 1f, 0f);
             m.Facets(new[] { new Vector2(-0.25f, -0.08f), new Vector2(-0.08f, -0.08f), new Vector2(-0.1f, -0.24f) }, new Vector2(-0.14f, -0.13f), 1f, 1f, 0f);
-            return m.Build("SilLeviathan");
+            return m.ToDriftingMesh("SilLeviathan");
         });
 
     }

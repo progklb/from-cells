@@ -22,7 +22,7 @@ explains how to write code that fits into it.
 | Layer | Path | Assembly | Namespace | May reference |
 | --- | --- | --- | --- | --- |
 | Groundwork | `shared/groundwork` (submodule) | `Groundwork.*` | `Groundwork.*` | see its README |
-| Core | `Assets/Core/Runtime` | `Core` | `Core` | Unity only |
+| Core | `Assets/Core/Runtime` | `Core` | `Core` | Unity, Groundwork |
 | Core editor | `Assets/Core/Editor` | `Core.Editor` | `Core.EditorTools` | Core |
 | Game | `Assets/Game/Code` | `LongMemory` | `LongMemory` | Core, Groundwork |
 | Game editor | `Assets/Game/Editor` | `LongMemory.Editor` | `LongMemory` | Game, Core |

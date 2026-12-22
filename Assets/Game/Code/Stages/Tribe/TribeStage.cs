@@ -4,6 +4,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -427,7 +429,7 @@ namespace LongMemory
 
         void UpdateRings()
         {
-            var mesh = Mesh2D.Cached("selectRing", () => new Mesh2D().Stroke(Mesh2D.Ellipse(1f, 1f, 20), -0.12f, Color.white, 0f).Build("SelectRing"));
+            var mesh = Mesh2D.Cached("selectRing", () => new ShapeBatch().Stroke(Mesh2D.Ellipse(1f, 1f, 20), -0.12f, Color.white, 0f).ToDriftingMesh("SelectRing"));
             while (_rings.Count < _selection.Count)
             {
                 var (ring, p) = Sculpt.Make("SelectRing", _life, mesh, Materials.Cell, Palette.Accent);
