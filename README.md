@@ -80,8 +80,8 @@ a material to draw with, Core takes it as a parameter or a hook.
 ### `shared/groundwork`: shared with other projects
 
 A git submodule holding [Groundwork](https://github.com/progklb/groundwork), engine-agnostic packages with their own tests.
-`Packages/manifest.json` lists the ones used here: `Groundwork.Sound` (the synth and its recipes), `Groundwork.Geometry` (mesh and shape builders), `Groundwork.Motion` (springs and easing) and
-the Unity adapters for sound (AudioClips and the Inspector) and geometry (Unity meshes). Code that would be useful outside
+`Packages/manifest.json` lists the ones used here: `Groundwork.Sound` (the synth and its recipes), `Groundwork.Geometry` (mesh and shape builders), `Groundwork.Motion` (springs and easing), `Groundwork.Names` (planet and
+species names) and the Unity adapters for sound (AudioClips and the Inspector) and geometry (Unity meshes). Code that would be useful outside
 Unity belongs there rather than in Core.
 
 ### `Assets/Game`: From Cells (assembly `LongMemory`, references Core and Groundwork)

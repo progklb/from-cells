@@ -1,3 +1,5 @@
+using Groundwork.Foundation;
+using Groundwork.Names;
 using UnityEngine;
 
 namespace LongMemory
@@ -35,7 +37,10 @@ namespace LongMemory
         public static string RandomName(System.Random rng)
         {
             var s = Settings;
-            return s.Heads[rng.Next(s.Heads.Length)] + s.Tails[rng.Next(s.Tails.Length)] + s.Suffixes[rng.Next(s.Suffixes.Length)];
+            // Made afresh each time, so that edits in the Inspector count at once.
+            return new Grammar().Add("planet", "{head}{tail}{suffix}")
+                .Add("head", s.Heads).Add("tail", s.Tails).Add("suffix", s.Suffixes)
+                .Invent(new Rng(rng.Next()), "planet");
         }
 
         /// <summary>The colour the whole world is gently pushed towards.</summary>

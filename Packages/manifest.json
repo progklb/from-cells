@@ -4,6 +4,7 @@
     "com.progklb.groundwork.geometry.unity": "file:../shared/groundwork/adapters/Unity/Geometry",
     "com.progklb.groundwork.foundation": "file:../shared/groundwork/src/Foundation",
     "com.progklb.groundwork.motion": "file:../shared/groundwork/src/Core/Motion",
+    "com.progklb.groundwork.names": "file:../shared/groundwork/src/Core/Names",
     "com.progklb.groundwork.sound": "file:../shared/groundwork/src/Core/Sound",
     "com.progklb.groundwork.sound.unity": "file:../shared/groundwork/adapters/Unity/Sound",
     "com.unity.ai.navigation": "2.0.12",

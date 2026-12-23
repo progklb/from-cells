@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Groundwork.Foundation;
+using Groundwork.Names;
 using Random = System.Random;
 
 namespace LongMemory
@@ -42,11 +44,11 @@ namespace LongMemory
 
         public void Seed(Random rng, int grazers = 3, int hunters = 2)
         {
-            var used = new HashSet<string>();
+            var names = new NameBook();
+            var nameRng = new Rng(rng.Next());
             void Add(Niche niche)
             {
-                string name;
-                do name = NameForge.Next(rng); while (!used.Add(name));
+                string name = names.Take(() => NameForge.Next(nameRng));
                 _all.Add(new Species(name, niche, GenomeFactory.CreateWild(rng, niche, name), rng.Next()));
             }
             for (int i = 0; i < grazers; i++) Add(Niche.Grazer);
