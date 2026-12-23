@@ -1,5 +1,7 @@
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -144,7 +146,7 @@ namespace LongMemory
                 Side(batch, p, half, z + 1 < Cells ? _heights[x, z + 1] : -SkirtDepth, Vector3.forward, wall);
                 Side(batch, p, half, z > 0 ? _heights[x, z - 1] : -SkirtDepth, Vector3.back, wall);
             }
-            return batch.Build("Terrain");
+            return batch.Build().ToMesh("Terrain");
         }
 
         static void Side(MeshBatch batch, Vector3 top, float half, float neighbor, Vector3 dir, Color color)

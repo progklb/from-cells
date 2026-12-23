@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Core;
 using UnityEngine;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -246,7 +248,7 @@ namespace LongMemory
                 batch.AddStone(m, Color.Lerp(Palette.Stone, Palette.PaleStone, (float)rng.NextDouble()));
                 y += h * 0.9f;
             }
-            var cairn = batch.Build("Cairn");
+            var cairn = batch.Build().ToMesh("Cairn");
             _meshes.Add(cairn);
             Sculpt.Make("Stones", root, cairn, Materials.Flat, Color.white, true);
 

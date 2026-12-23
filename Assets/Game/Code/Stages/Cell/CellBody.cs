@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using Groundwork.Motion;
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -159,10 +162,10 @@ namespace LongMemory
                 float along = n <= 0.5f ? n * 2f : (1f - n) * 2f;
                 outline[i] = RimPoint(along, side);
             }
-            _bodyMesh = new Mesh2D()
+            _bodyMesh = new ShapeBatch()
                 .Facets(outline, new Vector2(0.12f * Rx, 0.1f * Ry), 0.58f, 1f)
                 .Stroke(outline, 0.03f, new Color(1f, 1f, 1f, 0.85f))
-                .Build("Membrane");
+                .ToDriftingMesh("Membrane");
             var (_, paint) = Sculpt.Make("Membrane", _partsRoot, _bodyMesh, Materials.Cell, _genome.Primary);
             _bodyPaint = paint;
 

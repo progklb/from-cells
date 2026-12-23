@@ -1,6 +1,6 @@
 {
     "name": "Core",
     "rootNamespace": "Core",
-    "references": ["UnityEngine.UI","Unity.InputSystem","Unity.RenderPipelines.Core.Runtime"],
+    "references": ["Groundwork.Geometry","Groundwork.Geometry.Unity","Groundwork.Motion","UnityEngine.UI","Unity.InputSystem","Unity.RenderPipelines.Core.Runtime"],
     "autoReferenced": true
 }

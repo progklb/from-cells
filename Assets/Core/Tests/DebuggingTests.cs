@@ -1,3 +1,4 @@
+using Groundwork.Motion;
 using NUnit.Framework;
 
 namespace Core.Tests

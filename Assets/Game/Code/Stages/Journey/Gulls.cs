@@ -1,6 +1,9 @@
 using System;
 using Core;
+using Groundwork.Motion;
 using UnityEngine;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -56,7 +59,7 @@ namespace LongMemory
                 batch.AddBox(Matrix4x4.TRS(new Vector3(s * 1.25f, 0.28f, 0f), wing, new Vector3(0.3f, 0.04f, 0.26f)), tip);
             }
             batch.AddBox(Matrix4x4.TRS(new Vector3(0f, 0f, 0.5f), Quaternion.identity, new Vector3(0.08f, 0.06f, 0.2f)), Palette.Amber);
-            Sculpt.Make("Shape", _bird, batch.Build("Gull"), Materials.Flat, Color.white, true);
+            Sculpt.Make("Shape", _bird, batch.Build().ToMesh("Gull"), Materials.Flat, Color.white, true);
             _bird.gameObject.SetActive(false);
             _timer = Tuning.GullInterval * 0.6f;
         }

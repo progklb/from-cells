@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using Groundwork.Motion;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -803,7 +806,7 @@ namespace LongMemory
             var mesh = Mesh2D.Cached("ring", () =>
             {
                 var outer = Mesh2D.Ellipse(1f, 1f, 48);
-                return new Mesh2D().Stroke(outer, -0.012f, Color.white, 0f).Build("Ring");
+                return new ShapeBatch().Stroke(outer, -0.012f, Color.white, 0f).ToDriftingMesh("Ring");
             });
             var (go, paint) = Sculpt.Make("Ring", parent, mesh, Materials.Cell, color);
             paint.Wobble(0f);

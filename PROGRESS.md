@@ -363,3 +363,10 @@ and the fire's balance numbers, nutrient growth worths, and the synth's sound re
   rendered both ways and matches sample for sample. In play mode, editing a recipe plays it at once.
 - **Devlog chapter 19** maps the game's systems: what drives what, from the run of chapters through the
   shared memory down to Core.
+
+### The synth moves to a shared library
+
+`Synth` and `SynthRecipe` left Core for Groundwork, a library of engine-agnostic packages shared with other projects, as a
+git submodule in `shared/groundwork`. A small Unity package beside it turns recipes into AudioClips and keeps the
+Inspector's headings, tooltips and slider. The `SoundBank` asset is unchanged. All 22 sounds were rendered both ways and
+match to within rounding. Noise now starts from the same seed for every sound, so a recipe always gives the same samples.

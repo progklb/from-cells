@@ -13,8 +13,9 @@ into `docs/img` as JPEGs; the originals in `Screenshots/` are never moved or cha
 
 ## Running it
 
-1. Open the project in Unity 6000.3.17f1.
-2. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **From Cells >
+1. Run `git submodule update --init` to fetch the shared Groundwork library.
+2. Open the project in Unity 6000.3.17f1.
+3. Open `Assets/Game/Scenes/Main.unity` and press Play. If the scene is missing, run **From Cells >
    Rebuild Main Scene**.
 
 Press **`** (backquote) in the Editor or a development build to open the debug panel: god mode, infinite resources, game speed (¼× to 4×), next stage, and controls for each stage (nutrients, growth, discovery, skipping the tutorial and spawning in the pool; biomass, awakening, learning all genes and finding an ancient fossil on the shore; food, kin and settling rivals at the fire). **F9** still skips the current stage. Tools and tests can press any control by its label: `DevPanel.Instance.Run("Grow a size")`; `DevPanel.Instance.Controls()` lists them.
@@ -72,11 +73,18 @@ a material to draw with, Core takes it as a parameter or a hook.
 
 | Folder | Assembly | Contents |
 | --- | --- | --- |
-| `Runtime` | `Core` | Mesh builders, springs and easing, particle bursts, the synth and volume settings, debug helpers (skeleton overlay, infinite stash), the code-built uGUI toolkit (`Ui`, `Column`, hold to continue, letterbox, edge tint) and its `UiTheme`, and `SettingsAsset<T>`. |
+| `Runtime` | `Core` | Mesh helpers, jelly and pop-in effects, particle bursts, the volume settings, debug helpers (skeleton overlay, infinite stash), the code-built uGUI toolkit (`Ui`, `Column`, hold to continue, letterbox, edge tint) and its `UiTheme`, and `SettingsAsset<T>`. |
 | `Editor` | `Core.Editor` | **Core > Create Missing Settings Assets**. |
 | `Tests` | `Core.Tests` | EditMode tests for Core. |
 
-### `Assets/Game`: From Cells (assembly `LongMemory`, references Core)
+### `shared/groundwork`: shared with other projects
+
+A git submodule holding [Groundwork](https://github.com/progklb/groundwork), engine-agnostic packages with their own tests.
+`Packages/manifest.json` lists the ones used here: `Groundwork.Sound` (the synth and its recipes), `Groundwork.Geometry` (mesh and shape builders), `Groundwork.Motion` (springs and easing) and
+the Unity adapters for sound (AudioClips and the Inspector) and geometry (Unity meshes). Code that would be useful outside
+Unity belongs there rather than in Core.
+
+### `Assets/Game`: From Cells (assembly `LongMemory`, references Core and Groundwork)
 
 | Folder | Purpose |
 | --- | --- |

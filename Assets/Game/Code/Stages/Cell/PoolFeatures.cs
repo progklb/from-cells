@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using Groundwork.Motion;
 using UnityEngine;
 using Core;
+using Groundwork.Geometry;
+using Groundwork.Geometry.Unity;
 
 namespace LongMemory
 {
@@ -220,7 +223,7 @@ namespace LongMemory
         static Mesh CrystalMesh() => Mesh2D.Cached("crystal", () =>
         {
             var outline = new[] { new Vector2(-0.5f, 0f), new Vector2(-0.3f, 0.5f), new Vector2(0.3f, 0.5f), new Vector2(0.5f, 0f), new Vector2(0.3f, -0.5f), new Vector2(-0.3f, -0.5f) };
-            return new Mesh2D().Facets(outline, new Vector2(-0.1f, 0.12f), 0.55f, 1.1f, 0f).Stroke(outline, 0.03f, new Color(1f, 1f, 1f, 0.9f), 0f).Build("Crystal");
+            return new ShapeBatch().Facets(outline, new Vector2(-0.1f, 0.12f), 0.55f, 1.1f, 0f).Stroke(outline, 0.03f, new Color(1f, 1f, 1f, 0.9f), 0f).ToDriftingMesh("Crystal");
         });
 
         public override void Tick(float dt)
@@ -286,7 +289,7 @@ namespace LongMemory
 
         static Mesh FrondMesh() => Mesh2D.Cached("frond", () =>
         {
-            var m = new Mesh2D();
+            var m = new ShapeBatch();
             m.Facets(Mesh2D.Taper(1f, 0.05f, 0.012f, 12), new Vector2(0.3f, 0f), 0.6f, 0.95f, 0.3f);
             // Leaf blades along the stem.
             for (int i = 1; i < 6; i++)
@@ -296,7 +299,7 @@ namespace LongMemory
                 var leaf = new[] { new Vector2(x - 0.04f, 0f), new Vector2(x + 0.05f, side * 0.16f), new Vector2(x + 0.12f, side * 0.02f) };
                 m.Facets(leaf, new Vector2(x + 0.04f, side * 0.06f), 0.7f, 1f, 0.6f);
             }
-            return m.Build("Frond");
+            return m.ToDriftingMesh("Frond");
         });
 
         public override void Tick(float dt) =>
@@ -412,7 +415,7 @@ namespace LongMemory
         }
 
         public static Mesh StreakMesh() => Mesh2D.Cached("streak", () =>
-            new Mesh2D().Facets(Mesh2D.Taper(1f, 0.02f, 0.004f, 4), new Vector2(0.3f, 0f), 1f, 1f, 0f).Build("Streak"));
+            new ShapeBatch().Facets(Mesh2D.Taper(1f, 0.02f, 0.004f, 4), new Vector2(0.3f, 0f), 1f, 1f, 0f).ToDriftingMesh("Streak"));
 
         public Vector2 FlowAt(Vector2 p)
         {
@@ -512,11 +515,11 @@ namespace LongMemory
             var mesh = Mesh2D.Cached("husk", () =>
             {
                 // A broken membrane: the stroke skips a few segments.
-                var m = new Mesh2D();
+                var m = new ShapeBatch();
                 var pts = new List<Vector2>();
                 for (int i = 0; i < 13; i++) pts.Add(outline[i]);
                 m.Stroke(pts, 0.05f, Color.white, 0f);
-                return m.Build("Husk");
+                return m.ToDriftingMesh("Husk");
             });
             var (s, sp) = Sculpt.Make("Membrane", _body, mesh, Materials.Cell, new Color(0.85f, 0.82f, 0.74f, 0.75f));
             sp.Wobble(0.01f);
@@ -562,12 +565,12 @@ namespace LongMemory
         {
             var mesh = Mesh2D.Cached("bubble", () =>
             {
-                var m = new Mesh2D().Stroke(Mesh2D.Ellipse(1f, 1f, 20), -0.06f, Color.white, 0f);
+                var m = new ShapeBatch().Stroke(Mesh2D.Ellipse(1f, 1f, 20), -0.06f, Color.white, 0f);
                 // A small glint up and to the left, where the light catches the surface.
                 var glint = Mesh2D.Ellipse(0.2f, 0.11f, 6);
                 for (int i = 0; i < glint.Length; i++) glint[i] = new Vector2(glint[i].x * 0.8f - glint[i].y * 0.6f, glint[i].x * 0.6f + glint[i].y * 0.8f) + new Vector2(-0.45f, 0.5f);
                 m.Facets(glint, new Vector2(-0.45f, 0.5f), 1f, 1f, 0f);
-                return m.Build("Bubble");
+                return m.ToDriftingMesh("Bubble");
             });
             var (go, paint) = Sculpt.Make("Bubble", parent, mesh, Materials.Cell, color);
             paint.Wobble(0.02f);
